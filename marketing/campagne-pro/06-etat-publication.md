@@ -26,6 +26,10 @@ Médias hébergés pour Facebook : https://margokit-medias.vercel.app (projet Ve
 Les connexions actuelles pointent vers **VIT AUTO** (Instagram `vit.auto.officiel`, LinkedIn « VIT AUTO »). Rien n'a été publié dessus.
 Pour publier la campagne : connecter le compte Instagram professionnel de VIT GLOBAL (lié à la page Facebook) et un compte LinkedIn administrateur de la page VIT GLOBAL — ou programmer à la main (Meta Business Suite pour Instagram, planificateur LinkedIn).
 
+### LinkedIn — page VIT GLOBAL (id 136167538) : programmation manuelle (30 nov.)
+L'application LinkedIn de Composio n'a pas les droits organisation (`w_organization_social`, `r_organization_admin`) : publier au nom de la page renvoie « Organization Or Events permissions must be used ». Le compte connecté est le profil personnel du fondateur (nommé « VIT AUTO »).
+→ Les 13 posts sont regroupés dans `~/Desktop/Campagne Margokit Pro — Décembre 2026/08-LinkedIn-a-programmer/` pour les programmer dans le planificateur natif de la page.
+
 ## TikTok — @vitglobaltech : semi-automatique
 
 La publication directe est refusée par TikTok (`unaudited_client_can_only_post_to_private_accounts` : l'application de connexion Composio n'est pas validée par TikTok). Rien n'a été publié.

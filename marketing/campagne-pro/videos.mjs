@@ -142,6 +142,40 @@ export const VIDEOS = [
       { head: '', vo: 'Un clic depuis ton compte. Margokit point com.', scene: END() },
     ],
   },
+  // Publicités Meta (15–25 s) : accroche dans la 1re phrase, 3 angles à comparer, formats Reels (9:16) et fil (4:5)
+  {
+    id: 'A1-pub-word',
+    title: 'Pub — Tu factures encore sur Word ?',
+    formats: ['9x16', '4x5'],
+    segments: [
+      { head: 'Tu factures encore sur Word ?', vo: 'Tu factures encore sur Word ? Le numéro, l’ICE, la TVA… tu refais tout, à chaque fois.', scene: { k: 'word' } },
+      { head: 'Facture prête en 1 minute', vo: 'Avec Margokit, ta facture est prête en une minute : totaux, TVA et mentions légales automatiques.', scene: { k: 'phone', img: 'editeur', y: 2330 } },
+      { head: 'Envoi WhatsApp + relances auto', vo: 'Tu l’envoies sur WhatsApp, et Margokit relance tes clients en retard.', scene: { k: 'phone', img: 'vue-client' } },
+      { head: '', vo: 'Essaie gratuitement sur margokit point com.', scene: END('Essai gratuit · sans carte') },
+    ],
+  },
+  {
+    id: 'A2-pub-whatsapp',
+    title: 'Pub — Ton client a dit oui sur WhatsApp ?',
+    formats: ['9x16', '4x5'],
+    segments: [
+      { head: 'Ton client a dit oui sur WhatsApp ?', vo: 'Ton client vient de dire oui sur WhatsApp ?', scene: { k: 'chat', msgs: [{ me: false, t: 'Bonjour ! C’est bon pour le devis, on lance 👍' }] } },
+      { head: 'Devis → facture en 1 clic', vo: 'Un clic, et ton devis devient une facture, avec un numéro continu.', scene: { k: 'phone', img: 'devis-accepte' } },
+      { head: 'Il la reçoit sur WhatsApp', vo: 'Ton client la reçoit sur WhatsApp et l’ouvre sur son téléphone.', scene: { k: 'phone', img: 'vue-client' } },
+      { head: '', vo: 'Margokit. Gratuit pour commencer, sur margokit point com.', scene: END('Gratuit pour commencer') },
+    ],
+  },
+  {
+    id: 'A3-pub-article-145',
+    title: 'Pub — Ta facture respecte l’article 145 ?',
+    formats: ['9x16', '4x5'],
+    segments: [
+      { head: 'Ta facture est-elle conforme ?', vo: 'Au Maroc, ta facture doit respecter l’article 145 du Code général des impôts.', scene: { k: 'big', text: 'Article 145', sub: 'Ta facture est-elle conforme ?' } },
+      { head: 'ICE · IF · TVA · numérotation', vo: 'ICE du client, identifiant fiscal, TVA, numérotation continue… Il suffit d’un oubli.', scene: { k: 'list', active: 1, items: LIST145() } },
+      { head: 'Margokit vérifie pour toi', vo: 'Margokit remplit les mentions et te prévient s’il manque quelque chose.', scene: { k: 'phone', img: 'warning-if' } },
+      { head: '', vo: 'Crée ta première facture gratuitement sur margokit point com.', scene: END('Gratuit · 3 documents / mois') },
+    ],
+  },
   // Accroches courtes (15–20 s)
   ...[
     ['H1-dernier-numero', 'Le dernier numéro de facture, c’était douze ou treize ?', 'Margokit numérote pour toi, sans trou ni doublon.', 'facture-emise-haut', 'Le dernier numéro… 12 ou 13 ?'],

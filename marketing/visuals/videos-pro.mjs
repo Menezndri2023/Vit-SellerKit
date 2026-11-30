@@ -4,8 +4,12 @@
  *   node marketing/visuals/videos-pro.mjs              # toutes
  *   node marketing/visuals/videos-pro.mjs V01 H3       # celles dont l'id commence par V01 ou H3
  *
- * 1. Voix : Kokoro en local (voix ff_siwis, licence Apache-2.0, usage commercial autorisé) via tts/kokoro_batch.py,
+ * 1. Voix : VOICE=kokoro (défaut) → Kokoro en local (voix ff_siwis, Apache-2.0) via tts/kokoro_batch.py,
  *    dans le venv ~/.venvs/kokoro (uv venv --python 3.12 ~/.venvs/kokoro && uv pip install kokoro-onnx soundfile).
+ *    VOICE=audrey|leo|maxime|adina|manon → ElevenLabs (offre payante, usage commercial). Les phrases manquantes
+ *    sont listées dans rendu-<voix>/_travail/eleven-jobs.json (texte, voice_id, fichier) ; on les génère
+ *    (connecteur ElevenLabs), on dépose les mp3 aux chemins indiqués, puis on relance.
+ *    MUSIC=chemin.mp3 → musique de fond, baissée automatiquement sous la voix.
  * 2. Images : une image par scène (Playwright, polices et couleurs Margokit) + une image transparente par sous-titre.
  * 3. Montage : ffmpeg (léger zoom continu par scène, sous-titres superposés, voix).
  * Sortie : marketing/campagne-pro/rendu/<format>/<id>.mp4 + miniature .jpg (non versionné).
@@ -25,14 +29,25 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
 const CAP = join(ROOT, 'marketing', CAMPAIGN_DIR, 'captures');
 const CAP_PRO = join(ROOT, 'marketing', 'campagne-pro', 'captures');
-const OUT = join(ROOT, 'marketing', CAMPAIGN_DIR, 'rendu');
+/** ElevenLabs voices (French, shared library); kokoro = local default. */
+const ELEVEN = {
+  audrey: 'McVZB9hVxVSk3Equu8EH', // femme, pub énergique
+  leo: 'AfbuxQ9DVtS4azaxN1W7', // homme, rassurant et dynamique
+  maxime: '5Qfm4RqcAer0xoyWtoHC', // homme jeune, décontracté (TikTok)
+  adina: 'FvmvwvObRqIHojkEGh5N', // femme jeune, chaleureuse (TikTok)
+  manon: 'm5U7XCsc8v988k2RJAqN', // femme, pub sérieuse
+};
+const VOICE = process.env.VOICE || 'kokoro';
+if (VOICE !== 'kokoro' && !ELEVEN[VOICE]) throw new Error(`VOICE inconnue : ${VOICE} (kokoro, ${Object.keys(ELEVEN).join(', ')})`);
+const MUSIC = process.env.MUSIC || '';
+const OUT = join(ROOT, 'marketing', CAMPAIGN_DIR, VOICE === 'kokoro' ? 'rendu' : `rendu-${VOICE}`);
 const WORK = join(OUT, '_travail');
 const PY = join(process.env.HOME, '.venvs', 'kokoro', 'bin', 'python');
 const FPS = 30;
 const PAUSE = 0.35;
 const { chromium } = await import(join(ROOT, 'app', 'node_modules', 'playwright', 'index.mjs'));
 
-const FORMATS = { '9x16': [1080, 1920], '16x9': [1920, 1080], '1x1': [1080, 1080] };
+const FORMATS = { '9x16': [1080, 1920], '16x9': [1920, 1080], '1x1': [1080, 1080], '4x5': [1080, 1350] };
 const ONLY = process.argv.slice(2);
 const videos = VIDEOS.filter((v) => !ONLY.length || ONLY.some((o) => v.id.startsWith(o)));
 for (const d of [OUT, WORK, join(WORK, 'audio')]) mkdirSync(d, { recursive: true });
@@ -63,17 +78,25 @@ const capture = (name, variant) => {
 // ---------------------------------------------------------------------------
 const jobs = [];
 for (const v of videos) v.segments.forEach((s, i) => {
-  s.wav = join(WORK, 'audio', `${v.id}-${i}.wav`);
+  s.wav = join(WORK, 'audio', `${v.id}-${i}.${VOICE === 'kokoro' ? 'wav' : 'mp3'}`);
   s.said = sayText(s.vo);
   // Re-synthesize when the text changed
   const txt = `${s.wav}.txt`;
   if (existsSync(s.wav) && (!existsSync(txt) || readFileSync(txt, 'utf8') !== s.said)) run('rm', ['-f', s.wav]);
   writeFileSync(txt, s.said);
-  jobs.push({ text: s.said, out: s.wav });
+  if (VOICE === 'kokoro') jobs.push({ text: s.said, out: s.wav });
+  else if (!existsSync(s.wav)) jobs.push({ text: s.said, voice_id: ELEVEN[VOICE], out: s.wav.slice(OUT.length + 1) });
 });
-writeFileSync(join(WORK, 'jobs.json'), JSON.stringify(jobs));
-console.log(`· voix : ${jobs.length} phrases`);
-run(PY, [join(HERE, 'tts', 'kokoro_batch.py'), join(WORK, 'jobs.json')]);
+if (VOICE === 'kokoro') {
+  writeFileSync(join(WORK, 'jobs.json'), JSON.stringify(jobs));
+  console.log(`· voix : ${jobs.length} phrases`);
+  run(PY, [join(HERE, 'tts', 'kokoro_batch.py'), join(WORK, 'jobs.json')]);
+} else if (jobs.length) {
+  const f = join(WORK, 'eleven-jobs.json');
+  writeFileSync(f, JSON.stringify(jobs, null, 1));
+  console.log(`· ${jobs.length} phrases à générer avec ElevenLabs (${VOICE}, ${jobs.reduce((a, j) => a + j.text.length, 0)} caractères) → ${f}`);
+  process.exit(2);
+}
 for (const v of videos) for (const s of v.segments) s.dur = duration(s.wav);
 
 // ---------------------------------------------------------------------------
@@ -160,6 +183,7 @@ const L = {
   '9x16': { brand: [70, 150, 40], head: [70, 230, 940, 250, 66], vis: [70, 510, 940, 960], sub: [70, 1500, 940, 150, 50] },
   '16x9': { brand: [90, 60, 34], head: [90, 250, 760, 520, 64], vis: [900, 90, 930, 800], sub: [160, 925, 1600, 120, 44] },
   '1x1': { brand: [60, 46, 30], head: [60, 110, 960, 140, 50], vis: [90, 270, 900, 600], sub: [60, 900, 960, 140, 40] },
+  '4x5': { brand: [60, 56, 32], head: [60, 120, 960, 180, 56], vis: [90, 330, 900, 780], sub: [60, 1150, 960, 150, 42] },
 };
 
 function visual(scene, fmt, box) {
@@ -168,6 +192,8 @@ function visual(scene, fmt, box) {
   if (k === 'phone') {
     const f = capture(scene.img, 'mobile');
     if (fmt === '1x1') return card({ img: scene.img, y: 0, h: 1500 }, W, H);
+    // 4:5 (feed ads): large crop of the screen, starting at the scene's scroll position
+    if (fmt === '4x5') return card({ img: scene.img, y: scene.y ?? 0, h: 1350 }, W, H);
     // 9:16: a large phone rising from the bottom edge (cropped by the frame), so the screen stays readable
     if (fmt === '9x16') {
       const w = 780;
@@ -326,7 +352,7 @@ for (const v of videos) {
     filters.push(`${v.segments.map((_, i) => `[s${i}]`).join('')}concat=n=${v.segments.length}:v=1:a=0[base]`);
     // Subtitles
     let n = v.segments.length;
-    const maxChars = fmt === '16x9' ? 60 : fmt === '1x1' ? 40 : 34;
+    const maxChars = fmt === '16x9' ? 60 : fmt === '1x1' || fmt === '4x5' ? 40 : 34;
     for (const [i, s] of v.segments.entries()) {
       const parts = chunks(s.vo, maxChars);
       const total = parts.reduce((a, p) => a + p.length, 0);
@@ -351,7 +377,15 @@ for (const v of videos) {
     const aBase = n;
     for (const s of v.segments) inputs.push('-i', s.wav);
     v.segments.forEach((s, i) => filters.push(`[${aBase + i}:a]aresample=48000,apad=whole_dur=${s.len.toFixed(3)}[a${i}]`));
-    filters.push(`${v.segments.map((_, i) => `[a${i}]`).join('')}concat=n=${v.segments.length}:v=0:a=1,loudnorm=I=-15:TP=-1.5:LRA=7[aout]`);
+    if (MUSIC) {
+      // Music bed: looped, ducked under the voice, faded in/out
+      inputs.push('-stream_loop', '-1', '-i', MUSIC);
+      const m = aBase + v.segments.length;
+      filters.push(`${v.segments.map((_, i) => `[a${i}]`).join('')}concat=n=${v.segments.length}:v=0:a=1,loudnorm=I=-15:TP=-1.5:LRA=7,asplit=2[voice][key]`);
+      filters.push(`[${m}:a]aresample=48000,atrim=0:${t.toFixed(3)},volume=0.22,afade=t=in:d=0.6,afade=t=out:st=${Math.max(0, t - 1.5).toFixed(3)}:d=1.5[bed]`);
+      filters.push(`[bed][key]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[ducked]`);
+      filters.push(`[voice][ducked]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.8[aout]`);
+    } else filters.push(`${v.segments.map((_, i) => `[a${i}]`).join('')}concat=n=${v.segments.length}:v=0:a=1,loudnorm=I=-15:TP=-1.5:LRA=7[aout]`);
     const script = join(dir, 'filter.txt');
     writeFileSync(script, filters.join(';\n'));
     const out = join(OUT, fmt, `${v.id}.mp4`);

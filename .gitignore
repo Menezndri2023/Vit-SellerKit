@@ -12,6 +12,9 @@ marketing/campagne/videos/
 marketing/campagne/videos-campagne/
 
 marketing/campagne-pro/captures/
-marketing/campagne-pro/rendu/
+marketing/campagne-pro/rendu*/
 marketing/campagne-kits/captures/
-marketing/campagne-kits/rendu/
+marketing/campagne-kits/rendu*/
+
+# Musique générée (ElevenLabs, licence du compte)
+marketing/visuals/musique/
