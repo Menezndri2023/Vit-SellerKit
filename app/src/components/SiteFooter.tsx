@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { AdsConsentButton } from '@/components/MetaPixel';
 import { PUBLISHER_NAME, publisherLine, publisherUrl } from '@/lib/brand';
 
 export default async function SiteFooter() {
@@ -38,6 +39,7 @@ export default async function SiteFooter() {
         <Link href="/legal/privacy" className="hover:text-ink">
           {t('privacy')}
         </Link>
+        <AdsConsentButton label={t('cookies')} />
         <span>{t('rights', { year: new Date().getFullYear() })}</span>
       </div>
     </footer>

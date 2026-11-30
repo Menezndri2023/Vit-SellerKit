@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { routing } from '@/i18n/routing';
 import { GUIDES } from '@/content/guides';
-import { UPDATED as LEGAL_UPDATED } from '@/content/legal';
+import { PRIVACY_UPDATED, UPDATED as LEGAL_UPDATED } from '@/content/legal';
 
 // Canonical production domain only (never the request host or localhost in production builds)
 const site = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/$/, '');
@@ -17,7 +17,7 @@ const pages: { path: string; locales: readonly string[]; lastModified?: string }
   { path: '/calculator', locales: routing.locales },
   { path: '/reviews', locales: routing.locales },
   { path: '/legal/terms', locales: ['en', 'fr'], lastModified: LEGAL_UPDATED },
-  { path: '/legal/privacy', locales: ['en', 'fr'], lastModified: LEGAL_UPDATED },
+  { path: '/legal/privacy', locales: ['en', 'fr'], lastModified: PRIVACY_UPDATED },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

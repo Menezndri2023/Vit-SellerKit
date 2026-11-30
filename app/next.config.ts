@@ -15,11 +15,12 @@ if (process.env.VERCEL_ENV === 'production') {
 // (Next.js inline scripts need 'unsafe-inline' unless every page is rendered with a nonce).
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
+  // connect.facebook.net / www.facebook.com: Meta pixel, loaded only after the visitor accepts (MetaPixel.tsx)
+  `script-src 'self' 'unsafe-inline' https://connect.facebook.net${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://www.facebook.com",
   "font-src 'self'",
-  "connect-src 'self'",
+  "connect-src 'self' https://www.facebook.com https://connect.facebook.net",
   "object-src 'none'",
   "frame-ancestors 'none'",
   "base-uri 'self'",

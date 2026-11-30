@@ -265,7 +265,8 @@
     "terms": "Terms",
     "privacy": "Privacy",
     "reviews": "Reviews",
-    "guides": "Guides"
+    "guides": "Guides",
+    "cookies": "Cookies"
   },
   "calcCta": {
     "packTitle": "Track this on every order, automatically",
@@ -1121,5 +1122,12 @@
       "tooMany": "2,000 clients maximum per file: split it into several files.",
       "rateLimited": "Too many attempts. Try again in an hour."
     }
+  },
+  "adsConsent": {
+    "title": "Ad measurement",
+    "text": "We use the Meta pixel (Facebook, Instagram) to know whether our ads bring you here. It sets an advertising cookie, only if you accept.",
+    "more": "Learn more",
+    "accept": "Accept",
+    "refuse": "Decline"
   }
 }

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { authClient } from '@/lib/auth-client';
+import { trackMeta } from '@/components/MetaPixel';
 import { Alert, Field, GoogleButton, SubmitButton, useAuthError } from './ui';
 
 export default function SignupForm({ google }: { google: boolean }) {
@@ -32,6 +33,7 @@ export default function SignupForm({ google }: { google: boolean }) {
     });
     setPending(false);
     if (error) return setError(message(error));
+    trackMeta('CompleteRegistration', { content_name: 'signup-email' });
     setSentTo(email);
   }
 

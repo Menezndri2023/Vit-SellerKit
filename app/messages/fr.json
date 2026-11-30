@@ -265,7 +265,8 @@
     "terms": "CGU",
     "privacy": "Confidentialité",
     "reviews": "Avis clients",
-    "guides": "Guides"
+    "guides": "Guides",
+    "cookies": "Cookies"
   },
   "calcCta": {
     "packTitle": "Suis ça sur chaque commande, automatiquement",
@@ -1121,5 +1122,12 @@
       "tooMany": "2 000 clients maximum par fichier : découpe-le en plusieurs fichiers.",
       "rateLimited": "Trop d’essais. Réessaie dans une heure."
     }
+  },
+  "adsConsent": {
+    "title": "Mesure publicitaire",
+    "text": "On utilise le pixel Meta (Facebook, Instagram) pour savoir si nos publicités t’amènent ici. Il dépose un cookie publicitaire, seulement si tu acceptes.",
+    "more": "En savoir plus",
+    "accept": "Accepter",
+    "refuse": "Refuser"
   }
 }

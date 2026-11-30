@@ -4,6 +4,7 @@ import { IBM_Plex_Sans_Arabic, Inter, Plus_Jakarta_Sans } from 'next/font/google
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Analytics } from '@vercel/analytics/next';
+import MetaPixel from '@/components/MetaPixel';
 import { routing } from '@/i18n/routing';
 import { isRtl } from '@/lib/intl';
 import '../globals.css';
@@ -46,7 +47,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   return (
     <html lang={locale} dir={isRtl(locale) ? 'rtl' : 'ltr'} className={`${inter.variable} ${jakarta.variable} ${arabic.variable} antialiased`}>
       <body className="min-h-dvh font-sans">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          {children}
+          <MetaPixel />
+        </NextIntlClientProvider>
         <Analytics />
       </body>
     </html>
