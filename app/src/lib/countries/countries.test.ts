@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { countryOptions, countryRules, validateId } from '.';
-import { normalizeIdFor } from '.';
+import { displayId, localityLine, normalizeIdFor } from '.';
 import { isBelgianEnterprise, isFrenchVat, isSiren, isSiret, luhn, normalizeId } from './validators';
 
 describe('identifier validators', () => {
@@ -77,5 +77,22 @@ describe('bank identifiers', async () => {
     expect(isBic('BNPAFRPP')).toBe(true);
     expect(isBic('BNPAFRPPXXX')).toBe(true);
     expect(isBic('BNP')).toBe(false);
+  });
+});
+
+describe('address and identifier display', () => {
+  it('writes the city line in the order each country uses', () => {
+    expect(localityLine({ postalCode: '78701', city: 'Austin', region: 'TX', country: 'US' })).toBe('Austin, TX 78701');
+    expect(localityLine({ postalCode: '78701', city: 'Austin, TX', country: 'US' })).toBe('Austin, TX 78701');
+    expect(localityLine({ postalCode: 'H2X 1Y4', city: 'Montréal', region: 'QC', country: 'CA' })).toBe('Montréal, QC H2X 1Y4');
+    expect(localityLine({ postalCode: 'SW1A 1AA', city: 'London', country: 'GB' })).toBe('London SW1A 1AA');
+    expect(localityLine({ postalCode: '75002', city: 'Paris', country: 'FR' })).toBe('75002 Paris');
+    expect(localityLine({ postalCode: '20000', city: 'Casablanca', country: 'MA' })).toBe('20000 Casablanca');
+    expect(localityLine({ city: 'Dakar', country: 'SN' })).toBe('Dakar');
+  });
+
+  it('prints an EIN with its dash and leaves other identifiers as stored', () => {
+    expect(displayId('US', 'EIN', '123456789')).toBe('12-3456789');
+    expect(displayId('FR', 'SIREN', '123456782')).toBe('123456782');
   });
 });

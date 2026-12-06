@@ -5,7 +5,7 @@
  */
 import { z } from 'zod';
 import { DOC_LOCALES, type VatCategory } from '../catalog';
-import { countryRules, SUPPORTED_COUNTRIES } from '../countries';
+import { countryRules, displayId, SUPPORTED_COUNTRIES } from '../countries';
 import { CURRENCY_OPTIONS, parseAmount } from '../money';
 import { legalMentions } from './compliance';
 import { computeTotals } from './totals';
@@ -116,7 +116,7 @@ export function buildQuickInvoice(raw: unknown): QuickResult {
   const labels = (c: string, list: { scheme: string; value: string }[]) =>
     list.map((i) => {
       const s = countryRules(c).idSchemes.find((x) => x.scheme === i.scheme);
-      return { label: s ? (d.lang === 'fr' ? s.label.fr : d.lang === 'es' ? (s.label.es ?? s.label.en) : s.label.en) : i.scheme, value: i.value };
+      return { label: s ? (d.lang === 'fr' ? s.label.fr : d.lang === 'es' ? (s.label.es ?? s.label.en) : s.label.en) : i.scheme, value: displayId(c, i.scheme, i.value) };
     });
   const day = (v?: string) => (v ? new Date(`${v}T00:00:00Z`).toISOString() : undefined);
 

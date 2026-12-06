@@ -1,6 +1,7 @@
-import { docColon, docIntl, docMessages, docTranslator } from '@/lib/documents/doc-i18n';
+import { docColon, docIntl, docMessages, docMoneyIntl, docTaxName, docTranslator } from '@/lib/documents/doc-i18n';
 import type { DocView } from '@/lib/documents/view-model';
 import { watermarkUrl } from '@/lib/brand';
+import { localityLine } from '@/lib/countries';
 import { formatMinor } from '@/lib/money';
 
 type AddressValue = { line1?: string; line2?: string; postalCode?: string; city?: string; region?: string; country?: string };
@@ -11,7 +12,7 @@ function Address({ a, countries }: { a?: AddressValue; countries: Intl.DisplayNa
     <>
       <span className="block">{a.line1}</span>
       {a.line2 && <span className="block">{a.line2}</span>}
-      <span className="block">{[a.postalCode, a.city, a.region].filter(Boolean).join(' ')}</span>
+      <span className="block">{localityLine(a)}</span>
       {a.country && <span className="block">{countries.of(a.country)}</span>}
     </>
   );
@@ -27,7 +28,8 @@ export default async function DocumentView({ doc }: { doc: DocView }) {
   };
   const intl = docIntl(doc.lang);
   const date = (iso?: string) => (iso ? new Intl.DateTimeFormat(intl, { timeZone: 'UTC', dateStyle: 'medium' }).format(new Date(iso)) : '');
-  const money = (minor: number) => formatMinor(minor, doc.currency, intl);
+  const money = (minor: number) => formatMinor(minor, doc.currency, docMoneyIntl(doc.lang, doc.currency));
+  const taxName = docTaxName(doc.lang, doc.seller?.address?.country);
   const qty = (n: number) => new Intl.NumberFormat(intl, { maximumFractionDigits: 3 }).format(n);
   const countries = new Intl.DisplayNames([intl], { type: 'region' });
   const s = doc.seller;
@@ -128,7 +130,7 @@ export default async function DocumentView({ doc }: { doc: DocView }) {
               <th className="px-3 py-2 text-end font-semibold max-sm:hidden">{t('qty')}</th>
               <th className="px-3 py-2 text-end font-semibold max-sm:hidden">{t('unitPrice')}</th>
               {showDiscount && <th className="px-3 py-2 text-end font-semibold max-sm:hidden">{t('discount')}</th>}
-              <th className="px-3 py-2 text-end font-semibold max-sm:hidden">{t('vat')}</th>
+              <th className="px-3 py-2 text-end font-semibold max-sm:hidden">{taxName ?? t('vat')}</th>
               <th className="py-2 ps-3 text-end font-semibold">{t('amount')}</th>
             </tr>
           </thead>
@@ -142,7 +144,7 @@ export default async function DocumentView({ doc }: { doc: DocView }) {
                     {qty(l.qty)} {l.unitCode !== 'C62' ? tc(`units.${l.unitCode}`).toLowerCase() : ''} × {money(l.unitPrice)}
                     {l.discountPct ? ` · −${l.discountPct}${c === ':' ? '%' : ' %'}` : ''}
                     {' · '}
-                    {l.vatCategory === 'S' ? `${t('vat')} ${l.taxRate}${c === ':' ? '%' : ' %'}` : l.vatCategory}
+                    {l.vatCategory === 'S' ? `${taxName ?? t('vat')} ${l.taxRate}${c === ':' ? '%' : ' %'}` : l.vatCategory}
                   </span>
                 </td>
                 <td className="px-3 py-2.5 text-end whitespace-nowrap max-sm:hidden">
@@ -166,7 +168,7 @@ export default async function DocumentView({ doc }: { doc: DocView }) {
           </div>
           {doc.totals.taxBreakdown.map((g) => (
             <div key={`${g.category}-${g.rate}`} className="flex justify-between py-1 text-slate-600">
-              <dt>{g.category === 'S' ? t('tax', { rate: g.rate }) : t('taxCategory', { category: tc(`vat.${g.category}`) })}</dt>
+              <dt>{g.category === 'S' ? (taxName ? `${taxName} ${g.rate}${c === ':' ? '%' : ' %'}` : t('tax', { rate: g.rate })) : t('taxCategory', { category: tc(`vat.${g.category}`) })}</dt>
               <dd>{money(g.amount)}</dd>
             </div>
           ))}

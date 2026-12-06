@@ -2,7 +2,7 @@ import 'server-only';
 import type { BusinessProfileDoc } from '@/models/BusinessProfile';
 import type { ClientDoc } from '@/models/Client';
 import type { DocumentDoc } from '@/models/Document';
-import { countryRules, localized } from '../countries';
+import { countryRules, displayId, localized } from '../countries';
 import type { DocLocale } from '../catalog';
 import { docIntl, docLang } from './doc-i18n';
 import { legalMentions, type BuyerSnapshot } from './compliance';
@@ -40,7 +40,7 @@ const iso = (d: Date | null | undefined) => (d ? new Date(d).toISOString() : und
 
 function labelIds(country: string | undefined, ids: { scheme: string; value: string }[] | undefined, lang: DocLocale) {
   const schemes = countryRules(country).idSchemes;
-  return (ids ?? []).map((i) => ({ label: schemes.find((s) => s.scheme === i.scheme)?.label ? localized(schemes.find((s) => s.scheme === i.scheme)!.label, lang) : i.scheme, value: i.value }));
+  return (ids ?? []).map((i) => ({ label: schemes.find((s) => s.scheme === i.scheme)?.label ? localized(schemes.find((s) => s.scheme === i.scheme)!.label, lang) : i.scheme, value: displayId(country, i.scheme, i.value) }));
 }
 
 /**

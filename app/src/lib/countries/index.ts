@@ -16,6 +16,8 @@ export type IdScheme = {
   label: Localized;
   placeholder?: string;
   validate?: (normalized: string) => boolean;
+  /** How the stored (normalized) value is printed, when it has a usual written form */
+  display?: (normalized: string) => string;
   /** Shown to sellers (business profile) */
   seller: boolean;
   /** Shown for business clients */
@@ -117,7 +119,7 @@ const rules: Record<string, CountryRules> = {
   LU: { code: 'LU', currency: 'EUR', taxLabel: { en: 'VAT', fr: 'TVA' }, taxRates: [17, 14, 8, 3, 0], idSchemes: [VAT_EU('LU'), { scheme: 'RCS', label: { en: 'RCS Luxembourg', fr: 'RCS Luxembourg' }, seller: true, buyer: false }], einvoicing: 'peppol' },
   CH: { code: 'CH', currency: 'CHF', taxLabel: { en: 'VAT', fr: 'TVA' }, taxRates: [8.1, 3.8, 2.6, 0], idSchemes: [{ scheme: 'UID', label: { en: 'UID / VAT number', fr: 'IDE / N° TVA' }, placeholder: 'CHE-123.456.789', validate: (v) => /^CHE\d{9}(MWST|TVA|IVA)?$/.test(v), seller: true, buyer: true }], einvoicing: 'none' },
   GB: { code: 'GB', currency: 'GBP', taxLabel: { en: 'VAT', fr: 'TVA' }, taxRates: [20, 5, 0], idSchemes: [{ scheme: 'VAT', label: { en: 'VAT number', fr: 'N° de TVA' }, placeholder: 'GB123456789', validate: (v) => /^GB(\d{9}|\d{12}|GD\d{3}|HA\d{3})$/.test(v), seller: true, buyer: true }, { scheme: 'CRN', label: { en: 'Company number', fr: 'Company number' }, seller: true, buyer: false }], einvoicing: 'none' },
-  US: { code: 'US', currency: 'USD', taxLabel: { en: 'Sales tax', fr: 'Taxe de vente' }, taxRates: [0], idSchemes: [{ scheme: 'EIN', label: { en: 'EIN', fr: 'EIN' }, placeholder: '12-3456789', validate: (v) => /^\d{9}$/.test(v), seller: true, buyer: false }], einvoicing: 'none' },
+  US: { code: 'US', currency: 'USD', taxLabel: { en: 'Sales tax', fr: 'Taxe de vente' }, taxRates: [0], idSchemes: [{ scheme: 'EIN', label: { en: 'EIN', fr: 'EIN' }, placeholder: '12-3456789', validate: (v) => /^\d{9}$/.test(v), display: (v) => (/^\d{9}$/.test(v) ? `${v.slice(0, 2)}-${v.slice(2)}` : v), seller: true, buyer: false }], einvoicing: 'none' },
   CA: { code: 'CA', currency: 'CAD', taxLabel: { en: 'GST/HST', fr: 'TPS/TVH' }, taxRates: [5, 13, 15, 0], idSchemes: [{ scheme: 'BN', label: { en: 'Business number (GST/HST)', fr: 'N° d’entreprise (TPS/TVH)' }, placeholder: '123456789RT0001', seller: true, buyer: true }], einvoicing: 'none' },
   SN: { code: 'SN', currency: 'XOF', taxLabel: { en: 'VAT', fr: 'TVA' }, taxRates: [18, 10, 0], idSchemes: [{ scheme: 'NINEA', label: { en: 'NINEA', fr: 'NINEA' }, seller: true, buyer: true }, { scheme: 'RCCM', label: { en: 'RCCM', fr: 'RCCM' }, seller: true, buyer: false }], einvoicing: 'none' },
   CI: { code: 'CI', currency: 'XOF', taxLabel: { en: 'VAT', fr: 'TVA' }, taxRates: [18, 9, 0], idSchemes: [{ scheme: 'NCC', label: { en: 'Taxpayer account (NCC)', fr: 'Compte contribuable (NCC)' }, seller: true, buyer: true }, { scheme: 'RCCM', label: { en: 'RCCM', fr: 'RCCM' }, seller: true, buyer: false }], einvoicing: 'none' },
@@ -167,3 +169,20 @@ export function countryOptions(locale: string): { code: string; name: string }[]
 }
 
 export { normalizeId };
+
+/** Identifier as printed on documents (e.g. EIN 12-3456789). */
+export function displayId(country: string | undefined, scheme: string, value: string): string {
+  const s = countryRules(country).idSchemes.find((x) => x.scheme === scheme);
+  return s?.display ? s.display(value) : value;
+}
+
+/** Countries that write "City, Region Postcode" (North America, Australia) or "City Postcode" (UK, Ireland). */
+const CITY_FIRST_WITH_REGION = new Set(['US', 'CA', 'AU']);
+const CITY_FIRST = new Set(['GB', 'IE']);
+
+/** The city line of an address, in the order its country uses ("Austin, TX 78701", "London SW1A 1AA", "75002 Paris"). */
+export function localityLine(a: { postalCode?: string; city?: string; region?: string; country?: string }): string {
+  if (CITY_FIRST_WITH_REGION.has(a.country ?? '')) return [[a.city, a.region].filter(Boolean).join(', '), a.postalCode].filter(Boolean).join(' ');
+  if (CITY_FIRST.has(a.country ?? '')) return [a.city, a.region, a.postalCode].filter(Boolean).join(' ');
+  return [a.postalCode, a.city, a.region].filter(Boolean).join(' ');
+}

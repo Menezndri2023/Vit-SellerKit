@@ -34,3 +34,22 @@ describe('document languages', () => {
     expect(out).toContain('Indemnización fija por costes de cobro en caso de retraso en el pago: 40 €');
   });
 });
+
+describe('country-aware money and tax wording', () => {
+  it('writes dollars as "$" in English documents, other currencies unchanged', async () => {
+    const { docMoneyIntl } = await import('./doc-i18n');
+    const { formatMinor } = await import('../money');
+    expect(formatMinor(240000, 'USD', docMoneyIntl('en', 'USD'))).toBe('$2,400.00');
+    expect(formatMinor(240000, 'EUR', docMoneyIntl('en', 'EUR'))).toBe('€2,400.00');
+    expect(docMoneyIntl('fr', 'USD')).toBe('fr-FR');
+  });
+
+  it('names the seller country’s tax when it is not a VAT', async () => {
+    const { docTaxName } = await import('./doc-i18n');
+    expect(docTaxName('en', 'US')).toBe('Sales tax');
+    expect(docTaxName('fr', 'CA')).toBe('TPS/TVH');
+    expect(docTaxName('en', 'FR')).toBeNull();
+    expect(docTaxName('es', 'ES')).toBeNull();
+    expect(docTaxName('fr', 'MA')).toBeNull();
+  });
+});

@@ -1,7 +1,8 @@
 import { Document as PdfDocument, Image, Link, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 import type { ComponentProps } from 'react';
-import { docColon, docIntl, docMessages } from '../documents/doc-i18n';
+import { docColon, docIntl, docMessages, docMoneyIntl, docTaxName } from '../documents/doc-i18n';
 import type { DocView } from '../documents/view-model';
+import { localityLine } from '../countries';
 import { formatMinor } from '../money';
 import { watermarkUrl } from '../brand';
 import { PDF_FONT_FAMILY } from './fonts';
@@ -57,7 +58,10 @@ export function DocumentPdf({ doc, extras }: { doc: DocView; extras: PdfExtras }
   const m = docMessages(doc.lang);
   const t = (key: keyof typeof m.doc, vars: Record<string, string | number> = {}) => Object.entries(vars).reduce((acc, [k, v]) => acc.replace(`{${k}}`, String(v)), m.doc[key]);
   const intl = docIntl(doc.lang);
-  const money = (minor: number) => embeddable(formatMinor(minor, doc.currency, intl));
+  const money = (minor: number) => embeddable(formatMinor(minor, doc.currency, docMoneyIntl(doc.lang, doc.currency)));
+  const taxName = docTaxName(doc.lang, doc.seller?.address?.country);
+  const pct = doc.lang === 'en' ? '%' : ' %';
+  const taxRow = (rate: number) => (taxName ? `${taxName} ${rate}${pct}` : t('tax', { rate }));
   const date = (iso?: string) => (iso ? embeddable(new Intl.DateTimeFormat(intl, { timeZone: 'UTC', dateStyle: 'medium' }).format(new Date(iso))) : '');
   const qty = (n: number) => embeddable(new Intl.NumberFormat(intl, { maximumFractionDigits: 3 }).format(n));
   const countries = new Intl.DisplayNames([intl], { type: 'region' });
@@ -67,9 +71,12 @@ export function DocumentPdf({ doc, extras }: { doc: DocView; extras: PdfExtras }
   const buyer = doc.buyer;
   const payable = doc.type === 'invoice' || doc.type === 'deposit_invoice';
   const showDiscount = doc.lines.some((l) => l.discountPct > 0);
-  const descWidth = showDiscount ? COLS.desc : `${42 + 8}%`;
+  // A longer tax name ("Sales tax", "GST/HST") gets a wider column, taken from the description
+  const extra = taxName ? 5 : 0;
+  const vatWidth = `${8 + extra}%`;
+  const descWidth = `${42 + (showDiscount ? 0 : 8) - extra}%`;
   const address = (a?: { line1?: string; line2?: string; postalCode?: string; city?: string; region?: string; country?: string }) =>
-    a ? [a.line1, a.line2, [a.postalCode, a.city, a.region].filter(Boolean).join(' '), a.country ? countries.of(a.country) : ''].filter(Boolean) : [];
+    a ? [a.line1, a.line2, localityLine(a), a.country ? countries.of(a.country) : ''].filter(Boolean) : [];
   const title = `${t(doc.type)} ${doc.number ?? ''}`.trim();
   // French typography puts a space before the colon; English doesn't
   const c = docColon(doc.lang);
@@ -167,7 +174,7 @@ export function DocumentPdf({ doc, extras }: { doc: DocView; extras: PdfExtras }
             <Text style={[s.th, s.num, { width: COLS.qty }]}>{t('qty')}</Text>
             <Text style={[s.th, s.num, { width: COLS.price }]}>{t('unitPrice')}</Text>
             {showDiscount && <Text style={[s.th, s.num, { width: COLS.disc }]}>{t('discount')}</Text>}
-            <Text style={[s.th, s.num, { width: COLS.vat }]}>{t('vat')}</Text>
+            <Text style={[s.th, s.num, { width: vatWidth }]}>{taxName ?? t('vat')}</Text>
             <Text style={[s.th, s.num, { width: COLS.amount }]}>{t('amount')}</Text>
           </View>
           {doc.lines.map((l, i) => (
@@ -179,7 +186,7 @@ export function DocumentPdf({ doc, extras }: { doc: DocView; extras: PdfExtras }
               </Text>
               <Text style={[s.td, s.num, { width: COLS.price }]}>{money(l.unitPrice)}</Text>
               {showDiscount && <Text style={[s.td, s.num, { width: COLS.disc }]}>{l.discountPct ? `${l.discountPct}${c === ':' ? '%' : ' %'}` : ''}</Text>}
-              <Text style={[s.td, s.num, { width: COLS.vat }]}>{l.vatCategory === 'S' ? `${l.taxRate}${c === ':' ? '%' : ' %'}` : l.vatCategory}</Text>
+              <Text style={[s.td, s.num, { width: vatWidth }]}>{l.vatCategory === 'S' ? `${l.taxRate}${c === ':' ? '%' : ' %'}` : l.vatCategory}</Text>
               <Text style={[s.td, s.num, { width: COLS.amount }]}>{money(l.net)}</Text>
             </View>
           ))}
@@ -194,7 +201,7 @@ export function DocumentPdf({ doc, extras }: { doc: DocView; extras: PdfExtras }
             </View>
             {doc.totals.taxBreakdown.map((g) => (
               <View key={`${g.category}-${g.rate}`} style={[s.between, { paddingVertical: 2 }]}>
-                <Text style={s.muted}>{g.category === 'S' ? t('tax', { rate: g.rate }) : vatLabel(g.category)}</Text>
+                <Text style={s.muted}>{g.category === 'S' ? taxRow(g.rate) : vatLabel(g.category)}</Text>
                 <Text style={s.muted}>{money(g.amount)}</Text>
               </View>
             ))}
