@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { EXPENSE_CATEGORIES } from './expense-categories';
 import { DOC_LOCALES, UNIT_CODES, VAT_CATEGORIES, VAT_REGIMES } from './catalog';
 import { countryRules, normalizeId, normalizeIdFor, validateId } from './countries';
 import { isBic, isIban } from './countries/validators';
@@ -162,3 +163,23 @@ export const productSchema = z
   });
 
 export type ProductInput = z.infer<typeof productSchema>;
+
+export const expenseSchema = z
+  .object({
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'invalid'),
+    label: required(150),
+    category: z.enum(EXPENSE_CATEGORIES),
+    amount: z.string().trim(),
+    currency,
+    notes: optionalText(500),
+  })
+  .transform((e, ctx) => {
+    const minor = parseAmount(e.amount, e.currency);
+    if (minor === null || minor <= 0) {
+      ctx.addIssue({ code: 'custom', path: ['amount'], message: 'invalidAmount' });
+      return z.NEVER;
+    }
+    return { ...e, amount: minor, date: new Date(`${e.date}T00:00:00Z`) };
+  });
+
+export type ExpenseInput = z.infer<typeof expenseSchema>;

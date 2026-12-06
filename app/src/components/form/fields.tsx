@@ -137,7 +137,8 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
 export function keepValues(action: (data: FormData) => void) {
   return (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
+    // Include the clicked button's name/value (forms with several submit buttons)
+    const data = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
     startTransition(() => action(data));
   };
 }

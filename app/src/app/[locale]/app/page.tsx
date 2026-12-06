@@ -64,7 +64,10 @@ export default async function Dashboard({ params }: PageProps<'/[locale]/app'>) 
           <h1 className="font-display text-3xl font-bold">{t('welcome', { name: user.name.split(' ')[0] })}</h1>
           <p className="mt-1 text-muted">{t('dashboardSubtitle')}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Link href="/app/expenses/new" className="grid h-11 place-items-center rounded-xl border border-line bg-surface px-4 font-semibold hover:bg-bg">
+            {t('newExpense')}
+          </Link>
           <Link href="/app/documents/new?type=quote" className="grid h-11 place-items-center rounded-xl border border-line bg-surface px-4 font-semibold hover:bg-bg">
             {tDocs('newQuote')}
           </Link>

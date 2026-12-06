@@ -98,7 +98,8 @@
     "home": "Accueil",
     "plan": "Abonnement",
     "guides": "Guides",
-    "revenue": "Revenus"
+    "revenue": "Revenus",
+    "expenses": "Dépenses"
   },
   "landing": {
     "title": "Fixe le bon prix. Facture vite. Fais-toi payer. Sache ce que tu gardes.",
@@ -256,7 +257,8 @@
     "step3Title": "Ta première facture",
     "step3Text": "Ajoute une ligne, vérifie les totaux et émets-la : PDF prêt à envoyer.",
     "step3Cta": "Créer la facture",
-    "stepDone": "fait"
+    "stepDone": "fait",
+    "newExpense": "+ Dépense"
   },
   "footer": {
     "tagline": "Sache ce que tu gardes vraiment.",
@@ -1082,8 +1084,11 @@
     "emptyTitle": "Pas encore de revenus à afficher",
     "emptyText": "Dès ta première facture émise, tu verras ici ton chiffre d’affaires mois par mois, ce qui est encaissé et tes meilleurs clients.",
     "emptyCta": "Créer une facture",
-    "kept": "Ce que tu as gardé en {year}",
-    "keptHint": "Facturé HT moins le coût de ce que tu as vendu ({cost}). Coût d’achat renseigné sur {count} de tes {total, plural, one {# facture} other {# factures}} : les lignes sans coût comptent pour 0."
+    "kept": "Ton bénéfice en {year}",
+    "profitInvoiced": "Facturé HT",
+    "profitCost": "Coût de ce que tu as vendu ({count} {total, plural, one {facture sur #} other {factures sur #}} avec coût d’achat)",
+    "profitExpenses": "Dépenses",
+    "profitInvite": "Vois ton vrai bénéfice : ajoute un coût d’achat à tes <products>produits</products> et note tes <expenses>dépenses</expenses>."
   },
   "clientsImport": {
     "button": "Importer (CSV)",
@@ -1160,5 +1165,43 @@
     "securityMore": "Tous les détails (données collectées, prestataires, durées de conservation, tes droits) sont dans notre <privacy>politique de confidentialité</privacy>.",
     "contactTitle": "Contact",
     "contactText": "Une question, un problème, un moyen de paiement qui ne marche pas dans ton pays ? Écris-nous, une vraie personne te répond."
+  },
+  "expenses": {
+    "title": "Dépenses",
+    "subtitle": "Ce que dépense ton activité : pub, livraison, frais, outils… pour voir ce que tu gardes vraiment.",
+    "new": "Ajouter une dépense",
+    "newTitle": "Nouvelle dépense",
+    "editTitle": "Modifier la dépense",
+    "years": "Année",
+    "seeProfit": "Voir mon bénéfice →",
+    "total": "Dépensé en {year}",
+    "count": "{count, plural, =0 {Aucune dépense} one {# dépense} other {# dépenses}}",
+    "byCategory": "Par catégorie",
+    "noneThisYear": "Aucune dépense cette année.",
+    "emptyTitle": "Aucune dépense pour l’instant",
+    "emptyText": "Note ce que tu dépenses (pub, livraison, frais de plateforme, outils…) : Margokit le retire de ce que tu factures pour te montrer ton vrai bénéfice.",
+    "label": "Pour quoi ?",
+    "labelPlaceholder": "ex. Pub Facebook — semaine 12",
+    "category": "Catégorie",
+    "date": "Date",
+    "amount": "Montant payé",
+    "amountHint": "Le montant que tu as réellement payé.",
+    "currency": "Devise",
+    "notes": "Notes",
+    "saveAndAdd": "Enregistrer et en ajouter une autre",
+    "stockWarning": "Tes produits ont un coût d’achat : leur achat est déjà compté. N’ajoute ici que le stock des produits sans coût d’achat.",
+    "categories": {
+      "ads": "Publicité",
+      "shipping": "Livraison & expédition",
+      "fees": "Frais de plateforme & de paiement",
+      "stock": "Stock (marchandises à revendre)",
+      "software": "Logiciels & abonnements",
+      "equipment": "Matériel",
+      "rent": "Loyer & local",
+      "staff": "Personnel & sous-traitants",
+      "taxes": "Impôts & cotisations",
+      "other": "Autre"
+    },
+    "added": "Dépense enregistrée ✓ Ajoute la suivante."
   }
 }

@@ -68,15 +68,49 @@ export default async function RevenuePage({ params, searchParams }: PageProps<'/
           ))}
       </nav>
 
-      {r.kept && (
+      {r.profit ? (
         <section className="tabular rounded-2xl border border-line bg-primary-soft p-5">
           <p className="text-sm font-medium">{t('kept', { year: r.year })}</p>
-          <p className={`mt-1 font-display text-3xl font-extrabold ${r.kept.total < 0 ? 'text-loss' : ''}`}>
-            {money(r.kept.total)}
-            {r.kept.pct !== null && <span className="ms-2 text-lg font-semibold">({formatPct(r.kept.pct, locale)})</span>}
+          <p className={`mt-1 font-display text-3xl font-extrabold ${r.profit.total < 0 ? 'text-loss' : ''}`}>
+            {money(r.profit.total)}
+            {r.profit.pct !== null && <span className="ms-2 text-lg font-semibold">({formatPct(r.profit.pct, locale)})</span>}
           </p>
-          <p className="mt-1 text-xs text-muted">{t('keptHint', { cost: money(r.kept.cost), count: r.kept.costedInvoices, total: r.invoiceCount })}</p>
+          <dl className="mt-3 flex max-w-md flex-col gap-1 text-sm">
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted">{t('profitInvoiced')}</dt>
+              <dd className="shrink-0 whitespace-nowrap">{money(r.invoicedTotal)}</dd>
+            </div>
+            {r.profit.costedInvoices > 0 && (
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted">{t('profitCost', { count: r.profit.costedInvoices, total: r.invoiceCount })}</dt>
+                <dd className="shrink-0 whitespace-nowrap">− {money(r.profit.cost)}</dd>
+              </div>
+            )}
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted">
+                <Link href={{ pathname: '/app/expenses', query: { year: String(r.year) } }} className="underline">
+                  {t('profitExpenses')}
+                </Link>
+              </dt>
+              <dd className="shrink-0 whitespace-nowrap">− {money(r.profit.expenses)}</dd>
+            </div>
+          </dl>
         </section>
+      ) : (
+        <p className="rounded-2xl border border-dashed border-line p-4 text-sm text-muted">
+          {t.rich('profitInvite', {
+            products: (c) => (
+              <Link href="/app/products" className="font-medium text-primary-ink underline">
+                {c}
+              </Link>
+            ),
+            expenses: (c) => (
+              <Link href="/app/expenses/new" className="font-medium text-primary-ink underline">
+                {c}
+              </Link>
+            ),
+          })}
+        </p>
       )}
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

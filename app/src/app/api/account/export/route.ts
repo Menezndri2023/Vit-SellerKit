@@ -4,6 +4,7 @@ import { getSession } from '@/lib/session';
 import { BusinessProfile } from '@/models/BusinessProfile';
 import { Client } from '@/models/Client';
 import { Document } from '@/models/Document';
+import { Expense } from '@/models/Expense';
 import { Product } from '@/models/Product';
 import { Review } from '@/models/Review';
 import { Subscription } from '@/models/Subscription';
@@ -14,13 +15,14 @@ export async function GET() {
   if (!session) return new Response('Unauthorized', { status: 401 });
   const userId = session.user.id;
   await connectDb();
-  const [profile, clients, products, documents, subscriptions, reviews] = await Promise.all([
+  const [profile, clients, products, documents, subscriptions, reviews, expenses] = await Promise.all([
     BusinessProfile.findOne({ userId }).select('-logo.data -userId -__v').lean(),
     Client.find({ userId }).select('-userId -__v').lean(),
     Product.find({ userId }).select('-userId -__v').lean(),
     Document.find({ userId }).select('-userId -__v -publicTokenHash -publicTokenEnc').lean(),
     Subscription.find({ userId }).select('plan provider status startsAt expiresAt createdAt').lean(),
     Review.find({ $or: [{ userId }, { email: session.user.email.toLowerCase() }] }).select('kit rating name location comment status createdAt').lean(),
+    Expense.find({ userId }).select('-userId -__v').lean(),
   ]);
   const consent = await consentOf(userId);
   const data = {
@@ -31,6 +33,7 @@ export async function GET() {
     clients,
     products,
     documents,
+    expenses,
     subscriptions,
     reviews,
   };

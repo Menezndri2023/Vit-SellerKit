@@ -1,5 +1,6 @@
 import 'server-only';
 import { Document } from '@/models/Document';
+import { Expense } from '@/models/Expense';
 import { computeMargin } from './documents/margin';
 
 const ISSUED = ['issued', 'sent', 'paid', 'accepted'];
@@ -27,10 +28,12 @@ export type Revenue = {
   averageDaysToPay: number | null;
   topClients: { name: string; total: number }[];
   /**
-   * What the seller kept in the year: invoiced excl. tax minus the cost of what was sold (credit
-   * notes give it back). null when no invoice of the year has a cost price.
+   * What the seller kept in the year: invoiced excl. tax − cost of what was sold (credit notes
+   * give it back) − expenses. null when there is neither a cost price nor an expense.
    */
-  kept: { total: number; cost: number; pct: number | null; costedInvoices: number } | null;
+  profit: { cost: number; expenses: number; total: number; pct: number | null; costedInvoices: number } | null;
+  /** Expenses per month (index 0 = January), minor units */
+  expensesByMonth: number[];
 };
 
 const yearRange = (y: number) => ({ $gte: new Date(Date.UTC(y, 0, 1)), $lt: new Date(Date.UTC(y + 1, 0, 1)) });
@@ -57,7 +60,7 @@ export async function getRevenue(userId: string, opts: { year?: number; currency
   const match = { ...base, currency };
   const signed = { $cond: [{ $eq: ['$type', 'credit_note'] }, { $multiply: ['$totals.totalExclTax', -1] }, '$totals.totalExclTax'] };
 
-  const [byMonth, payments, open, paidRows, clients, costed] = await Promise.all([
+  const [byMonth, payments, open, paidRows, clients, costed, expenseRows] = await Promise.all([
     Document.aggregate<{ _id: { y: number; m: number }; total: number; count: number }>([
       { $match: { ...match, issueDate: { $gte: new Date(Date.UTC(year - 1, 0, 1)), $lt: new Date(Date.UTC(year + 1, 0, 1)) } } },
       { $group: { _id: { y: { $year: '$issueDate' }, m: { $month: '$issueDate' } }, total: { $sum: signed }, count: { $sum: { $cond: [{ $in: ['$type', INVOICES] }, 1, 0] } } } },
@@ -83,6 +86,10 @@ export async function getRevenue(userId: string, opts: { year?: number; currency
     Document.find({ userId, currency, type: { $in: [...INVOICES, 'credit_note' as const] }, status: { $in: ['issued', 'sent', 'paid', 'accepted', 'cancelled'] as ('issued' | 'sent' | 'paid' | 'accepted' | 'cancelled')[] }, issueDate: yearRange(year), 'lines.unitCost': { $exists: true } })
       .select('type lines.qty lines.net lines.unitCost')
       .lean<{ type: string; lines: { qty: number; net: number; unitCost?: number | null }[] }[]>(),
+    Expense.aggregate<{ _id: number; total: number }>([
+      { $match: { userId, currency, date: yearRange(year) } },
+      { $group: { _id: { $month: '$date' }, total: { $sum: '$amount' } } },
+    ]),
   ]);
 
   const invoiced = Array<number>(12).fill(0);
@@ -116,7 +123,10 @@ export async function getRevenue(userId: string, opts: { year?: number; currency
     }
   }
   const invoicedTotal = sum(invoiced);
-  const keptTotal = invoicedTotal - cost;
+  const expensesByMonth = Array<number>(12).fill(0);
+  for (const r of expenseRows) expensesByMonth[r._id - 1] = r.total;
+  const expenses = sum(expensesByMonth);
+  const profitTotal = invoicedTotal - cost - expenses;
 
   return {
     year,
@@ -133,6 +143,10 @@ export async function getRevenue(userId: string, opts: { year?: number; currency
     overdue: open[0]?.overdue ?? 0,
     averageDaysToPay: delays.length ? Math.round(delays.reduce((s, v) => s + v, 0) / delays.length) : null,
     topClients: clients.map((c) => ({ name: c._id, total: c.total })),
-    kept: costedInvoices > 0 ? { total: keptTotal, cost, pct: invoicedTotal > 0 ? Math.round((keptTotal / invoicedTotal) * 1000) / 10 : null, costedInvoices } : null,
+    profit:
+      costedInvoices > 0 || expenses > 0
+        ? { cost, expenses, total: profitTotal, pct: invoicedTotal > 0 ? Math.round((profitTotal / invoicedTotal) * 1000) / 10 : null, costedInvoices }
+        : null,
+    expensesByMonth,
   };
 }

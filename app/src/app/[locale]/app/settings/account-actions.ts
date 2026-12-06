@@ -8,7 +8,9 @@ import { AuditLog } from '@/models/AuditLog';
 import { BusinessProfile } from '@/models/BusinessProfile';
 import { Client } from '@/models/Client';
 import { Document } from '@/models/Document';
+import { Expense } from '@/models/Expense';
 import { Product } from '@/models/Product';
+import { Recurrence } from '@/models/Recurrence';
 import { Review } from '@/models/Review';
 import { Subscription } from '@/models/Subscription';
 
@@ -29,6 +31,8 @@ export async function deleteAccount(_prev: DeleteState, form: FormData): Promise
     BusinessProfile.deleteMany({ userId }),
     Client.deleteMany({ userId }),
     Product.deleteMany({ userId }),
+    Expense.deleteMany({ userId }),
+    Recurrence.deleteMany({ userId }),
     Document.deleteMany({ userId }),
     Subscription.deleteMany({ userId }),
     AuditLog.deleteMany({ userId }),

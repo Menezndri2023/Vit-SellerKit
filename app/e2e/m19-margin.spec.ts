@@ -60,7 +60,47 @@ test('margin: cost price on products, live "you keep" in the editor and on the i
   await expect(anonPage.getByText('Tu gardes', { exact: true })).toHaveCount(0);
   await anon.close();
 
-  // Revenue: what you kept this year
+  // Revenue: profit this year = invoiced excl. tax − cost of what was sold
+  const y = new Date().getUTCFullYear();
   await page.goto('/fr/app/revenue');
-  await expect(page.getByText(`Ce que tu as gardé en ${new Date().getUTCFullYear()}`)).toBeVisible();
+  await expect(page.getByText(`Ton bénéfice en ${y}`)).toBeVisible();
+  await expect(page.getByText(/^387,00\s?€/).first()).toBeVisible();
+
+  // Expenses: two in a row ("save and add another"), then they come off the profit
+  await page.goto('/fr/app');
+  await page.getByRole('link', { name: '+ Dépense' }).click();
+  await page.getByLabel('Pour quoi ?').fill('Pub Instagram');
+  await page.getByLabel('Montant payé').fill('100');
+  await page.getByRole('button', { name: 'Enregistrer et en ajouter une autre' }).click();
+  await expect(page.getByText('Dépense enregistrée ✓', { exact: false })).toBeVisible();
+  await expect(page.getByLabel('Pour quoi ?')).toHaveValue('');
+  await page.getByLabel('Pour quoi ?').fill('Livraison Amana');
+  await page.getByLabel('Catégorie').selectOption('shipping');
+  await page.getByLabel('Montant payé').fill('37');
+  // Stock while products have cost prices: warned about counting twice
+  await page.getByLabel('Catégorie').selectOption('stock');
+  await expect(page.getByText('déjà compté')).toBeVisible();
+  await page.getByLabel('Catégorie').selectOption('shipping');
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
+  await expect(page).toHaveURL(/\/fr\/app\/expenses\?year=\d{4}$/);
+  await expect(page.getByText(/137,00\s?€/).first()).toBeVisible();
+  await expect(page.getByText('Publicité').first()).toBeVisible();
+
+  // Amount 0 is refused
+  await page.goto('/fr/app/expenses/new');
+  await page.getByLabel('Pour quoi ?').fill('Rien');
+  await page.getByLabel('Montant payé').fill('0');
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
+  await expect(page.getByText('Certains champs sont à corriger.')).toBeVisible();
+
+  // 387 − 137 = 250
+  await page.goto('/fr/app/revenue');
+  await expect(page.getByText(/^250,00\s?€/).first()).toBeVisible();
+
+  // Edit then delete one
+  await page.goto('/fr/app/expenses');
+  await page.getByRole('link', { name: /Livraison Amana/ }).click();
+  await page.getByRole('button', { name: 'Supprimer' }).click();
+  await expect(page).toHaveURL(/\/fr\/app\/expenses$/);
+  await expect(page.getByText('Livraison Amana')).toHaveCount(0);
 });

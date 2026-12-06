@@ -98,7 +98,8 @@
     "home": "Home",
     "plan": "Plan",
     "guides": "Guides",
-    "revenue": "Revenue"
+    "revenue": "Revenue",
+    "expenses": "Expenses"
   },
   "landing": {
     "title": "Price right. Invoice fast. Get paid. Know what you keep.",
@@ -256,7 +257,8 @@
     "step3Title": "Your first invoice",
     "step3Text": "Add a line, check the totals and issue it: the PDF is ready to send.",
     "step3Cta": "Create the invoice",
-    "stepDone": "done"
+    "stepDone": "done",
+    "newExpense": "+ Expense"
   },
   "footer": {
     "tagline": "Know what you really keep.",
@@ -1082,8 +1084,11 @@
     "emptyTitle": "No revenue to show yet",
     "emptyText": "Once you issue your first invoice, you will see your revenue month by month, what is collected and your top clients here.",
     "emptyCta": "Create an invoice",
-    "kept": "What you kept in {year}",
-    "keptHint": "Invoiced excl. tax minus the cost of what you sold ({cost}). Cost prices are entered on {count} of your {total, plural, one {# invoice} other {# invoices}}: lines without a cost count as 0."
+    "kept": "Your profit in {year}",
+    "profitInvoiced": "Invoiced excl. tax",
+    "profitCost": "Cost of what you sold ({count} of {total, plural, one {# invoice} other {# invoices}} with cost prices)",
+    "profitExpenses": "Expenses",
+    "profitInvite": "See your real profit: add a cost price to your <products>products</products> and write down your <expenses>expenses</expenses>."
   },
   "clientsImport": {
     "button": "Import (CSV)",
@@ -1160,5 +1165,43 @@
     "securityMore": "All the details (data collected, providers, retention, your rights) are in our <privacy>privacy policy</privacy>.",
     "contactTitle": "Contact",
     "contactText": "A question, a problem, a payment method that doesn’t work in your country? Write to us, a person answers."
+  },
+  "expenses": {
+    "title": "Expenses",
+    "subtitle": "What your business spends: ads, shipping, fees, tools… to see what you really keep.",
+    "new": "Add an expense",
+    "newTitle": "New expense",
+    "editTitle": "Edit expense",
+    "years": "Year",
+    "seeProfit": "See my profit →",
+    "total": "Spent in {year}",
+    "count": "{count, plural, =0 {No expense} one {# expense} other {# expenses}}",
+    "byCategory": "By category",
+    "noneThisYear": "No expense this year.",
+    "emptyTitle": "No expenses yet",
+    "emptyText": "Write down what you spend (ads, shipping, platform fees, tools…): Margokit subtracts it from what you invoice to show your real profit.",
+    "label": "What for?",
+    "labelPlaceholder": "e.g. Facebook ads — week 12",
+    "category": "Category",
+    "date": "Date",
+    "amount": "Amount paid",
+    "amountHint": "The amount you actually paid.",
+    "currency": "Currency",
+    "notes": "Notes",
+    "saveAndAdd": "Save and add another",
+    "stockWarning": "Your products have a cost price: their purchase is already counted. Only add stock here for products without a cost price.",
+    "categories": {
+      "ads": "Advertising",
+      "shipping": "Shipping & delivery",
+      "fees": "Platform & payment fees",
+      "stock": "Stock (goods for resale)",
+      "software": "Software & subscriptions",
+      "equipment": "Equipment",
+      "rent": "Rent & premises",
+      "staff": "Staff & freelancers",
+      "taxes": "Taxes & contributions",
+      "other": "Other"
+    },
+    "added": "Expense saved ✓ Add the next one."
   }
 }
