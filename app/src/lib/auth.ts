@@ -4,8 +4,10 @@ import { mongodbAdapter } from 'better-auth/adapters/mongodb';
 import { nextCookies } from 'better-auth/next-js';
 import { admin, twoFactor } from 'better-auth/plugins';
 import { ObjectId } from 'mongodb';
+import { audit } from '@/models/AuditLog';
+import { CONSENT_VERSION } from './consent-version';
 import { blocksSocialSignIn } from './two-factor-policy';
-import { mongoClient } from './db';
+import { connectDb, mongoClient } from './db';
 import { authEmail, sendEmail } from './email';
 import { env, googleEnabled } from './env';
 
@@ -68,6 +70,26 @@ function createAuth() {
     // Better Auth only asks the second factor on email/password sign-in, so admins can't sign in with Google.
     plugins: [admin({ defaultRole: 'user', adminRoles: ['admin'] }), twoFactor({ issuer: 'Margokit' }), nextCookies()],
     databaseHooks: {
+      user: {
+        create: {
+          // Sign-up form with both boxes ticked: the consent is recorded right away (same proof as the
+          // consent page), so the new user goes straight to the app. Otherwise the consent page asks.
+          after: async (user, ctx) => {
+            const body = ctx?.body as { consentVersion?: unknown; acceptTerms?: unknown; acceptTransfer?: unknown } | undefined;
+            if (ctx?.path !== '/sign-up/email' || !body || body.consentVersion !== CONSENT_VERSION || body.acceptTerms !== true || body.acceptTransfer !== true) return;
+            if (!ObjectId.isValid(String(user.id))) return;
+            const h = ctx.headers ?? ctx.request?.headers;
+            const ip = h?.get('x-forwarded-for')?.split(',')[0]?.trim() || h?.get('x-real-ip') || 'unknown';
+            const now = new Date();
+            await connectDb();
+            await client
+              .db()
+              .collection('user')
+              .updateOne({ _id: new ObjectId(String(user.id)) }, { $set: { consent: { version: CONSENT_VERSION, termsAcceptedAt: now, transferAcceptedAt: now, ip, userAgent: h?.get('user-agent')?.slice(0, 300) ?? undefined } } });
+            await audit({ userId: String(user.id), actorId: String(user.id), action: 'consent.give', targetType: 'user', targetId: String(user.id), details: { version: CONSENT_VERSION, at: 'signup' } });
+          },
+        },
+      },
       session: {
         create: {
           before: async (session, ctx) => {

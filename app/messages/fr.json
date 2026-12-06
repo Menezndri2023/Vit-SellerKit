@@ -104,24 +104,8 @@
     "more": "Plus"
   },
   "landing": {
-    "title": "Fixe le bon prix. Facture vite. Fais-toi payer. Sache ce que tu gardes.",
-    "subtitle": "La boîte à outils simple des freelances, vendeurs en ligne et petites entreprises, où que tu travailles : un calculateur de bénéfice gratuit, des devis et factures pro en une minute et des relances de paiement automatiques.",
-    "ctaCalc": "Calculer mon bénéfice",
-    "ctaSignup": "Commencer gratuitement",
     "calcTitle": "Ton vrai bénéfice, en 10 secondes",
     "calcSubtitle": "Livraison, frais de plateforme, pub et colis refusés inclus.",
-    "proTitle": "Facture comme un pro, fais-toi payer plus vite",
-    "proSubtitle": "Pour les freelances, vendeurs et petites entreprises, dans tous les pays et toutes les devises.",
-    "features": {
-      "f1Title": "Du devis à la facture en un clic",
-      "f1Text": "Ton client a dit oui ? Transforme le devis en facture instantanément, avec numérotation automatique.",
-      "f2Title": "PDF professionnel en français, anglais ou espagnol",
-      "f2Text": "Ton logo, tes identifiants fiscaux, les mentions légales de ton pays, plusieurs taux de TVA et devises.",
-      "f3Title": "Fais-toi payer plus vite",
-      "f3Text": "Partage par lien, e-mail ou WhatsApp. Ajoute tes liens de paiement et ton RIB ; suis les factures payées et en retard.",
-      "f4Title": "Prêt pour la facture électronique",
-      "f4Text": "Construit sur la norme européenne EN 16931 : exports Factur-X et UBL/Peppol, et nouvelles mentions obligatoires de la réforme française."
-    },
     "sheetsTitle": "Tu vends sur Instagram, TikTok ou WhatsApp ?",
     "sheetsText": "Nos templates Google Sheets suivent chaque commande, ton stock, ta pub et ta trésorerie — avec ton vrai bénéfice calculé automatiquement.",
     "sheetsPack": "Voir le Pack Vendeur",
@@ -129,10 +113,7 @@
     "testimonialsTitle": "Ce qu’en disent les vendeurs",
     "whatsapp": "Une question ? Écris-nous sur WhatsApp",
     "reviewsAll": "Voir tous les avis",
-    "countriesTitle": "Pensé pour ton pays",
-    "countriesText": "Margokit fonctionne dans tous les pays et toutes les devises. Pour les {count} pays ci-dessous, il connaît aussi les identifiants fiscaux à vérifier, les taux de TVA et les mentions obligatoires, et te prévient s’il en manque une.",
-    "countriesLink": "Lire nos guides de facturation",
-    "ctaFreeInvoice": "Juste une facture à faire ? Crée-la gratuitement, sans compte →"
+    "countriesLink": "Lire nos guides de facturation"
   },
   "pricing": {
     "title": "Des prix simples",
@@ -163,7 +144,12 @@
     "annualPeriod": "par an",
     "annualF1": "Tout Pro pendant 12 mois",
     "annualCta": "Payer à l’année",
-    "regionalNote": "Prix adaptés à ton pays : {country}."
+    "regionalNote": "Prix adaptés à ton pays : {country}.",
+    "billingMonthly": "Mensuel",
+    "billingAnnual": "Annuel",
+    "billingToggle": "Période de facturation",
+    "perMonthEquiv": "soit {price} par mois",
+    "proName": "Pro"
   },
   "faq": {
     "title": "Questions",
@@ -1315,5 +1301,69 @@
     "home": "Retour à l’accueil",
     "app": "Ouvrir l’app",
     "generator": "Faire une facture gratuite →"
+  },
+  "home": {
+    "badge": "Nouveau : tes clients paient en ligne avec PayPal",
+    "title1": "Facture vite. Fais-toi payer.",
+    "title2": "Sache ce que tu gardes.",
+    "subtitle": "Devis, factures, relances et paiement en ligne pour freelances et petites entreprises. Les règles de ton pays sont déjà dedans, et tu vois ta vraie marge sur chaque facture.",
+    "ctaSignup": "Créer mon compte gratuit",
+    "ctaGenerator": "Faire une facture sans compte",
+    "ctaNote": "Gratuit jusqu’à 3 documents par mois · essai Pro 7 jours sans carte",
+    "preview": {
+      "label": "Aperçu du tableau de bord Margokit",
+      "hello": "Bonjour Léa",
+      "newInvoice": "+ Nouvelle facture",
+      "collected": "Encaissé ce mois",
+      "due": "À encaisser",
+      "profit": "Bénéfice de l’année",
+      "r1": "F-041 · Studio Nova",
+      "r1s": "Payée via PayPal",
+      "r2": "F-040 · Atelier Brun",
+      "r2s": "Relance J+7 envoyée",
+      "r3": "D-018 · Café Lumière",
+      "r3s": "Devis accepté"
+    },
+    "trust": {
+      "t1": "Règles de facturation de {count} pays",
+      "t2": "Documents en français, anglais ou espagnol",
+      "t3": "Paiement en ligne PayPal",
+      "t4": "Données hébergées en Europe",
+      "t5": "Export Factur-X et UBL"
+    },
+    "pillarsTitle": "Tout ce qu’il faut, du devis à l’argent sur ton compte",
+    "pillarsSubtitle": "Quatre étapes, un seul outil, dans tous les pays et toutes les devises.",
+    "p1Kicker": "01 · Fixe le bon prix",
+    "p1Title": "Ta marge, ligne par ligne",
+    "p1Text": "Ajoute ton coût de revient : Margokit calcule ta marge. Elle n’apparaît jamais sur la facture.",
+    "p2Kicker": "02 · Facture vite",
+    "p2Title": "Du devis à la facture en un clic",
+    "p2Text": "Numérotation continue, mentions obligatoires de ton pays, PDF propre en français, anglais ou espagnol.",
+    "p3Kicker": "03 · Fais-toi payer",
+    "p3Title": "Lien, PayPal, relances automatiques",
+    "p3Text": "Envoie la facture par lien, e-mail ou WhatsApp. Ton client paie en ligne ; sinon les relances partent toutes seules.",
+    "p4Kicker": "04 · Sache ce que tu gardes",
+    "p4Title": "Ton vrai bénéfice de l’année",
+    "p4Text": "Facturé − coûts − dépenses = ce qui te reste. Par mois, par client, par catégorie.",
+    "v": {
+      "line": "Identité visuelle",
+      "cost": "Coût",
+      "margin": "Marge",
+      "private": "Visible par toi seul",
+      "invoice": "FACTURE",
+      "quote": "Devis D-018",
+      "toInvoice": "→ Facture F-042",
+      "pay": "Payer avec PayPal",
+      "paid": "Payée ✓",
+      "invoiced": "Facturé",
+      "costs": "Coûts",
+      "expenses": "Dépenses",
+      "kept": "Tu gardes"
+    },
+    "freeTitle": "Pas encore prêt à créer un compte ?",
+    "freeText": "Le générateur gratuit fait une facture PDF conforme à ton pays en une minute. Rien n’est enregistré.",
+    "freeCta": "Ouvrir le générateur gratuit",
+    "finalTitle": "Ta prochaine facture, dans une minute.",
+    "finalCta": "Créer mon compte gratuit"
   }
 }

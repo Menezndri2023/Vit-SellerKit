@@ -145,24 +145,30 @@ test('regional pricing: Europe and North America pay the standard price, Africa 
   const cardOf = (page: import('@playwright/test').Page, name: string) => page.getByRole('heading', { name }).locator('xpath=ancestor::div[contains(@class, "rounded-2xl")][1]');
 
   const fr = await visit('FR', '/fr#pricing');
+  // Yearly first (its price brought back to a month), monthly one click away
+  await expect(cardOf(fr.page, 'Pro annuel').getByText('79 $')).toBeVisible();
+  await expect(cardOf(fr.page, 'Pro annuel').getByText('soit 6,58 $ par mois')).toBeVisible();
+  await expect(cardOf(fr.page, 'Pro à vie').getByText('99 $')).toBeVisible();
+  await fr.page.getByRole('button', { name: 'Mensuel' }).click();
   await expect(cardOf(fr.page, 'Pro mensuel').getByText('9 $')).toBeVisible();
   await expect(cardOf(fr.page, 'Pro mensuel').getByRole('link')).toHaveAttribute('href', /pro-monthly-std\?.*utm_content=pro-monthly-standard/);
-  await expect(cardOf(fr.page, 'Pro annuel').getByText('79 $')).toBeVisible();
-  await expect(cardOf(fr.page, 'Pro à vie').getByText('99 $')).toBeVisible();
   await expect(fr.page.getByText(/Prix adaptés/)).toHaveCount(0);
   await fr.close();
 
   const us = await visit('US', '/en#pricing');
+  await us.page.getByRole('button', { name: 'Monthly' }).click();
   await expect(cardOf(us.page, 'Pro monthly').getByText('$9')).toBeVisible();
   await us.close();
 
   const ma = await visit('MA', '/fr#pricing');
-  await expect(cardOf(ma.page, 'Pro mensuel').getByText('5 $')).toBeVisible();
   await expect(cardOf(ma.page, 'Pro annuel').getByText('49 $')).toBeVisible();
+  await ma.page.getByRole('button', { name: 'Mensuel' }).click();
+  await expect(cardOf(ma.page, 'Pro mensuel').getByText('5 $')).toBeVisible();
   await expect(ma.page.getByText('Prix adaptés à ton pays : Maroc.')).toBeVisible();
   await ma.close();
 
   const br = await visit('BR', '/en#pricing');
+  await br.page.getByRole('button', { name: 'Monthly' }).click();
   await expect(cardOf(br.page, 'Pro monthly').getByText('$5')).toBeVisible();
   await br.close();
 });

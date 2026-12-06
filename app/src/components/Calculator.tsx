@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { track } from '@vercel/analytics';
 import NumberInput from './NumberInput';
@@ -86,8 +86,19 @@ export default function Calculator({ initial }: { initial: CalculatorState }) {
     ok: 'bg-profit/10 text-profit border-profit/30',
   } as const;
 
+  // Mobile summary bar: only while the calculator is on screen (the home page has other sections)
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(false);
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
+    <div ref={rootRef} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
       {/* Inputs */}
       <div className="flex flex-col gap-6">
         <fieldset className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
@@ -197,7 +208,7 @@ export default function Calculator({ initial }: { initial: CalculatorState }) {
       </section>
 
       {/* Mobile: the key number always visible */}
-      {results && (
+      {results && onScreen && (
         <a
           href="#results"
           className="fixed inset-x-4 bottom-4 z-10 flex items-center justify-between rounded-2xl border border-line bg-surface/95 px-5 py-3 shadow-lg backdrop-blur lg:hidden"

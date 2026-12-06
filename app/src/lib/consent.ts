@@ -3,12 +3,9 @@ import { ObjectId } from 'mongodb';
 import { redirect } from '@/i18n/navigation';
 import { mongoClient } from './db';
 
-/**
- * Version of the terms + transfer-abroad consent (Moroccan law 09-08, art. 44: transfers to the
- * United States need the person's express consent). Bump it when the texts or the list of
- * countries change: everyone is asked again at their next visit.
- */
-export const CONSENT_VERSION = '2026-11-22';
+import { CONSENT_VERSION } from './consent-version';
+
+export { CONSENT_VERSION };
 
 export type ConsentRecord = { version: string; termsAcceptedAt: Date; transferAcceptedAt: Date; ip: string; userAgent?: string };
 

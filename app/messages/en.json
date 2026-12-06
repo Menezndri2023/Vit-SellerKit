@@ -104,24 +104,8 @@
     "more": "More"
   },
   "landing": {
-    "title": "Price right. Invoice fast. Get paid. Know what you keep.",
-    "subtitle": "The simple money toolkit for freelancers, online sellers and small businesses, wherever you work: a free profit calculator, professional quotes and invoices in one minute, and automatic payment reminders.",
-    "ctaCalc": "Calculate my profit",
-    "ctaSignup": "Start free",
     "calcTitle": "Your real profit, in 10 seconds",
     "calcSubtitle": "Shipping, platform fees, ads and refused parcels included.",
-    "proTitle": "Invoice like a pro, get paid faster",
-    "proSubtitle": "For freelancers, sellers and small businesses, in any country and any currency.",
-    "features": {
-      "f1Title": "Quote to invoice in one click",
-      "f1Text": "Your client said yes? Turn the quote into an invoice instantly, with automatic numbering.",
-      "f2Title": "Professional PDF in English, French or Spanish",
-      "f2Text": "Your logo, your tax IDs, the right legal mentions for your country, multiple tax rates and currencies.",
-      "f3Title": "Get paid faster",
-      "f3Text": "Share by link, email or WhatsApp. Add your payment links and bank details; track paid and overdue invoices.",
-      "f4Title": "Ready for e-invoicing",
-      "f4Text": "Built on the European EN 16931 standard: Factur-X and UBL/Peppol exports, and the new mandatory mentions of the French reform."
-    },
     "sheetsTitle": "Sell on Instagram, TikTok or WhatsApp?",
     "sheetsText": "Our Google Sheets templates track every order, your stock, your ads and your cash — with your real profit calculated automatically.",
     "sheetsPack": "See the Seller Pack",
@@ -129,10 +113,7 @@
     "testimonialsTitle": "What sellers say",
     "whatsapp": "Questions? Chat with us on WhatsApp",
     "reviewsAll": "See all reviews",
-    "countriesTitle": "Built for your country",
-    "countriesText": "Margokit works in every country and every currency. For the {count} countries below, it also knows the tax IDs to check, the VAT rates and the mandatory invoice details, and warns you when one is missing.",
-    "countriesLink": "Read our invoicing guides",
-    "ctaFreeInvoice": "Need just one invoice? Create it free, without an account →"
+    "countriesLink": "Read our invoicing guides"
   },
   "pricing": {
     "title": "Simple pricing",
@@ -163,7 +144,12 @@
     "annualPeriod": "per year",
     "annualF1": "Everything in Pro for 12 months",
     "annualCta": "Pay yearly",
-    "regionalNote": "Prices adjusted for your country: {country}."
+    "regionalNote": "Prices adjusted for your country: {country}.",
+    "billingMonthly": "Monthly",
+    "billingAnnual": "Yearly",
+    "billingToggle": "Billing period",
+    "perMonthEquiv": "that’s {price} a month",
+    "proName": "Pro"
   },
   "faq": {
     "title": "Questions",
@@ -1315,5 +1301,69 @@
     "home": "Back to home",
     "app": "Open the app",
     "generator": "Make a free invoice →"
+  },
+  "home": {
+    "badge": "New: your clients pay online with PayPal",
+    "title1": "Invoice fast. Get paid.",
+    "title2": "Know what you keep.",
+    "subtitle": "Quotes, invoices, reminders and online payment for freelancers and small businesses. Your country’s rules are built in, and you see your real margin on every invoice.",
+    "ctaSignup": "Create my free account",
+    "ctaGenerator": "Make an invoice without an account",
+    "ctaNote": "Free up to 3 documents a month · 7-day Pro trial, no card",
+    "preview": {
+      "label": "Preview of the Margokit dashboard",
+      "hello": "Hi Leah",
+      "newInvoice": "+ New invoice",
+      "collected": "Collected this month",
+      "due": "Outstanding",
+      "profit": "Profit this year",
+      "r1": "INV-041 · Studio Nova",
+      "r1s": "Paid via PayPal",
+      "r2": "INV-040 · Brown Workshop",
+      "r2s": "Day-7 reminder sent",
+      "r3": "Q-018 · Café Lumière",
+      "r3s": "Quote accepted"
+    },
+    "trust": {
+      "t1": "Invoicing rules of {count} countries",
+      "t2": "Documents in English, French or Spanish",
+      "t3": "Online payment with PayPal",
+      "t4": "Data hosted in Europe",
+      "t5": "Factur-X and UBL export"
+    },
+    "pillarsTitle": "Everything from the quote to the money in your account",
+    "pillarsSubtitle": "Four steps, one tool, in every country and currency.",
+    "p1Kicker": "01 · Price right",
+    "p1Title": "Your margin, line by line",
+    "p1Text": "Add your cost price: Margokit works out your margin. It never appears on the invoice.",
+    "p2Kicker": "02 · Invoice fast",
+    "p2Title": "Quote to invoice in one click",
+    "p2Text": "Continuous numbering, your country’s mandatory details, a clean PDF in English, French or Spanish.",
+    "p3Kicker": "03 · Get paid",
+    "p3Title": "Link, PayPal, automatic reminders",
+    "p3Text": "Send the invoice by link, email or WhatsApp. Your client pays online; if not, reminders go out on their own.",
+    "p4Kicker": "04 · Know what you keep",
+    "p4Title": "Your real profit for the year",
+    "p4Text": "Invoiced − costs − expenses = what you keep. By month, by client, by category.",
+    "v": {
+      "line": "Brand identity",
+      "cost": "Cost",
+      "margin": "Margin",
+      "private": "Only you see this",
+      "invoice": "INVOICE",
+      "quote": "Quote Q-018",
+      "toInvoice": "→ Invoice INV-042",
+      "pay": "Pay with PayPal",
+      "paid": "Paid ✓",
+      "invoiced": "Invoiced",
+      "costs": "Costs",
+      "expenses": "Expenses",
+      "kept": "You keep"
+    },
+    "freeTitle": "Not ready to create an account?",
+    "freeText": "The free generator makes an invoice PDF that follows your country’s rules in a minute. Nothing is stored.",
+    "freeCta": "Open the free generator",
+    "finalTitle": "Your next invoice, in a minute.",
+    "finalCta": "Create my free account"
   }
 }
