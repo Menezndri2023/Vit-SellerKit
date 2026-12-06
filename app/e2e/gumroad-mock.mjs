@@ -52,7 +52,7 @@ createServer(async (req, res) => {
     if (!o || !o.approved) return json(res, 422, { name: 'UNPROCESSABLE_ENTITY', details: [{ issue: 'ORDER_NOT_APPROVED' }] });
     o.captured = true;
     const u = o.purchase_units[0];
-    return json(res, 201, { id: o.id, status: 'COMPLETED', purchase_units: [{ reference_id: u.reference_id, payee: u.payee, payments: { captures: [{ id: `CAP${o.id}`, status: 'COMPLETED', custom_id: u.custom_id, amount: u.amount }] } }] });
+    return json(res, 201, { id: o.id, status: 'COMPLETED', purchase_units: [{ reference_id: u.reference_id, payee: u.payee, payments: { captures: [{ id: `CAP${o.id}`, status: /pending/.test(u.payee?.email_address ?? '') ? 'PENDING' : 'COMPLETED', custom_id: u.custom_id, amount: u.amount }] } }] });
   }
   if (req.method === 'GET' && url.pathname === '/__paypal/orders') return json(res, 200, [...orders.values()]);
   res.writeHead(404).end();

@@ -56,8 +56,8 @@
     "invalid": "Enter a sale price above 0 and a return rate below 100%."
   },
   "subscribe": {
-    "title": "Get seller tips & early access",
-    "text": "One short email a week: margin tips, free templates, and early access to Margokit Pro.",
+    "title": "Invoicing tips, every week",
+    "text": "One short email a week: invoicing rules by country, tips to get paid faster and free templates.",
     "placeholder": "your@email.com",
     "button": "Join",
     "success": "You’re in! Check your inbox.",
@@ -100,7 +100,8 @@
     "guides": "Guides",
     "revenue": "Revenue",
     "expenses": "Expenses",
-    "invoiceGenerator": "Free invoice"
+    "invoiceGenerator": "Free invoice",
+    "more": "More"
   },
   "landing": {
     "title": "Price right. Invoice fast. Get paid. Know what you keep.",
@@ -128,8 +129,6 @@
     "testimonialsTitle": "What sellers say",
     "whatsapp": "Questions? Chat with us on WhatsApp",
     "reviewsAll": "See all reviews",
-    "reviewsFirst": "Write a review",
-    "reviewsEmpty": "The first reviews are on their way. Using a Margokit tool? Tell us what you think.",
     "countriesTitle": "Built for your country",
     "countriesText": "Margokit works in every country and every currency. For the {count} countries below, it also knows the tax IDs to check, the VAT rates and the mandatory invoice details, and warns you when one is missing.",
     "countriesLink": "Read our invoicing guides",
@@ -670,6 +669,7 @@
     "payPaypal": "Pay with PayPal",
     "paySecure": "Secure payment on PayPal, by card or with a PayPal account. The money goes directly to {seller}.",
     "paymentSuccess": "Thank you, your payment has been received.",
+    "paymentPending": "Your payment has been sent. PayPal is still processing it: no need to pay again, the seller has been told.",
     "paymentFailed": "The payment did not go through. Try again or use another payment method.",
     "paymentCancelled": "Payment cancelled. You can pay whenever you are ready.",
     "paymentUnavailable": "Online payment is not available for this invoice."
@@ -1308,5 +1308,12 @@
       "profile": "Fill in your business details first.",
       "invalidEmail": "Enter a valid email address."
     }
+  },
+  "notFound": {
+    "title": "This page doesn’t exist",
+    "text": "The link may be incomplete, or the page has moved.",
+    "home": "Back to home",
+    "app": "Open the app",
+    "generator": "Make a free invoice →"
   }
 }

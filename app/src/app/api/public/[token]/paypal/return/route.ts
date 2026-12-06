@@ -31,5 +31,5 @@ export async function GET(req: Request, ctx: RouteContext<'/api/public/[token]/p
     console.error('[paypal] capture does not match the document', { captureId: capture.captureId, doc: String(doc._id), result });
     return back('failed');
   }
-  return back('success');
+  return back(result === 'pending' ? 'pending' : 'success');
 }

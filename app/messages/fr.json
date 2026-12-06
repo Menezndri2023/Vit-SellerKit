@@ -56,8 +56,8 @@
     "invalid": "Indique un prix de vente supérieur à 0 et un taux de retour inférieur à 100 %."
   },
   "subscribe": {
-    "title": "Conseils de vendeur & accès en avant-première",
-    "text": "Un e-mail court par semaine : astuces de marge, templates gratuits et accès en avant-première à Margokit Pro.",
+    "title": "Conseils de facturation, chaque semaine",
+    "text": "Un e-mail court par semaine : règles de facturation par pays, astuces pour te faire payer plus vite et modèles gratuits.",
     "placeholder": "ton@email.com",
     "button": "Je m’inscris",
     "success": "C’est noté ! Regarde ta boîte mail.",
@@ -100,7 +100,8 @@
     "guides": "Guides",
     "revenue": "Revenus",
     "expenses": "Dépenses",
-    "invoiceGenerator": "Facture gratuite"
+    "invoiceGenerator": "Facture gratuite",
+    "more": "Plus"
   },
   "landing": {
     "title": "Fixe le bon prix. Facture vite. Fais-toi payer. Sache ce que tu gardes.",
@@ -128,8 +129,6 @@
     "testimonialsTitle": "Ce qu’en disent les vendeurs",
     "whatsapp": "Une question ? Écris-nous sur WhatsApp",
     "reviewsAll": "Voir tous les avis",
-    "reviewsFirst": "Donner mon avis",
-    "reviewsEmpty": "Les premiers avis arrivent. Tu utilises un outil Margokit ? Dis-nous ce que tu en penses.",
     "countriesTitle": "Pensé pour ton pays",
     "countriesText": "Margokit fonctionne dans tous les pays et toutes les devises. Pour les {count} pays ci-dessous, il connaît aussi les identifiants fiscaux à vérifier, les taux de TVA et les mentions obligatoires, et te prévient s’il en manque une.",
     "countriesLink": "Lire nos guides de facturation",
@@ -670,6 +669,7 @@
     "payPaypal": "Payer avec PayPal",
     "paySecure": "Paiement sécurisé sur PayPal, par carte ou avec un compte PayPal. L’argent va directement à {seller}.",
     "paymentSuccess": "Merci, ton paiement a bien été reçu.",
+    "paymentPending": "Ton paiement est bien parti. PayPal le traite encore : inutile de payer une deuxième fois, le vendeur est prévenu.",
     "paymentFailed": "Le paiement n’a pas abouti. Réessaie ou utilise un autre moyen de paiement.",
     "paymentCancelled": "Paiement annulé. Tu peux payer quand tu veux.",
     "paymentUnavailable": "Le paiement en ligne n’est pas disponible pour cette facture."
@@ -1308,5 +1308,12 @@
       "profile": "Renseigne d’abord les informations de ton entreprise.",
       "invalidEmail": "Saisis une adresse e-mail valide."
     }
+  },
+  "notFound": {
+    "title": "Cette page n’existe pas",
+    "text": "Le lien est peut-être incomplet ou la page a été déplacée.",
+    "home": "Retour à l’accueil",
+    "app": "Ouvrir l’app",
+    "generator": "Faire une facture gratuite →"
   }
 }

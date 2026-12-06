@@ -261,29 +261,29 @@ export function recurringReadyEmail(locale: string | null | undefined, to: strin
 
 const paidCopy = {
   fr: {
-    subject: { full: 'Facture {number} payée en ligne', partial: 'Paiement reçu sur la facture {number}' },
-    body: { full: '{client} a payé la facture {number} en ligne : {amount}. L’argent est sur ton compte PayPal et la facture est marquée payée dans Margokit.', partial: '{client} a payé {amount} sur la facture {number}. L’argent est sur ton compte PayPal ; le paiement est enregistré dans Margokit.' },
+    subject: { full: 'Facture {number} payée en ligne', partial: 'Paiement reçu sur la facture {number}', pending: 'Paiement PayPal en attente sur la facture {number}' },
+    body: { full: '{client} a payé la facture {number} en ligne : {amount}. L’argent est sur ton compte PayPal et la facture est marquée payée dans Margokit.', partial: '{client} a payé {amount} sur la facture {number}. L’argent est sur ton compte PayPal ; le paiement est enregistré dans Margokit.', pending: '{client} a payé {amount} sur la facture {number}, mais PayPal retient l’argent : ouvre ton compte PayPal pour accepter ce paiement (souvent une devise à accepter). Ensuite, enregistre-le dans Margokit depuis la facture.' },
     button: 'Voir la facture',
     footer: 'Tu reçois cet e-mail car tu as activé le paiement en ligne de tes factures.',
   },
   en: {
-    subject: { full: 'Invoice {number} paid online', partial: 'Payment received on invoice {number}' },
-    body: { full: '{client} paid invoice {number} online: {amount}. The money is in your PayPal account and the invoice is marked paid in Margokit.', partial: '{client} paid {amount} on invoice {number}. The money is in your PayPal account; the payment is recorded in Margokit.' },
+    subject: { full: 'Invoice {number} paid online', partial: 'Payment received on invoice {number}', pending: 'PayPal payment pending on invoice {number}' },
+    body: { full: '{client} paid invoice {number} online: {amount}. The money is in your PayPal account and the invoice is marked paid in Margokit.', partial: '{client} paid {amount} on invoice {number}. The money is in your PayPal account; the payment is recorded in Margokit.', pending: '{client} paid {amount} on invoice {number}, but PayPal is holding the money: open your PayPal account to accept this payment (often a currency to accept). Then record it in Margokit from the invoice.' },
     button: 'Open the invoice',
     footer: 'You receive this email because you turned on online payment of your invoices.',
   },
   ar: {
-    subject: { full: 'تم دفع الفاتورة {number} عبر الإنترنت', partial: 'تم استلام دفعة على الفاتورة {number}' },
-    body: { full: 'دفع {client} الفاتورة {number} عبر الإنترنت: {amount}. المبلغ في حسابك على PayPal والفاتورة مسجلة كمدفوعة في Margokit.', partial: 'دفع {client} مبلغ {amount} على الفاتورة {number}. المبلغ في حسابك على PayPal والدفعة مسجلة في Margokit.' },
+    subject: { full: 'تم دفع الفاتورة {number} عبر الإنترنت', partial: 'تم استلام دفعة على الفاتورة {number}', pending: 'دفعة PayPal معلقة على الفاتورة {number}' },
+    body: { full: 'دفع {client} الفاتورة {number} عبر الإنترنت: {amount}. المبلغ في حسابك على PayPal والفاتورة مسجلة كمدفوعة في Margokit.', partial: 'دفع {client} مبلغ {amount} على الفاتورة {number}. المبلغ في حسابك على PayPal والدفعة مسجلة في Margokit.', pending: 'دفع {client} مبلغ {amount} على الفاتورة {number}، لكن PayPal يحتفظ بالمبلغ: افتح حسابك على PayPal لقبول هذه الدفعة (غالبا عملة يجب قبولها). بعد ذلك سجّلها في Margokit من الفاتورة.' },
     button: 'عرض الفاتورة',
     footer: 'تصلك هذه الرسالة لأنك فعّلت الدفع عبر الإنترنت لفواتيرك.',
   },
 } as const;
 
-export function paymentReceivedEmail(locale: string | null | undefined, to: string, v: { number: string; client: string; amount: string; fullyPaid: boolean; url: string }): Email {
+export function paymentReceivedEmail(locale: string | null | undefined, to: string, v: { number: string; client: string; amount: string; fullyPaid: boolean; pending?: boolean; url: string }): Email {
   const lang = langOf(locale);
   const c = paidCopy[lang];
-  const kind = v.fullyPaid ? 'full' : 'partial';
+  const kind = v.pending ? 'pending' : v.fullyPaid ? 'full' : 'partial';
   const fill = (s: string) => s.replaceAll('{number}', v.number).replaceAll('{client}', v.client || (lang === 'fr' ? 'Ton client' : lang === 'ar' ? 'عميلك' : 'Your client')).replaceAll('{amount}', v.amount);
   const subject = fill(c.subject[kind]);
   const body = fill(c.body[kind]);

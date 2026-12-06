@@ -32,7 +32,7 @@ export async function paypalPayee(doc: PayableDoc): Promise<string | null> {
   return (await hasActivePro(doc.userId)) ? email : null;
 }
 
-export type RecordResult = 'recorded' | 'duplicate' | 'mismatch' | 'not_found';
+export type RecordResult = 'recorded' | 'duplicate' | 'mismatch' | 'not_found' | 'pending';
 
 /**
  * Records a completed provider payment on the invoice (idempotent: the same capture is recorded
@@ -40,6 +40,16 @@ export type RecordResult = 'recorded' | 'duplicate' | 'mismatch' | 'not_found';
  */
 export async function recordOnlinePayment(provider: OnlineProvider, capture: Capture, expectedDocId: string): Promise<RecordResult> {
   if (capture.documentId !== expectedDocId || !ObjectId.isValid(expectedDocId)) return 'mismatch';
+  if (capture.status === 'pending') {
+    // Money sent but held by PayPal: nothing is recorded until the seller accepts it in PayPal
+    const doc = await Document.findById(expectedDocId).select('userId number buyer currency').lean();
+    if (!doc) return 'not_found';
+    await audit({ userId: doc.userId, actorId: 'system', action: 'payment.online.pending', targetType: 'document', targetId: expectedDocId, details: { provider, amount: capture.amountMinor, captureId: capture.captureId } });
+    await notifySeller(doc.userId, expectedDocId, { number: doc.number ?? '', client: doc.buyer?.name ?? '', amount: capture.amountMinor, currency: doc.currency, fullyPaid: false, pending: true }).catch((e) =>
+      console.error('[payments] seller email:', (e as Error).message),
+    );
+    return 'pending';
+  }
   for (let attempt = 0; attempt < 4; attempt++) {
     const doc = await Document.findById(expectedDocId);
     if (!doc) return 'not_found';
@@ -67,7 +77,7 @@ export async function recordOnlinePayment(provider: OnlineProvider, capture: Cap
   throw new Error('Could not record the payment after several attempts');
 }
 
-async function notifySeller(userId: string, docId: string, v: { number: string; client: string; amount: number; currency: string; fullyPaid: boolean }) {
+async function notifySeller(userId: string, docId: string, v: { number: string; client: string; amount: number; currency: string; fullyPaid: boolean; pending?: boolean }) {
   if (!ObjectId.isValid(userId)) return;
   const u = await mongoClient().db().collection('user').findOne({ _id: new ObjectId(userId) }, { projection: { email: 1, uiLocale: 1 } });
   if (!u?.email) return;

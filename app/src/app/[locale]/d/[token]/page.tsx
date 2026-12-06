@@ -22,10 +22,12 @@ export default async function PublicDocumentPage({ params, searchParams }: PageP
   if (!doc) notFound();
   const view = await loadDocView(doc);
   const t = docTranslator(view.lang, 'doc');
-  const canPayOnline = Boolean(await paypalPayee(doc));
+  // Not again while a payment just sent is still held by PayPal
+  const canPayOnline = payment !== 'pending' && Boolean(await paypalPayee(doc));
   const sellerName = view.seller?.tradeName || view.seller?.legalName || '';
-  const notice = { success: 'paymentSuccess', failed: 'paymentFailed', cancelled: 'paymentCancelled', unavailable: 'paymentUnavailable' }[String(payment)] as
+  const notice = { success: 'paymentSuccess', failed: 'paymentFailed', cancelled: 'paymentCancelled', unavailable: 'paymentUnavailable', pending: 'paymentPending' }[String(payment)] as
     | 'paymentSuccess'
+    | 'paymentPending'
     | 'paymentFailed'
     | 'paymentCancelled'
     | 'paymentUnavailable'

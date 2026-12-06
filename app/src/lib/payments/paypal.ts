@@ -119,7 +119,8 @@ export async function createPaypalOrder(o: CreateOrderInput): Promise<{ id: stri
   return { id: res.data.id, approveUrl };
 }
 
-export type Capture = { captureId: string; documentId: string; amountMinor: number; currency: string; payeeEmail?: string };
+/** pending: the payer paid but PayPal holds the money (e.g. the seller's account must accept this currency first). */
+export type Capture = { captureId: string; documentId: string; amountMinor: number; currency: string; payeeEmail?: string; status: 'completed' | 'pending' };
 
 type CaptureResponse = {
   status?: string;
@@ -140,7 +141,7 @@ export async function capturePaypalOrder(orderId: string): Promise<Capture | nul
   // Same request id = PayPal replays the first result instead of capturing twice
   const res = await call<CaptureResponse>(`/v2/checkout/orders/${orderId}/capture`, {}, `capture-${orderId}`);
   const unit = res.data.purchase_units?.[0];
-  const capture = unit?.payments?.captures?.find((c) => c.status === 'COMPLETED');
+  const capture = unit?.payments?.captures?.find((c) => c.status === 'COMPLETED') ?? unit?.payments?.captures?.find((c) => c.status === 'PENDING');
   if (!res.ok || res.data.status !== 'COMPLETED' || !unit || !capture) {
     console.error('[paypal] capture failed', res.status, JSON.stringify(res.data).slice(0, 500));
     return null;
@@ -152,5 +153,6 @@ export async function capturePaypalOrder(orderId: string): Promise<Capture | nul
     amountMinor: fromPaypalAmount(capture.amount.value, currency),
     currency,
     payeeEmail: unit.payee?.email_address,
+    status: capture.status === 'COMPLETED' ? 'completed' : 'pending',
   };
 }

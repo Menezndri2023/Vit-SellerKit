@@ -28,10 +28,10 @@ export default async function Dashboard({ params }: PageProps<'/[locale]/app'>) 
 
   const today = todayIn((user as { timeZone?: string }).timeZone);
   const monthStart = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
-  const [hasProfile, hasClient, hasIssued, invoiced, unpaid, overdueCount, recent] = await Promise.all([
+  const [hasProfile, hasClient, issuedCount, invoiced, unpaid, overdueCount, recent] = await Promise.all([
     BusinessProfile.exists({ userId: user.id }),
     Client.exists({ userId: user.id }),
-    Document.exists({ userId: user.id, issuedAt: { $exists: true } }),
+    Document.countDocuments({ userId: user.id, issuedAt: { $exists: true } }),
     Document.aggregate<{ _id: string; total: number }>([
       { $match: { userId: user.id, type: { $in: ['invoice', 'deposit_invoice', 'credit_note'] }, status: { $in: [...ISSUED, 'cancelled'] }, issueDate: { $gte: monthStart } } },
       { $group: { _id: '$currency', total: { $sum: { $cond: [{ $eq: ['$type', 'credit_note'] }, { $multiply: ['$totals.totalExclTax', -1] }, '$totals.totalExclTax'] } } } },
@@ -47,7 +47,7 @@ export default async function Dashboard({ params }: PageProps<'/[locale]/app'>) 
   const steps = [
     { key: 'step1', done: Boolean(hasProfile), href: '/app/settings' },
     { key: 'step2', done: Boolean(hasClient), href: '/app/clients/new' },
-    { key: 'step3', done: Boolean(hasIssued), href: '/app/documents/new?type=invoice' },
+    { key: 'step3', done: issuedCount > 0, href: '/app/documents/new?type=invoice' },
   ] as const;
   const invoicedTexts = byCurrency(invoiced, locale);
   const unpaidTexts = byCurrency(unpaid, locale);
@@ -77,7 +77,7 @@ export default async function Dashboard({ params }: PageProps<'/[locale]/app'>) 
         </div>
       </div>
 
-      {!hasIssued && (
+      {issuedCount === 0 && (
         // Getting started: the 3 steps to a first issued document, ticked from real data
         <section className="rounded-2xl border border-dashed border-line bg-surface p-6 sm:p-8" aria-labelledby="getting-started">
           <h2 id="getting-started" className="font-display text-xl font-bold">
@@ -120,7 +120,7 @@ export default async function Dashboard({ params }: PageProps<'/[locale]/app'>) 
         ))}
       </section>
 
-      {hasIssued && (
+      {issuedCount > 0 && (
         <Link href="/app/revenue" className="-mt-2 self-end text-sm font-semibold text-primary-ink hover:underline">
           {td('revenueLink')} <span className="inline-block rtl:-scale-x-100">→</span>
         </Link>
@@ -153,12 +153,15 @@ export default async function Dashboard({ params }: PageProps<'/[locale]/app'>) 
         </section>
       )}
 
+      {/* Asked once the user has really used it */}
+      {issuedCount >= 3 && (
       <aside className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted">{td('reviewPrompt')}</p>
         <Link href={{ pathname: '/reviews', query: { kit: 'pro' }, hash: 'write' }} className="shrink-0 text-sm font-semibold text-primary-ink hover:underline">
           {td('reviewLink')}
         </Link>
       </aside>
+      )}
     </div>
   );
 }

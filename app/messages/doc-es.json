@@ -44,6 +44,7 @@
     "payPaypal": "Pagar con PayPal",
     "paySecure": "Pago seguro en PayPal, con tarjeta o con una cuenta PayPal. El dinero va directamente a {seller}.",
     "paymentSuccess": "Gracias, hemos recibido tu pago.",
+    "paymentPending": "Tu pago se ha enviado. PayPal todavía lo está procesando: no hace falta pagar de nuevo, el vendedor ya está avisado.",
     "paymentFailed": "El pago no se ha completado. Inténtalo de nuevo o usa otro medio de pago.",
     "paymentCancelled": "Pago cancelado. Puedes pagar cuando quieras.",
     "paymentUnavailable": "El pago en línea no está disponible para esta factura."

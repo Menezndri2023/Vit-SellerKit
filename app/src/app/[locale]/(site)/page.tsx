@@ -95,23 +95,22 @@ export default async function Home({ params, searchParams }: PageProps<'/[locale
 
       <SheetsCta />
 
-      <section className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="font-display text-3xl font-bold">{t('testimonialsTitle')}</h2>
-          <Link href="/reviews" className="text-sm font-medium text-primary-ink hover:underline">
-            {reviews.length ? t('reviewsAll') : t('reviewsFirst')}
-          </Link>
-        </div>
-        {reviews.length > 0 ? (
+      {/* Social proof only once there is some: an empty block hurts more than it helps */}
+      {reviews.length > 0 && (
+        <section className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 className="font-display text-3xl font-bold">{t('testimonialsTitle')}</h2>
+            <Link href="/reviews" className="text-sm font-medium text-primary-ink hover:underline">
+              {t('reviewsAll')}
+            </Link>
+          </div>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {reviews.map((r) => (
               <ReviewCard key={r.id} review={r} locale={locale} showKit />
             ))}
           </div>
-        ) : (
-          <p className="mt-4 text-muted">{t('reviewsEmpty')}</p>
-        )}
-      </section>
+        </section>
+      )}
 
       <Faq />
 

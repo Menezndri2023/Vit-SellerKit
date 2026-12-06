@@ -141,7 +141,7 @@ export default function ProfileForm({ initial, isNew, defaultCountry }: { initia
         </div>
         {links.map((l, i) => (
           <div key={i} className="grid gap-3 sm:col-span-2 sm:grid-cols-[200px_1fr]">
-            <Input name={`paymentLinks.${i}.label`} label={t('linkLabel')} defaultValue={l.label} placeholder="PayPal" errors={errors} maxLength={60} />
+            <Input name={`paymentLinks.${i}.label`} label={t('linkLabel')} defaultValue={l.label} placeholder="Wise" errors={errors} maxLength={60} />
             <Input name={`paymentLinks.${i}.url`} type="url" label={t('linkUrl')} defaultValue={l.url} placeholder="https://" errors={errors} />
           </div>
         ))}

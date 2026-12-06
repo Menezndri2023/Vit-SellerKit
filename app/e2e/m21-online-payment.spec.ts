@@ -86,3 +86,41 @@ test('online payment: no PayPal button without a PayPal account in settings', as
   expect(res.headers().location).toContain('payment=unavailable');
   await client.close();
 });
+
+test('online payment: a payment held by PayPal is not recorded and the client is told not to pay again', async ({ page, browser, context }) => {
+  page.on('dialog', (d) => d.accept());
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const { email } = await signUpAndLogin(page, 'Pending Seller');
+  await setupBusiness(page);
+  const db = await MongoClient.connect(E2E_DB);
+  const user = await db.db().collection('user').findOne({ email });
+  await db.db().collection('subscriptions').insertOne({ userId: String(user!._id), plan: 'manual', provider: 'manual', status: 'active', expiresAt: null, startsAt: new Date(), remindersSent: [] });
+  await page.goto('/fr/app/settings');
+  const section = page.locator('#online-payments');
+  await section.getByLabel(/^E-mail de ton compte PayPal/).fill('pending@studio.example');
+  await section.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(section.getByText('Enregistré ✓')).toBeVisible();
+
+  await page.goto('/fr/app/documents/new?type=invoice');
+  await page.getByLabel('Client', { exact: true }).selectOption({ label: 'Client SAS' });
+  await page.getByLabel('Description', { exact: true }).fill('Audit');
+  await page.getByLabel('Prix unitaire', { exact: true }).fill('400');
+  await page.getByRole('button', { name: 'Enregistrer le brouillon' }).click();
+  await expect(page).toHaveURL(/\/fr\/app\/documents\/[0-9a-f]{24}$/);
+  const docId = page.url().split('/').pop()!;
+  await page.getByRole('button', { name: /Émettre/ }).click();
+  await page.getByRole('button', { name: 'Copier le lien client' }).click();
+  await expect(page.getByRole('button', { name: 'Lien copié !' })).toBeVisible();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+
+  const client = await browser.newPage();
+  await client.goto(link);
+  await client.getByRole('button', { name: 'Payer avec PayPal' }).click();
+  await expect(client.getByText(/PayPal le traite encore : inutile de payer une deuxième fois/)).toBeVisible();
+  await expect(client.getByRole('button', { name: 'Payer avec PayPal' })).toHaveCount(0);
+  const doc = await db.db().collection('documents').findOne({ _id: new (await import('mongodb')).ObjectId(docId) });
+  expect(doc!.payments).toHaveLength(0);
+  expect(doc!.status).not.toBe('paid');
+  await db.close();
+  await client.close();
+});
