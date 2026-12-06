@@ -23,6 +23,7 @@ import { checkIssueAllowed, enforceFreeQuota, hasActivePro } from '@/lib/plan';
 import { FREQUENCIES, type Frequency } from '@/lib/recurring-schedule';
 import { Recurrence } from '@/models/Recurrence';
 import { actionUser } from '@/lib/session';
+import { rewardReferral } from '@/lib/referral';
 import { audit } from '@/models/AuditLog';
 import { BusinessProfile } from '@/models/BusinessProfile';
 import { Client } from '@/models/Client';
@@ -153,6 +154,8 @@ export async function issueDocument(id: string, locale: string, acknowledgeWarni
   }
 
   await audit({ userId: user.id, actorId: user.id, action: 'document.issue', targetType: 'document', targetId: id });
+  // First document of an invited user: a free month for both (once)
+  await rewardReferral(user.id).catch((e) => console.error('[referral]', (e as Error).message));
   refresh();
   redirect({ href: `/app/documents/${id}`, locale });
   return {};

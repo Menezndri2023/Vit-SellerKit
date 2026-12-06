@@ -11,7 +11,7 @@ test('automatic reminders: Pro only, opt-in, sent once by the daily job, history
   await setupBusiness(page);
 
   // Free plan: visible, but reserved to Pro
-  await page.goto('/fr/app/settings');
+  await page.goto('/fr/app/settings?tab=reminders');
   const section = page.locator('#reminders');
   await expect(section.getByText('Fonction Pro.')).toBeVisible();
   await expect(section.getByRole('button', { name: 'Activer les relances' })).toHaveCount(0);

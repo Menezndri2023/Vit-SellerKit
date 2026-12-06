@@ -3,6 +3,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { setupBusiness, signUpAndLogin } from './helpers';
 
 /** Automated WCAG 2.x A/AA checks (axe). They don't replace a manual audit (keyboard, screen reader). */
+// Many pages scanned per test: axe needs more than the default 30 s
+test.describe.configure({ timeout: 120_000 });
+
 async function scan(page: Page, url: string) {
   await page.goto(url);
   await page.waitForLoadState('networkidle');
@@ -22,7 +25,7 @@ test('signed-in pages have no automatically detectable WCAG A/AA violations', as
   await signUpAndLogin(page);
   // Getting-started checklist: shown to a new account, ticks real progress
   await page.goto('/fr/app');
-  await expect(page.getByRole('heading', { name: 'Ta première facture en 3 étapes' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Bien démarrer' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Remplir/ })).toBeVisible();
   await setupBusiness(page);
   await page.goto('/fr/app');

@@ -4,6 +4,8 @@ import AccountSection from '@/components/settings/AccountSection';
 import OnlinePaymentsSection from '@/components/settings/OnlinePaymentsSection';
 import RemindersSection from '@/components/settings/RemindersSection';
 import TwoFactorSection from '@/components/settings/TwoFactorSection';
+import SettingsTabs, { TabPanel } from '@/components/settings/SettingsTabs';
+import { SETTINGS_TABS, type SettingsTab } from '@/components/settings/tabs';
 import { hasActivePro } from '@/lib/plan';
 import { paypalConfigured } from '@/lib/payments/paypal';
 import LogoForm from '@/components/settings/LogoForm';
@@ -17,7 +19,7 @@ import { BusinessProfile } from '@/models/BusinessProfile';
 
 export default async function SettingsPage({ params, searchParams }: PageProps<'/[locale]/app/settings'>) {
   const { locale } = await params;
-  const { twofa } = await searchParams;
+  const { twofa, tab } = await searchParams;
   setRequestLocale(locale);
   const user = await requireUser(locale);
   const t = await getTranslations('settings');
@@ -28,17 +30,31 @@ export default async function SettingsPage({ params, searchParams }: PageProps<'
     await mongoClient().db().collection('account').findOne({ providerId: 'credential', userId: { $in: [user.id, ...(ObjectId.isValid(user.id) ? [new ObjectId(user.id)] : [])] } }, { projection: { _id: 1 } }),
   );
   const isPro = await hasActivePro(user.id);
+  // The admin two-factor requirement lands on the Account tab
+  const initialTab: SettingsTab = twofa === 'required' ? 'account' : SETTINGS_TABS.includes(tab as SettingsTab) ? (tab as SettingsTab) : 'business';
   const values = profile ? plain<ProfileValues & { logo?: { key?: string } }>(profile) : { email: user.email };
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
-      <LogoForm logoKey={values.logo?.key} disabled={!profile} />
-      <ProfileForm initial={values} isNew={!profile} defaultCountry={await guessCountry(locale)} />
-      <RemindersSection enabled={Boolean(profile?.reminders?.enabled)} isPro={isPro} />
-      {paypalConfigured() && <OnlinePaymentsSection paypalEmail={profile?.onlinePayments?.paypalEmail ?? undefined} isPro={isPro} />}
-      <TwoFactorSection enabled={Boolean(user.twoFactorEnabled)} hasPassword={hasPassword} isAdmin={user.role === 'admin'} required={twofa === 'required'} />
-      <AccountSection email={user.email} />
+      <SettingsTabs initial={initialTab} label={t('title')} labels={{ business: t('tabBusiness'), documents: t('tabDocuments'), payment: t('tabPayment'), reminders: t('tabReminders'), account: t('tabAccount') }}>
+        <TabPanel id="business">
+          <LogoForm logoKey={values.logo?.key} disabled={!profile} />
+        </TabPanel>
+        {paypalConfigured() && (
+          <TabPanel id="payment">
+            <OnlinePaymentsSection paypalEmail={profile?.onlinePayments?.paypalEmail ?? undefined} isPro={isPro} />
+          </TabPanel>
+        )}
+        <ProfileForm initial={values} isNew={!profile} defaultCountry={await guessCountry(locale)} />
+        <TabPanel id="reminders">
+          <RemindersSection enabled={Boolean(profile?.reminders?.enabled)} isPro={isPro} />
+        </TabPanel>
+        <TabPanel id="account" className="flex flex-col gap-6">
+          <TwoFactorSection enabled={Boolean(user.twoFactorEnabled)} hasPassword={hasPassword} isAdmin={user.role === 'admin'} required={twofa === 'required'} />
+          <AccountSection email={user.email} />
+        </TabPanel>
+      </SettingsTabs>
     </div>
   );
 }

@@ -101,7 +101,11 @@
     "revenue": "Revenus",
     "expenses": "Dépenses",
     "invoiceGenerator": "Facture gratuite",
-    "more": "Plus"
+    "more": "Plus",
+    "menu": "Menu principal",
+    "newInvoice": "+ Nouvelle facture",
+    "groupSell": "Vendre",
+    "groupMoney": "Argent"
   },
   "landing": {
     "calcTitle": "Ton vrai bénéfice, en 10 secondes",
@@ -227,14 +231,14 @@
     "googleFailed": "La connexion avec Google n’a pas abouti. Les comptes administrateurs se connectent avec leur e-mail, leur mot de passe et leur code de vérification."
   },
   "app": {
-    "welcome": "Salut {name} 👋",
+    "welcome": "Bonjour {name}",
     "dashboardSubtitle": "Ton activité en un coup d’œil.",
     "setupTitle": "Configure ton entreprise en 2 minutes",
     "setupText": "Ajoute une fois le nom de ton entreprise, ton logo et tes infos fiscales — ils apparaîtront sur chaque devis et facture.",
     "setupCta": "Configurer mon entreprise",
     "comingSoon": "Arrive dans la prochaine mise à jour.",
-    "checklistTitle": "Ta première facture en 3 étapes",
-    "checklistText": "Compte environ 2 minutes. Tes informations sont enregistrées une fois pour toutes.",
+    "checklistTitle": "Bien démarrer",
+    "checklistText": "Quelques minutes, une seule fois : tout est ensuite repris sur chaque document.",
     "step1Title": "Ton entreprise",
     "step1Text": "Nom, adresse et identifiants fiscaux : ils apparaîtront sur chaque document.",
     "step1Cta": "Remplir",
@@ -245,7 +249,11 @@
     "step3Text": "Ajoute une ligne, vérifie les totaux et émets-la : PDF prêt à envoyer.",
     "step3Cta": "Créer la facture",
     "stepDone": "fait",
-    "newExpense": "+ Dépense"
+    "newExpense": "+ Dépense",
+    "checklistProgress": "{done} sur {total}",
+    "step4Title": "Paiement en ligne",
+    "step4Text": "Ton e-mail PayPal : tes clients paient depuis la facture, elle passe « payée » toute seule.",
+    "step4Cta": "Activer"
   },
   "footer": {
     "tagline": "Sache ce que tu gardes vraiment.",
@@ -409,7 +417,12 @@
     "legalMentions": "Mentions légales complémentaires",
     "legalMentionsHint": "Ex. assurance, inscription professionnelle. Ajoutées en bas de tes documents.",
     "footer": "Pied de page",
-    "disclaimer": "Margokit t’aide à inclure les bonnes mentions, mais ne remplace pas un expert-comptable. Vérifie les exigences de ton pays."
+    "disclaimer": "Margokit t’aide à inclure les bonnes mentions, mais ne remplace pas un expert-comptable. Vérifie les exigences de ton pays.",
+    "tabBusiness": "Entreprise",
+    "tabDocuments": "Documents",
+    "tabPayment": "Paiement",
+    "tabReminders": "Relances",
+    "tabAccount": "Compte"
   },
   "clients": {
     "title": "Clients",
@@ -541,7 +554,10 @@
       "unitCostPlaceholder": "Facultatif",
       "kept": "Tu gardes",
       "keptHint": "Total HT moins le coût de ce que tu vends ({cost}). Toi seul vois ce montant : il n’apparaît jamais sur le document.",
-      "keptMissing": "{count, plural, one {# ligne n’a} other {# lignes n’ont}} pas de coût d’achat : {count, plural, one {comptée} other {comptées}} à 0."
+      "keptMissing": "{count, plural, one {# ligne n’a} other {# lignes n’ont}} pas de coût d’achat : {count, plural, one {comptée} other {comptées}} à 0.",
+      "stepClient": "Client et dates",
+      "stepFinish": "Pour finir",
+      "moreOptions": "Plus d’options · {currency} · {language}"
     },
     "view": {
       "back": "Tous les documents",
@@ -671,7 +687,15 @@
     "seeAll": "Tout voir",
     "reviewPrompt": "Margokit Pro te fait gagner du temps ? Ton avis aide d’autres indépendants à choisir.",
     "reviewLink": "Donner mon avis →",
-    "revenueLink": "Voir mes revenus"
+    "revenueLink": "Voir mes revenus",
+    "revenueEmpty": "Tes factures du mois s’additionnent ici.",
+    "unpaidEmpty": "Rien à encaisser pour l’instant.",
+    "overdueEmpty": "Aucune facture en retard.",
+    "profitYear": "Bénéfice {year}",
+    "profitHint": "Facturé − coûts − dépenses",
+    "profitEmpty": "Ajoute un coût sur une ligne ou une dépense pour le voir.",
+    "paypalTip": "Ajoute ton e-mail PayPal : tes clients paient directement depuis la facture, et elle passe « payée » toute seule.",
+    "paypalTipLink": "Activer le paiement en ligne"
   },
   "docShare": {
     "title": "Partager",
@@ -1365,5 +1389,16 @@
     "freeCta": "Ouvrir le générateur gratuit",
     "finalTitle": "Ta prochaine facture, dans une minute.",
     "finalCta": "Créer mon compte gratuit"
+  },
+  "referral": {
+    "title": "Invite un ami : un mois de Pro offert pour vous deux",
+    "text": "Partage ton lien. Quand ton ami crée son compte et émet sa première facture, vous recevez chacun un mois de Pro gratuit (jusqu’à {max} mois pour toi).",
+    "field": "Ton lien de parrainage",
+    "copy": "Copier le lien",
+    "copied": "Copié ✓",
+    "share": "Partager",
+    "shareText": "J’utilise Margokit pour mes devis et factures. Avec ce lien, tu as un mois de Pro offert après ta première facture :",
+    "stats": "{signedUp, plural, one {# ami inscrit} other {# amis inscrits}} · {rewarded, plural, =0 {aucun mois gagné pour l’instant} one {# mois gagné} other {# mois gagnés}}",
+    "invited": "Tu as été invité : un mois de Pro offert après ta première facture."
   }
 }

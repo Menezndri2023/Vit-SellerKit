@@ -134,6 +134,10 @@ export default function DocumentEditor({ initial, clients, products, defaults }:
       {errors._form && <p className="rounded-xl bg-loss/10 px-4 py-3 text-sm text-loss">{te.has(errors._form as 'locked') ? te(errors._form as 'locked') : te('generic')}</p>}
 
       <section className="grid gap-4 rounded-2xl border border-line bg-surface p-5 sm:grid-cols-2 sm:p-6">
+        <h2 className="flex items-center gap-2 font-display text-lg font-bold sm:col-span-2">
+          <Step n={1} />
+          {t('stepClient')}
+        </h2>
         <div className="sm:col-span-2">
           <div className="flex items-baseline justify-between">
             <Label htmlFor="client">{t('client')}</Label>
@@ -183,37 +187,49 @@ export default function DocumentEditor({ initial, clients, products, defaults }:
             <input id="validUntil" type="date" className={control} value={v.validUntil ?? ''} onChange={(e) => set('validUntil', e.target.value)} />
           </div>
         )}
-        <div>
-          <Label htmlFor="serviceDate">{t('serviceDate')}</Label>
-          <input id="serviceDate" type="date" className={control} value={v.serviceDate ?? ''} onChange={(e) => set('serviceDate', e.target.value)} />
-        </div>
-        <div>
-          <Label htmlFor="buyerReference">{t('buyerReference')}</Label>
-          <input id="buyerReference" className={control} maxLength={100} value={v.buyerReference ?? ''} onChange={(e) => set('buyerReference', e.target.value)} />
-        </div>
-        <div>
-          <Label htmlFor="currency">{t('currency')}</Label>
-          <select id="currency" className={control} value={v.currency} onChange={(e) => set('currency', e.target.value)}>
-            {Array.from(new Set([v.currency, ...CURRENCY_OPTIONS])).map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <Label htmlFor="docLocale">{t('docLocale')}</Label>
-          <select id="docLocale" className={control} value={v.docLocale} onChange={(e) => set('docLocale', e.target.value as DocLocale)}>
-            {DOC_LOCALES.map((l) => (
-              <option key={l} value={l}>
-                {tc(`docLocales.${l}`)}
-              </option>
-            ))}
-          </select>
-        </div>
+        {/* Less used: folded so the form stays short, open when one of them is filled */}
+        <details open={Boolean(initial.serviceDate || initial.buyerReference)} className="group sm:col-span-2">
+          <summary className="cursor-pointer list-none text-sm font-semibold text-primary-ink hover:underline">
+            <span aria-hidden className="me-1 inline-block transition group-open:rotate-90 rtl:-scale-x-100">›</span>
+            {t('moreOptions', { currency: v.currency, language: tc(`docLocales.${v.docLocale}`) })}
+          </summary>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="serviceDate">{t('serviceDate')}</Label>
+              <input id="serviceDate" type="date" className={control} value={v.serviceDate ?? ''} onChange={(e) => set('serviceDate', e.target.value)} />
+            </div>
+            <div>
+              <Label htmlFor="buyerReference">{t('buyerReference')}</Label>
+              <input id="buyerReference" className={control} maxLength={100} value={v.buyerReference ?? ''} onChange={(e) => set('buyerReference', e.target.value)} />
+            </div>
+            <div>
+              <Label htmlFor="currency">{t('currency')}</Label>
+              <select id="currency" className={control} value={v.currency} onChange={(e) => set('currency', e.target.value)}>
+                {Array.from(new Set([v.currency, ...CURRENCY_OPTIONS])).map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <Label htmlFor="docLocale">{t('docLocale')}</Label>
+              <select id="docLocale" className={control} value={v.docLocale} onChange={(e) => set('docLocale', e.target.value as DocLocale)}>
+                {DOC_LOCALES.map((l) => (
+                  <option key={l} value={l}>
+                    {tc(`docLocales.${l}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </details>
       </section>
 
       <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-lg font-bold">{t('lines')}</h2>
+          <h2 className="flex items-center gap-2 font-display text-lg font-bold">
+            <Step n={2} />
+            {t('lines')}
+          </h2>
           {products.length > 0 && (
             <select className={`${control} sm:w-72`} value="" onChange={(e) => addProduct(e.target.value)} aria-label={t('addProduct')}>
               <option value="">{t('addProduct')}</option>
@@ -345,16 +361,37 @@ export default function DocumentEditor({ initial, clients, products, defaults }:
       </section>
 
       <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+        <h2 className="mb-3 flex items-center gap-2 font-display text-lg font-bold">
+          <Step n={3} />
+          {t('stepFinish')}
+        </h2>
         <Label htmlFor="notes">{t('notes')}</Label>
         <textarea id="notes" dir="auto" rows={3} maxLength={2000} className={`${control} h-auto py-3`} value={v.notes ?? ''} onChange={(e) => set('notes', e.target.value)} />
       </section>
 
       <div className="sticky bottom-20 z-10 flex items-center justify-end gap-3 rounded-2xl border border-line bg-surface/95 p-3 shadow-sm backdrop-blur lg:bottom-4">
-        <p className="me-auto text-sm text-loss">{Object.keys(errors).length > 0 && !errors._form ? tCommon('formHasErrors') : ''}</p>
+        {/* The total always in sight, on phones too */}
+        {Object.keys(errors).length > 0 && !errors._form ? (
+          <p className="me-auto text-sm text-loss">{tCommon('formHasErrors')}</p>
+        ) : (
+          <p className="tabular me-auto flex flex-col leading-tight">
+            <span className="text-xs text-muted">{t('total')}</span>
+            <span className="font-display text-lg font-extrabold">{money(preview.totalInclTax)}</span>
+          </p>
+        )}
         <button type="submit" disabled={pending} className="h-11 rounded-xl bg-primary px-6 font-semibold text-on-primary hover:brightness-95 disabled:opacity-60">
           {pending ? '…' : t('saveDraft')}
         </button>
       </div>
     </form>
+  );
+}
+
+/** Number of a step of the form. */
+function Step({ n }: { n: number }) {
+  return (
+    <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-on-primary">
+      {n}
+    </span>
   );
 }

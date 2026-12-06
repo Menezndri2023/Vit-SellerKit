@@ -4,9 +4,9 @@ import { Subscription } from '@/models/Subscription';
 export const TRIAL_DAYS = 7;
 const DAY = 86_400_000;
 
-/** One free Pro trial per account, only for accounts that never had Pro (bought, code or trial). */
+/** One free Pro trial per account, only for accounts that never had Pro (bought, code or trial). A referral month doesn't count. */
 export async function trialAvailable(userId: string): Promise<boolean> {
-  return !(await Subscription.exists({ userId }));
+  return !(await Subscription.exists({ userId, provider: { $ne: 'referral' } }));
 }
 
 export type TrialResult = { ok: true; expiresAt: Date } | { ok: false; error: 'not_eligible' };
@@ -17,7 +17,7 @@ export type TrialResult = { ok: true; expiresAt: Date } | { ok: false; error: 'n
  * The 7-day "ends soon" email is pre-marked as sent: the trial is shorter than that window.
  */
 export async function startTrial(userId: string, now = new Date()): Promise<TrialResult> {
-  if (await Subscription.exists({ userId, provider: { $ne: 'trial' } })) return { ok: false, error: 'not_eligible' };
+  if (await Subscription.exists({ userId, provider: { $nin: ['trial', 'referral'] } })) return { ok: false, error: 'not_eligible' };
   const expiresAt = new Date(now.getTime() + TRIAL_DAYS * DAY);
   try {
     const res = await Subscription.findOneAndUpdate(

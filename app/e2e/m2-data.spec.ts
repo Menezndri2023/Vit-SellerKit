@@ -21,7 +21,15 @@ test('business profile: validation keeps values, then saves', async ({ page }) =
 
   await page.reload();
   await expect(page.getByLabel(/^SIREN/)).toHaveValue('552032534');
+  await page.getByRole('tab', { name: 'Documents' }).click();
+  await expect(page).toHaveURL(/tab=documents/);
   await expect(page.getByLabel('Devise par défaut')).toHaveValue('EUR');
+
+  // A field to fix in another tab: the form opens that tab
+  await page.getByLabel('Factures', { exact: true }).fill('F-{YYYY}');
+  await page.getByRole('tab', { name: 'Entreprise' }).click();
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByRole('tab', { name: 'Documents' })).toHaveAttribute('aria-selected', 'true');
 });
 
 test('clients and products: create, list, search, and stay private', async ({ page, browser }) => {

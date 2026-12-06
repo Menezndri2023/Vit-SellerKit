@@ -1,9 +1,11 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { saveProfile } from '@/app/[locale]/app/settings/actions';
 import AddressFields from '@/components/form/AddressFields';
+import { TabPanel, useSettingsTab } from './SettingsTabs';
+import type { SettingsTab } from './tabs';
 import { Checkbox, Input, SaveBar, Section, Select, Textarea, keepValues } from '@/components/form/fields';
 import { DOC_LOCALES, VAT_REGIMES } from '@/lib/catalog';
 import { countryRules } from '@/lib/countries';
@@ -37,6 +39,10 @@ const RATE_ROWS = 6;
 const rateText = (rate: number, locale: string) => (locale === 'fr' ? String(rate).replace('.', ',') : String(rate));
 const ratesFor = (country: string, locale: string) => countryRules(country).taxRates.map((rate) => ({ name: '', rate: rateText(rate, locale) }));
 
+const FORM_TABS: SettingsTab[] = ['business', 'documents', 'payment'];
+const tabOfField = (name: string): SettingsTab =>
+  /^(defaultCurrency|defaultDocLocale|numbering|legalMentions|footer)/.test(name) ? 'documents' : /^(paymentTermsDays|bankAccounts|paymentLinks|latePenalty)/.test(name) ? 'payment' : 'business';
+
 export default function ProfileForm({ initial, isNew, defaultCountry }: { initial: ProfileValues; isNew: boolean; defaultCountry: string }) {
   const t = useTranslations('settings');
   const tc = useTranslations('catalog');
@@ -44,6 +50,13 @@ export default function ProfileForm({ initial, isNew, defaultCountry }: { initia
   const lang = locale === 'fr' ? 'fr' : 'en';
   const [state, action, pending] = useActionState<FormState, FormData>(saveProfile, {});
   const errors = state.errors;
+  const { tab, select } = useSettingsTab();
+  // A field to fix may sit in another tab: open the first one that has an error
+  useEffect(() => {
+    const first = Object.keys(errors ?? {})[0];
+    if (first) select(tabOfField(first));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [errors]);
 
   const [country, setCountry] = useState(initial.address?.country ?? defaultCountry);
   const [vatRegime, setVatRegime] = useState(initial.vatRegime ?? 'standard');
@@ -66,6 +79,7 @@ export default function ProfileForm({ initial, isNew, defaultCountry }: { initia
 
   return (
     <form onSubmit={keepValues(action)} className="flex flex-col gap-6" noValidate>
+      <TabPanel id="business" className="flex flex-col gap-6">
       <Section title={t('business')}>
         <Input name="legalName" label={t('legalName')} hint={t('legalNameHint')} defaultValue={initial.legalName} errors={errors} maxLength={150} required wrapperClass="sm:col-span-2" />
         <Input name="tradeName" label={t('tradeName')} defaultValue={initial.tradeName} errors={errors} maxLength={150} optional />
@@ -126,6 +140,9 @@ export default function ProfileForm({ initial, isNew, defaultCountry }: { initia
         )}
       </Section>
 
+      </TabPanel>
+
+      <TabPanel id="payment" className="flex flex-col gap-6">
       <Section title={t('payment')}>
         <Input name="paymentTermsDays" type="number" min={0} max={365} label={t('paymentTerms')} defaultValue={initial.paymentTermsDays ?? 30} errors={errors} />
         <div className="hidden sm:block" />
@@ -149,6 +166,9 @@ export default function ProfileForm({ initial, isNew, defaultCountry }: { initia
         <Textarea name="latePenaltyTextEn" label={t('latePenaltyEn')} hint={t('latePenaltyEnHint')} defaultValue={initial.latePenaltyTextEn} errors={errors} maxLength={500} optional wrapperClass="sm:col-span-2" />
       </Section>
 
+      </TabPanel>
+
+      <TabPanel id="documents" className="flex flex-col gap-6">
       <Section title={t('documents')}>
         <Select name="defaultCurrency" label={t('defaultCurrency')} value={currency} onChange={(e) => setCurrency(e.target.value)} errors={errors} options={Array.from(new Set([currency, ...CURRENCY_OPTIONS])).map((c) => ({ value: c, label: c }))} />
         <Select name="defaultDocLocale" label={t('defaultDocLocale')} defaultValue={initial.defaultDocLocale ?? (locale === 'en' ? 'en' : 'fr')} options={DOC_LOCALES.map((l) => ({ value: l, label: tc(`docLocales.${l}`) }))} />
@@ -164,8 +184,14 @@ export default function ProfileForm({ initial, isNew, defaultCountry }: { initia
         <Input name="footer" label={t('footer')} defaultValue={initial.footer} errors={errors} maxLength={500} optional wrapperClass="sm:col-span-2" />
       </Section>
 
-      <p className="text-xs text-muted">{t('disclaimer')}</p>
-      <SaveBar pending={pending} saved={state.ok} hasErrors={Boolean(errors)} />
+      </TabPanel>
+
+      {FORM_TABS.includes(tab) && (
+        <>
+          <p className="text-xs text-muted">{t('disclaimer')}</p>
+          <SaveBar pending={pending} saved={state.ok} hasErrors={Boolean(errors)} />
+        </>
+      )}
     </form>
   );
 }

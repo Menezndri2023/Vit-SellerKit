@@ -6,6 +6,7 @@ import { admin, twoFactor } from 'better-auth/plugins';
 import { ObjectId } from 'mongodb';
 import { audit } from '@/models/AuditLog';
 import { CONSENT_VERSION } from './consent-version';
+import { REFERRAL_COOKIE, recordReferral } from './referral';
 import { blocksSocialSignIn } from './two-factor-policy';
 import { connectDb, mongoClient } from './db';
 import { authEmail, sendEmail } from './email';
@@ -75,6 +76,10 @@ function createAuth() {
           // Sign-up form with both boxes ticked: the consent is recorded right away (same proof as the
           // consent page), so the new user goes straight to the app. Otherwise the consent page asks.
           after: async (user, ctx) => {
+            // Invited through a referral link (cookie set by /r/CODE): email and Google sign-ups alike
+            const cookie = (ctx?.headers ?? ctx?.request?.headers)?.get('cookie') ?? '';
+            const ref = cookie.match(new RegExp(`(?:^|;\\s*)${REFERRAL_COOKIE}=([A-Z0-9]+)`))?.[1];
+            if (ref) await recordReferral(String(user.id), ref).catch(() => undefined);
             const body = ctx?.body as { consentVersion?: unknown; acceptTerms?: unknown; acceptTransfer?: unknown } | undefined;
             if (ctx?.path !== '/sign-up/email' || !body || body.consentVersion !== CONSENT_VERSION || body.acceptTerms !== true || body.acceptTransfer !== true) return;
             if (!ObjectId.isValid(String(user.id))) return;

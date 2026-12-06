@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
-import { docTranslator } from '@/lib/documents/doc-i18n';
+import { docIntl, docMoneyIntl, docTranslator } from '@/lib/documents/doc-i18n';
+import { formatMinor } from '@/lib/money';
 import DocumentView from '@/components/documents/DocumentView';
 import { connectDb } from '@/lib/db';
 import { loadDocView } from '@/lib/documents/load';
 import { findByShareToken } from '@/lib/documents/share';
-import { paypalPayee } from '@/lib/payments/online';
+import { isOpenInvoice, paypalPayee } from '@/lib/payments/online';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 
 export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: 'no-referrer', alternates: null };
@@ -25,6 +26,10 @@ export default async function PublicDocumentPage({ params, searchParams }: PageP
   // Not again while a payment just sent is still held by PayPal
   const canPayOnline = payment !== 'pending' && Boolean(await paypalPayee(doc));
   const sellerName = view.seller?.tradeName || view.seller?.legalName || '';
+  // What the client came for, first: how much, by when, and how to pay
+  const open = isOpenInvoice(doc) && payment !== 'success';
+  const due = formatMinor(view.amountDue, view.currency, docMoneyIntl(view.lang, view.currency));
+  const dueDate = view.dueDate ? new Intl.DateTimeFormat(docIntl(view.lang), { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(view.dueDate)) : null;
   const notice = { success: 'paymentSuccess', failed: 'paymentFailed', cancelled: 'paymentCancelled', unavailable: 'paymentUnavailable', pending: 'paymentPending' }[String(payment)] as
     | 'paymentSuccess'
     | 'paymentPending'
@@ -47,17 +52,32 @@ export default async function PublicDocumentPage({ params, searchParams }: PageP
             {t(notice)}
           </p>
         )}
-        {canPayOnline && (
-          <form method="post" action={`/api/public/${token}/paypal`} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
-            <input type="hidden" name="locale" value={locale} />
+        {open && (
+          <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
-              <p className="font-display text-lg font-bold">{t('payOnline')}</p>
-              <p className="text-sm text-muted">{t('paySecure', { seller: sellerName })}</p>
+              <p className="text-sm text-muted">
+                {t('amountDue')}
+                {view.number ? ` · ${view.number}` : ''}
+              </p>
+              <p className="tabular font-display text-4xl font-extrabold tracking-tight">{due}</p>
+              {dueDate && (
+                <p className="mt-1 text-sm text-muted">
+                  {t('dueDate')}
+                  {view.lang === 'fr' ? ' : ' : ': '}
+                  {dueDate}
+                </p>
+              )}
             </div>
-            <button type="submit" className="h-12 shrink-0 rounded-xl bg-[#FFC439] px-6 font-semibold text-[#111827] hover:brightness-95">
-              {t('payPaypal')}
-            </button>
-          </form>
+            {canPayOnline && (
+              <form method="post" action={`/api/public/${token}/paypal`} className="flex flex-col gap-2 sm:max-w-xs sm:items-end">
+                <input type="hidden" name="locale" value={locale} />
+                <button type="submit" className="h-12 rounded-xl bg-[#FFC439] px-6 font-semibold text-[#111827] hover:brightness-95">
+                  {t('payPaypal')}
+                </button>
+                <p className="text-xs text-muted sm:text-end">{t('paySecure', { seller: sellerName })}</p>
+              </form>
+            )}
+          </section>
         )}
         <DocumentView doc={view} />
         <p className="text-center text-xs text-muted">{t('madeWith')}</p>

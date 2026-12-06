@@ -17,7 +17,7 @@ test('legal pages, data export and account deletion', async ({ page }) => {
   expect(data.businessProfile.legalName).toBe('Atlas Studio');
   expect(data.clients).toHaveLength(1);
 
-  await page.goto('/fr/app/settings');
+  await page.goto('/fr/app/settings?tab=account');
   await page.getByRole('button', { name: 'Supprimer mon compte' }).click();
   await page.getByLabel(/Tape ton e-mail/).fill('wrong@example.com');
   await page.getByRole('button', { name: 'Tout supprimer' }).click();

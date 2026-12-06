@@ -28,9 +28,11 @@ export async function GET(req: Request) {
 
   const users = mongoClient().db().collection('user');
   const url = `${await siteUrl()}/en/activate`;
-  const notify = async (userId: string, kind: 'j7' | 'j1' | 'expired', date: Date, trial = false) => {
+  const notify = async (userId: string, kind: 'j7' | 'j1' | 'expired', date: Date, trial = false, subId?: unknown) => {
     // No "trial ends" email to someone who already has a paid plan
     if (trial && (await Subscription.exists({ userId, provider: { $ne: 'trial' }, status: { $in: ['active', 'cancelled'] }, $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }] }))) return;
+    // Nor a "Pro ends" email when another plan keeps Pro going after this one (e.g. a referral month)
+    if (subId && (await Subscription.exists({ userId, _id: { $ne: subId }, status: { $in: ['active', 'cancelled'] }, $or: [{ expiresAt: null }, { expiresAt: { $gt: date } }] }))) return;
     const u = await users.findOne({ _id: ObjectId.isValid(userId) ? new ObjectId(userId) : userId } as never);
     if (!u?.email) return;
     const locale = (u.uiLocale as string) ?? 'en';
@@ -45,7 +47,7 @@ export async function GET(req: Request) {
     await s.save();
     report.expired++;
     if (!s.remindersSent.includes('expired')) {
-      await notify(s.userId, 'expired', s.expiresAt!, s.provider === 'trial').catch(() => undefined);
+      await notify(s.userId, 'expired', s.expiresAt!, s.provider === 'trial', s._id).catch(() => undefined);
       s.remindersSent.push('expired');
       await s.save();
     }
@@ -56,7 +58,7 @@ export async function GET(req: Request) {
   for (const s of soon) {
     const kind = s.expiresAt!.getTime() - now.getTime() <= DAY ? 'j1' : 'j7';
     if (s.remindersSent.includes(kind)) continue;
-    await notify(s.userId, kind, s.expiresAt!, s.provider === 'trial').catch(() => undefined);
+    await notify(s.userId, kind, s.expiresAt!, s.provider === 'trial', s._id).catch(() => undefined);
     s.remindersSent.push(kind);
     await s.save();
   }

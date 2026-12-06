@@ -13,9 +13,11 @@ async function issuedInvoice(page: Page) {
   await page.getByLabel('Pays').selectOption('FR');
   await page.getByLabel(/^SIREN/).fill('552032534');
   await page.getByLabel(/^N° de TVA intracommunautaire/).fill('FR27552032534');
+  await page.getByRole('tab', { name: 'Paiement' }).click();
   await page.getByLabel(/^IBAN/).fill('FR7630006000011234567890189');
   await page.getByLabel(/^BIC/).fill('BNPAFRPP');
   await page.getByLabel(/^Pénalités de retard(?! —)/).fill('Pénalités de retard : 3 fois le taux d’intérêt légal');
+  await page.getByRole('tab', { name: 'Entreprise' }).click();
   await page.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(page.getByText('Enregistré ✓')).toBeVisible();
   await page.goto('/fr/app/clients/new');
@@ -29,6 +31,7 @@ async function issuedInvoice(page: Page) {
   await page.waitForURL(/clients$/);
   await page.goto('/fr/app/documents/new?type=invoice');
   await page.getByLabel('Client', { exact: true }).selectOption({ label: 'Danone' });
+  await page.locator('summary').filter({ hasText: 'Plus d’options' }).click();
   await page.getByLabel('Langue du document').selectOption('en');
   await page.getByLabel('Description', { exact: true }).fill('Brand identity');
   await page.getByLabel('Prix unitaire', { exact: true }).fill('1800');

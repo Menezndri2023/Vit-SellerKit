@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Logo from '@/components/Logo';
 import ActivateForm from '@/components/plan/ActivateForm';
 import TrialButton from '@/components/plan/TrialButton';
+import ReferralCard from '@/components/referral/ReferralCard';
 import { planLabel } from '@/components/plan/planLabel';
 import { Link } from '@/i18n/navigation';
 import { connectDb } from '@/lib/db';
@@ -90,6 +91,7 @@ export default async function ActivatePage({ params }: PageProps<'/[locale]/acti
             </div>
           </section>
         )}
+        <ReferralCard userId={user.id} />
       </main>
     </div>
   );

@@ -42,6 +42,13 @@ export default function AppNav({ isAdmin, userName }: { isAdmin: boolean; userNa
     { key: 'plan', href: '/activate' },
     ...(isAdmin ? [{ key: 'admin', href: '/admin' }] : []),
   ] as const;
+  const pick = (...keys: string[]) => keys.map((k) => items.find((i) => i.key === k)).filter((i): i is (typeof items)[number] => Boolean(i));
+  const groups = [
+    { label: null, items: pick('dashboard') },
+    { label: t('groupSell'), items: pick('documents', 'clients', 'products') },
+    { label: t('groupMoney'), items: pick('revenue', 'expenses') },
+  ];
+  const account = pick('settings', 'plan', 'admin');
   const active = (href: string) => (href === '/app' ? pathname === '/app' : pathname.startsWith(href));
   // Phones: 4 main tabs, the rest (and signing out) in the "More" sheet
   const MAIN = ['dashboard', 'documents', 'revenue', 'clients'];
@@ -58,21 +65,42 @@ export default function AppNav({ isAdmin, userName }: { isAdmin: boolean; userNa
 
   return (
     <>
-      {/* Desktop sidebar */}
-      <nav className="hidden w-60 shrink-0 flex-col gap-1 border-e border-line bg-surface p-4 lg:flex">
-        {items.map((i) => (
-          <Link
-            key={i.key}
-            href={i.href}
-            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${active(i.href) ? 'bg-primary-soft text-primary-ink' : 'text-muted hover:bg-bg hover:text-ink'}`}
-          >
-            <Icon name={i.key} />
-            {t(i.key)}
-          </Link>
+      {/* Desktop sidebar: one main action, then the menu grouped by what the user is doing */}
+      <nav aria-label={t('menu')} className="hidden w-64 shrink-0 flex-col gap-5 border-e border-line bg-surface p-4 lg:flex">
+        <Link href="/app/documents/new?type=invoice" className="grid h-11 place-items-center rounded-xl bg-primary px-4 text-sm font-bold text-on-primary hover:brightness-95">
+          {t('newInvoice')}
+        </Link>
+        {groups.map((g) => (
+          <div key={g.label ?? 'main'} className="flex flex-col gap-0.5">
+            {g.label && <p className="px-3 pb-1 text-xs font-bold uppercase tracking-wider text-muted">{g.label}</p>}
+            {g.items.map((i) => (
+              <Link
+                key={i.key}
+                href={i.href}
+                aria-current={active(i.href) ? 'page' : undefined}
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${active(i.href) ? 'bg-primary-soft font-semibold text-primary-ink' : 'text-muted hover:bg-bg hover:text-ink'}`}
+              >
+                <Icon name={i.key} />
+                {t(i.key)}
+              </Link>
+            ))}
+          </div>
         ))}
-        <div className="mt-auto border-t border-line pt-4">
-          <p className="truncate px-3 text-sm font-medium">{userName}</p>
-          <button type="button" onClick={signOut} className="mt-2 w-full rounded-xl px-3 py-2 text-start text-sm text-muted hover:bg-bg hover:text-ink">
+        <div className="mt-auto flex flex-col gap-0.5 border-t border-line pt-4">
+          {account.map((i) => (
+            <Link
+              key={i.key}
+              href={i.href}
+              aria-current={active(i.href) ? 'page' : undefined}
+              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${active(i.href) ? 'bg-primary-soft font-semibold text-primary-ink' : 'text-muted hover:bg-bg hover:text-ink'}`}
+            >
+              <Icon name={i.key} />
+              {t(i.key)}
+            </Link>
+          ))}
+          <p className="mt-2 truncate px-3 text-sm font-medium">{userName}</p>
+          <button type="button" onClick={signOut} className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2 text-start text-sm text-muted hover:bg-bg hover:text-ink">
+            <Icon name="signOut" />
             {t('signOut')}
           </button>
         </div>

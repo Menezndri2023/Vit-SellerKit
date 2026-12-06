@@ -10,7 +10,7 @@ test('online payment: Pro seller adds PayPal, client pays from the link, invoice
   await setupBusiness(page);
 
   // Free plan: reserved to Pro
-  await page.goto('/fr/app/settings');
+  await page.goto('/fr/app/settings?tab=payment');
   const section = page.locator('#online-payments');
   await expect(section.getByText('Fonction Pro.')).toBeVisible();
 
@@ -95,7 +95,7 @@ test('online payment: a payment held by PayPal is not recorded and the client is
   const db = await MongoClient.connect(E2E_DB);
   const user = await db.db().collection('user').findOne({ email });
   await db.db().collection('subscriptions').insertOne({ userId: String(user!._id), plan: 'manual', provider: 'manual', status: 'active', expiresAt: null, startsAt: new Date(), remindersSent: [] });
-  await page.goto('/fr/app/settings');
+  await page.goto('/fr/app/settings?tab=payment');
   const section = page.locator('#online-payments');
   await section.getByLabel(/^E-mail de ton compte PayPal/).fill('pending@studio.example');
   await section.getByRole('button', { name: 'Enregistrer' }).click();

@@ -101,7 +101,11 @@
     "revenue": "Revenue",
     "expenses": "Expenses",
     "invoiceGenerator": "Free invoice",
-    "more": "More"
+    "more": "More",
+    "menu": "Main menu",
+    "newInvoice": "+ New invoice",
+    "groupSell": "Sell",
+    "groupMoney": "Money"
   },
   "landing": {
     "calcTitle": "Your real profit, in 10 seconds",
@@ -227,14 +231,14 @@
     "googleFailed": "Sign in with Google didn’t complete. Admin accounts sign in with their email, password and verification code."
   },
   "app": {
-    "welcome": "Hi {name} 👋",
+    "welcome": "Hi {name}",
     "dashboardSubtitle": "Here's your business at a glance.",
     "setupTitle": "Set up your business in 2 minutes",
     "setupText": "Add your business name, logo and tax details once — they'll appear on every quote and invoice.",
     "setupCta": "Set up my business",
     "comingSoon": "Coming in the next update.",
-    "checklistTitle": "Your first invoice in 3 steps",
-    "checklistText": "Takes about 2 minutes. Your details are saved once and for all.",
+    "checklistTitle": "Get started",
+    "checklistText": "A few minutes, once: everything is then reused on every document.",
     "step1Title": "Your business",
     "step1Text": "Name, address and tax IDs: they appear on every document.",
     "step1Cta": "Fill in",
@@ -245,7 +249,11 @@
     "step3Text": "Add a line, check the totals and issue it: the PDF is ready to send.",
     "step3Cta": "Create the invoice",
     "stepDone": "done",
-    "newExpense": "+ Expense"
+    "newExpense": "+ Expense",
+    "checklistProgress": "{done} of {total}",
+    "step4Title": "Online payment",
+    "step4Text": "Your PayPal email: clients pay from the invoice, and it’s marked paid on its own.",
+    "step4Cta": "Turn on"
   },
   "footer": {
     "tagline": "Know what you really keep.",
@@ -409,7 +417,12 @@
     "legalMentions": "Extra legal mentions",
     "legalMentionsHint": "E.g. insurance, professional registration. Added at the bottom of your documents.",
     "footer": "Footer",
-    "disclaimer": "Margokit helps you include the right mentions, but it doesn’t replace an accountant. Check your country’s requirements."
+    "disclaimer": "Margokit helps you include the right mentions, but it doesn’t replace an accountant. Check your country’s requirements.",
+    "tabBusiness": "Business",
+    "tabDocuments": "Documents",
+    "tabPayment": "Payment",
+    "tabReminders": "Reminders",
+    "tabAccount": "Account"
   },
   "clients": {
     "title": "Clients",
@@ -541,7 +554,10 @@
       "unitCostPlaceholder": "Optional",
       "kept": "You keep",
       "keptHint": "Total excl. tax minus the cost of what you sell ({cost}). Only you see this: it never appears on the document.",
-      "keptMissing": "{count, plural, one {# line has} other {# lines have}} no cost price and {count, plural, one {counts} other {count}} as 0."
+      "keptMissing": "{count, plural, one {# line has} other {# lines have}} no cost price and {count, plural, one {counts} other {count}} as 0.",
+      "stepClient": "Client and dates",
+      "stepFinish": "To finish",
+      "moreOptions": "More options · {currency} · {language}"
     },
     "view": {
       "back": "All documents",
@@ -671,7 +687,15 @@
     "seeAll": "See all",
     "reviewPrompt": "Is Margokit Pro saving you time? Your review helps other freelancers choose.",
     "reviewLink": "Write a review →",
-    "revenueLink": "See my revenue"
+    "revenueLink": "See my revenue",
+    "revenueEmpty": "This month’s invoices add up here.",
+    "unpaidEmpty": "Nothing to collect yet.",
+    "overdueEmpty": "No late invoices.",
+    "profitYear": "Profit {year}",
+    "profitHint": "Invoiced − costs − expenses",
+    "profitEmpty": "Add a cost on a line or an expense to see it.",
+    "paypalTip": "Add your PayPal email: clients pay straight from the invoice, and it’s marked paid on its own.",
+    "paypalTipLink": "Turn on online payment"
   },
   "docShare": {
     "title": "Share",
@@ -1365,5 +1389,16 @@
     "freeCta": "Open the free generator",
     "finalTitle": "Your next invoice, in a minute.",
     "finalCta": "Create my free account"
+  },
+  "referral": {
+    "title": "Invite a friend: a free month of Pro for both of you",
+    "text": "Share your link. When your friend creates an account and issues their first invoice, you each get a free month of Pro (up to {max} months for you).",
+    "field": "Your referral link",
+    "copy": "Copy link",
+    "copied": "Copied ✓",
+    "share": "Share",
+    "shareText": "I use Margokit for my quotes and invoices. With this link you get a free month of Pro after your first invoice:",
+    "stats": "{signedUp, plural, one {# friend signed up} other {# friends signed up}} · {rewarded, plural, =0 {no month earned yet} one {# month earned} other {# months earned}}",
+    "invited": "You were invited: a free month of Pro after your first invoice."
   }
 }

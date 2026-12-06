@@ -12,7 +12,9 @@ async function setupFrenchBusiness(page: Page) {
   await page.getByLabel('Pays').selectOption('FR');
   await page.getByLabel(/^SIREN/).fill('552032534');
   await page.getByLabel(/^N° de TVA intracommunautaire/).fill('FR27552032534');
+  await page.getByRole('tab', { name: 'Paiement' }).click();
   await page.getByLabel(/^Pénalités de retard(?! —)/).fill('Pénalités de retard : 3 fois le taux d’intérêt légal');
+  await page.getByRole('tab', { name: 'Entreprise' }).click();
   await page.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(page.getByText('Enregistré ✓')).toBeVisible();
 }
@@ -118,6 +120,7 @@ test('Spanish document: editor, shared page and PDF in Spanish', async ({ page, 
 
   await page.goto('/fr/app/documents/new?type=invoice');
   await page.getByLabel('Client', { exact: true }).selectOption({ label: 'Tienda Sol' });
+  await page.locator('summary').filter({ hasText: 'Plus d’options' }).click();
   await page.getByLabel('Langue du document').selectOption('es');
   await page.getByLabel('Description', { exact: true }).fill('Diseño de logotipo');
   await page.getByLabel('Prix unitaire', { exact: true }).fill('500');

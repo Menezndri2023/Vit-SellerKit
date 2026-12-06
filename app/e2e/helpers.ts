@@ -37,7 +37,9 @@ export async function setupBusiness(page: Page) {
   await page.getByLabel('Pays').selectOption('FR');
   await page.getByLabel(/^SIREN/).fill('552032534');
   await page.getByLabel(/^N° de TVA intracommunautaire/).fill('FR27552032534');
+  await page.getByRole('tab', { name: 'Paiement' }).click();
   await page.getByLabel(/^Pénalités de retard(?! —)/).fill('Pénalités de retard : 3 fois le taux d’intérêt légal');
+  await page.getByRole('tab', { name: 'Entreprise' }).click();
   await page.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(page.getByText('Enregistré ✓')).toBeVisible();
   await page.goto('/fr/app/clients/new');
@@ -77,7 +79,7 @@ export function totp(secretBase32: string, at = Date.now()): string {
 
 /** Turns on two-factor authentication from Settings (required for admins). Returns the TOTP secret. */
 export async function enableTwoFactor(page: Page, password: string): Promise<string> {
-  await page.goto('/fr/app/settings');
+  await page.goto('/fr/app/settings?tab=account');
   await page.getByRole('button', { name: 'Activer la double authentification' }).click();
   await page.getByLabel('Ton mot de passe Margokit').fill(password);
   await page.getByRole('button', { name: 'Continuer' }).click();
