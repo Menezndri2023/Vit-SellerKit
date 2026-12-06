@@ -125,6 +125,9 @@ const EU = new Set(['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 
 
 export const isEu = (country: string) => EU.has(country);
 
+/** Countries with dedicated rules (tax IDs, VAT rates, mandatory mentions), in registry order. */
+export const SUPPORTED_COUNTRIES: readonly string[] = Object.keys(rules);
+
 /** Rules for a country; EU countries without an entry get the EU VAT scheme, others a generic tax ID. */
 export function countryRules(code: string | undefined): CountryRules {
   const c = (code ?? '').toUpperCase();

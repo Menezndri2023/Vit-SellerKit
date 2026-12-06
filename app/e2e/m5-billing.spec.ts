@@ -134,3 +134,45 @@ test('annual offer: shown once configured, an annual license activates a renewin
   await expect(page.getByText('Pro annuel — renouvelé automatiquement')).toBeVisible();
 });
 
+
+test('regional pricing: Europe and North America pay the standard price, Africa and Latin America the reduced one', async ({ browser }) => {
+  const visit = async (country: string, path: string) => {
+    const context = await browser.newContext({ extraHTTPHeaders: { 'x-vercel-ip-country': country } });
+    const page = await context.newPage();
+    await page.goto(path);
+    return { page, close: () => context.close() };
+  };
+  const cardOf = (page: import('@playwright/test').Page, name: string) => page.getByRole('heading', { name }).locator('xpath=ancestor::div[contains(@class, "rounded-2xl")][1]');
+
+  const fr = await visit('FR', '/fr#pricing');
+  await expect(cardOf(fr.page, 'Pro mensuel').getByText('9 $')).toBeVisible();
+  await expect(cardOf(fr.page, 'Pro mensuel').getByRole('link')).toHaveAttribute('href', /pro-monthly-std\?.*utm_content=pro-monthly-standard/);
+  await expect(cardOf(fr.page, 'Pro annuel').getByText('79 $')).toBeVisible();
+  await expect(cardOf(fr.page, 'Pro à vie').getByText('99 $')).toBeVisible();
+  await expect(fr.page.getByText(/Prix adaptés/)).toHaveCount(0);
+  await fr.close();
+
+  const us = await visit('US', '/en#pricing');
+  await expect(cardOf(us.page, 'Pro monthly').getByText('$9')).toBeVisible();
+  await us.close();
+
+  const ma = await visit('MA', '/fr#pricing');
+  await expect(cardOf(ma.page, 'Pro mensuel').getByText('5 $')).toBeVisible();
+  await expect(cardOf(ma.page, 'Pro annuel').getByText('49 $')).toBeVisible();
+  await expect(ma.page.getByText('Prix adaptés à ton pays : Maroc.')).toBeVisible();
+  await ma.close();
+
+  const br = await visit('BR', '/en#pricing');
+  await expect(cardOf(br.page, 'Pro monthly').getByText('$5')).toBeVisible();
+  await br.close();
+});
+
+test('regional pricing: a standard-tier license activates Pro', async ({ page }) => {
+  await signUpAndLogin(page, 'Standard Buyer');
+  const key = `STD-${Date.now()}-KEY0001`;
+  await registerLicense({ key, product_id: 'prod_monthly_std', email: 'std@example.com', subscription_id: `sub_${key}` });
+  await page.goto('/fr/activate');
+  await page.getByLabel('Clé de licence ou code d’activation').fill(key);
+  await page.getByRole('button', { name: 'Activer' }).click();
+  await expect(page.getByText('Pro mensuel — renouvelé automatiquement')).toBeVisible();
+});

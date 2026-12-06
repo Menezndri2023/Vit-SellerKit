@@ -9,6 +9,8 @@ import WhatsAppButton from '@/components/WhatsAppButton';
 import ReviewCard from '@/components/reviews/ReviewCard';
 import { parseState } from '@/lib/calculator-state';
 import { links } from '@/lib/links';
+import { currentOffer } from '@/lib/offer';
+import { SUPPORTED_COUNTRIES } from '@/lib/countries';
 import { approvedReviews } from '@/lib/reviews';
 import { publisherUrl } from '@/lib/brand';
 import { homeJsonLd, jsonLdString } from '@/lib/structured-data';
@@ -21,8 +23,13 @@ export default async function Home({ params, searchParams }: PageProps<'/[locale
   const reviews = await approvedReviews({ limit: 3 });
   const features = [1, 2, 3, 4] as const;
   const tMeta = await getTranslations('meta');
+  const offer = await currentOffer();
+  const regionNames = new Intl.DisplayNames([locale], { type: 'region' });
+  // Regional-indicator emoji flags, from the ISO code
+  const flag = (code: string) => String.fromCodePoint(...[...code].map((ch) => 0x1f1a5 + ch.charCodeAt(0)));
+  const countries = SUPPORTED_COUNTRIES.map((code) => ({ code, flag: flag(code), name: regionNames.of(code) ?? code })).sort((a, b) => a.name.localeCompare(b.name, locale));
   const site = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/$/, '');
-  const jsonLd = homeJsonLd({ site, locale, description: tMeta('description'), publisherUrl: publisherUrl(), annualUsd: links.proAnnual() && Number(process.env.GUMROAD_PRICE_ANNUAL_USD) > 0 ? Number(process.env.GUMROAD_PRICE_ANNUAL_USD) : null });
+  const jsonLd = homeJsonLd({ site, locale, description: tMeta('description'), publisherUrl: publisherUrl(), offer });
 
   return (
     <div className="flex flex-col gap-20 pb-28 lg:pb-16">
@@ -31,12 +38,12 @@ export default async function Home({ params, searchParams }: PageProps<'/[locale
         <h1 className="max-w-4xl font-display text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl">{t('title')}</h1>
         <p className="mt-5 max-w-2xl text-lg text-muted">{t('subtitle')}</p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a href="#calculator" className="grid h-12 place-items-center rounded-xl bg-primary px-6 font-semibold text-on-primary hover:brightness-95">
-            {t('ctaCalc')}
-          </a>
-          <Link href="/signup" className="grid h-12 place-items-center rounded-xl border border-line bg-surface px-6 font-semibold hover:bg-bg">
+          <Link href="/signup" className="grid h-12 place-items-center rounded-xl bg-primary px-6 font-semibold text-on-primary hover:brightness-95">
             {t('ctaSignup')}
           </Link>
+          <a href="#calculator" className="grid h-12 place-items-center rounded-xl border border-line bg-surface px-6 font-semibold hover:bg-bg">
+            {t('ctaCalc')}
+          </a>
         </div>
       </section>
 
@@ -60,18 +67,28 @@ export default async function Home({ params, searchParams }: PageProps<'/[locale
       </section>
 
       <section className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-col gap-4 rounded-2xl border border-line bg-primary-soft p-6 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="font-display text-xl font-bold">{t('moroccoTitle')}</h2>
-            <p className="mt-1 max-w-2xl text-muted">{t('moroccoText')}</p>
+        <div className="rounded-2xl border border-line bg-primary-soft p-6">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h2 className="font-display text-xl font-bold">{t('countriesTitle')}</h2>
+              <p className="mt-1 max-w-2xl text-muted">{t('countriesText', { count: countries.length })}</p>
+            </div>
+            <Link href="/guides" locale={locale === 'en' ? 'en' : 'fr'} className="shrink-0 font-semibold text-primary-ink underline">
+              {t('countriesLink')}
+            </Link>
           </div>
-          <Link href="/guides/facture-maroc-mentions-obligatoires" locale={locale === 'en' ? 'en' : 'fr'} className="shrink-0 font-semibold text-primary-ink underline">
-            {t('moroccoLink')}
-          </Link>
+          <ul className="mt-5 flex flex-wrap gap-2">
+            {countries.map((c) => (
+              <li key={c.code} className="flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-sm">
+                <span aria-hidden>{c.flag}</span>
+                {c.name}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <Pricing />
+      <Pricing offer={offer} />
 
       <SheetsCta />
 

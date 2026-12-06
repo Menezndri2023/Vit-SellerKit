@@ -30,9 +30,17 @@ export function productionConfigProblems(env: Env): string[] {
     need('GUMROAD_PRODUCT_ID_MONTHLY', 'license verification of Margokit Pro Monthly');
     need('GUMROAD_PRODUCT_ID_LIFETIME', 'license verification of Margokit Pro Lifetime');
     need('GUMROAD_PING_SECRET', 'secret part of the Gumroad Ping URL');
-    // Optional annual offer: all or nothing (a URL without product ID would sell keys that can't be verified)
-    const annual = ['GUMROAD_PRODUCT_ID_ANNUAL', 'GUMROAD_URL_ANNUAL', 'GUMROAD_PRICE_ANNUAL_USD'];
-    if (annual.some((k) => env[k]?.trim()) && !annual.every((k) => env[k]?.trim())) problems.push(`Annual offer: set all of ${annual.join(', ')} (or none)`);
+    // Optional offers: product ID + URL, all or nothing (a URL without product ID would sell keys that can't be verified).
+    // Prices are in lib/pricing.ts and must match Gumroad.
+    const pairs = [
+      ['Annual offer', 'GUMROAD_PRODUCT_ID_ANNUAL', 'GUMROAD_URL_ANNUAL'],
+      ['Standard-tier monthly offer (Europe / North America)', 'GUMROAD_PRODUCT_ID_MONTHLY_STANDARD', 'GUMROAD_URL_MONTHLY_STANDARD'],
+      ['Standard-tier annual offer (Europe / North America)', 'GUMROAD_PRODUCT_ID_ANNUAL_STANDARD', 'GUMROAD_URL_ANNUAL_STANDARD'],
+    ] as const;
+    for (const [label, ...keys] of pairs) {
+      if (keys.some((k) => env[k]?.trim()) && !keys.every((k) => env[k]?.trim())) problems.push(`${label}: set both ${keys.join(', ')} (or none)`);
+    }
+    if (env.GUMROAD_URL_ANNUAL_STANDARD?.trim() && !env.GUMROAD_URL_MONTHLY_STANDARD?.trim()) problems.push('Standard-tier annual offer without the standard monthly offer: it is never shown (set GUMROAD_*_MONTHLY_STANDARD first)');
   }
   if (env.EINVOICE_PROVIDER === 'sandbox') problems.push('EINVOICE_PROVIDER=sandbox is a local simulation: use "none" in production');
   for (const name of Object.keys(env)) {

@@ -28,12 +28,23 @@ export type LicenseStatus =
   | { valid: false; reason: 'not_found' | 'refunded' | 'ended' | 'payment_failed' | 'wrong_product' }
   | { valid: true; plan: 'monthly' | 'annual' | 'lifetime'; status: 'active' | 'cancelled'; saleId?: string; subscriptionId?: string; email?: string; endsAt: Date | null };
 
-export function evaluateLicense(res: GumroadVerifyResponse, products: { monthly?: string; annual?: string; lifetime?: string }, now = new Date()): LicenseStatus {
+/** One product ID, or several (one per price tier: reduced and standard). */
+export type ProductIdList = string | readonly string[] | undefined;
+export type ProPlanProducts = { monthly?: ProductIdList; annual?: ProductIdList; lifetime?: ProductIdList };
+
+export const hasProductId = (list: ProductIdList, id: string | undefined | null): boolean =>
+  Boolean(id) && (typeof list === 'string' ? list === id : (list ?? []).includes(id as string));
+
+/** Every configured Margokit Pro product ID, all plans and tiers. */
+export const allProductIds = (p: ProPlanProducts): string[] =>
+  [p.monthly, p.annual, p.lifetime].flatMap((l) => (typeof l === 'string' ? [l] : [...(l ?? [])])).filter(Boolean);
+
+export function evaluateLicense(res: GumroadVerifyResponse, products: ProPlanProducts, now = new Date()): LicenseStatus {
   const p = res.purchase;
   if (!res.success || !p) return { valid: false, reason: 'not_found' };
   const id = p.product_id;
   // Monthly and annual are both Gumroad memberships (renewing subscriptions); lifetime is a one-off sale
-  const plan = id && id === products.monthly ? 'monthly' : id && id === products.annual ? 'annual' : id && id === products.lifetime ? 'lifetime' : null;
+  const plan = hasProductId(products.monthly, id) ? 'monthly' : hasProductId(products.annual, id) ? 'annual' : hasProductId(products.lifetime, id) ? 'lifetime' : null;
   if (!plan) return { valid: false, reason: 'wrong_product' };
   if (p.refunded || p.chargebacked || (p.disputed && !p.dispute_won)) return { valid: false, reason: 'refunded' };
 

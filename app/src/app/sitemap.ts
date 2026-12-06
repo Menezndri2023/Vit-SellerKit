@@ -16,6 +16,7 @@ const pages: { path: string; locales: readonly string[]; lastModified?: string }
   { path: '', locales: routing.locales },
   { path: '/calculator', locales: routing.locales },
   { path: '/reviews', locales: routing.locales },
+  { path: '/about', locales: routing.locales },
   { path: '/legal/terms', locales: ['en', 'fr'], lastModified: LEGAL_UPDATED },
   { path: '/legal/privacy', locales: ['en', 'fr'], lastModified: PRIVACY_UPDATED },
 ];

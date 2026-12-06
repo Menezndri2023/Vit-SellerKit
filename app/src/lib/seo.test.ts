@@ -39,8 +39,10 @@ describe('sitemap and robots', () => {
 
 describe('structured data and brand', () => {
   it('names VIT GLOBAL TECHNOLOGIES GROUP as publisher of Margokit, without ratings', () => {
-    const ld = homeJsonLd({ site: 'https://margokit.com', locale: 'fr', description: 'd', publisherUrl: null });
+    const ld = homeJsonLd({ site: 'https://margokit.com', locale: 'fr', description: 'd', publisherUrl: null, offer: { monthly: { usd: 9 }, annual: { usd: 79 }, lifetime: { usd: 99 } } });
     const json = jsonLdString(ld);
+    expect(json).toContain('"name":"Pro Monthly","price":"9"');
+    expect(json).toContain('"name":"Pro Annual","price":"79"');
     expect(json).toContain('"name":"VIT GLOBAL TECHNOLOGIES GROUP"');
     expect(json).toContain('"@type":"SoftwareApplication","name":"Margokit"');
     expect(json).not.toMatch(/aggregateRating|review/i);

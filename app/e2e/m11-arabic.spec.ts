@@ -7,7 +7,7 @@ test('Arabic interface: RTL, Latin digits, language switch', async ({ page }) =>
   await page.goto('/ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-  await expect(page.getByRole('heading', { level: 1, name: 'اكتشف كم تربح فعلًا من كل عملية بيع' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'سعّر بشكل صحيح. فوتر بسرعة. احصل على أموالك. اعرف ما تربحه فعلًا.' })).toBeVisible();
   // Calculator result uses Latin digits
   await expect(page.getByText(/7[.,]13/).first()).toBeVisible();
 

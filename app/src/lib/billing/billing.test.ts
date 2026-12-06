@@ -55,3 +55,13 @@ describe('annual plan', () => {
   });
 });
 
+describe('price tiers', () => {
+  it('accepts a key from any product of a plan (reduced and standard tiers)', async () => {
+    const { evaluateLicense, allProductIds } = await import('./gumroad-status');
+    const products = { monthly: ['m', 'm_std'], annual: ['a', 'a_std'], lifetime: ['l'] };
+    expect(evaluateLicense({ success: true, purchase: { product_id: 'm_std', subscription_id: 's' } }, products)).toMatchObject({ valid: true, plan: 'monthly' });
+    expect(evaluateLicense({ success: true, purchase: { product_id: 'a_std', subscription_id: 's' } }, products)).toMatchObject({ valid: true, plan: 'annual' });
+    expect(evaluateLicense({ success: true, purchase: { product_id: 'x' } }, products)).toEqual({ valid: false, reason: 'wrong_product' });
+    expect(allProductIds({ monthly: ['m', ''], annual: undefined, lifetime: 'l' })).toEqual(['m', 'l']);
+  });
+});

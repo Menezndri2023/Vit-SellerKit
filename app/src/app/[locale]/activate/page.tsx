@@ -7,6 +7,8 @@ import { planLabel } from '@/components/plan/planLabel';
 import { Link } from '@/i18n/navigation';
 import { connectDb } from '@/lib/db';
 import { links } from '@/lib/links';
+import { currentOffer } from '@/lib/offer';
+import { formatUsd } from '@/lib/pricing';
 import { getPlan } from '@/lib/plan';
 import { requireConsent } from '@/lib/consent';
 import { requireUser } from '@/lib/session';
@@ -25,9 +27,11 @@ export default async function ActivatePage({ params }: PageProps<'/[locale]/acti
   const plan = await getPlan(user.id);
   const fmt = (d: Date) => new Intl.DateTimeFormat(fmtLocale(locale), { dateStyle: 'long' }).format(d);
   const label = planLabel(plan, fmt);
-  const monthly = links.proMonthly();
-  const annual = links.proAnnual();
-  const lifetime = links.proLifetime();
+  const offer = await currentOffer();
+  const price = (usd: number) => formatUsd(usd, locale);
+  const monthly = offer.monthly.url;
+  const annual = offer.annual?.url;
+  const lifetime = offer.lifetime.url;
   const whatsapp = links.whatsapp();
 
   return (
@@ -65,17 +69,17 @@ export default async function ActivatePage({ params }: PageProps<'/[locale]/acti
             <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               {monthly && (
                 <a href={monthly} target="_blank" rel="noopener" className="grid h-12 place-items-center rounded-xl bg-primary px-5 font-semibold text-on-primary hover:brightness-95">
-                  {t('buyMonthly')}
+                  {t('buyMonthly', { price: price(offer.monthly.usd) })}
                 </a>
               )}
               {annual && (
                 <a href={annual} target="_blank" rel="noopener" className="grid h-12 place-items-center rounded-xl border border-line bg-surface px-5 font-semibold hover:bg-bg">
-                  {t('buyAnnual')}
+                  {offer.annual && t('buyAnnual', { price: price(offer.annual.usd) })}
                 </a>
               )}
               {lifetime && (
                 <a href={lifetime} target="_blank" rel="noopener" className="grid h-12 place-items-center rounded-xl border border-line bg-surface px-5 font-semibold hover:bg-bg">
-                  {t('buyLifetime')}
+                  {t('buyLifetime', { price: price(offer.lifetime.usd) })}
                 </a>
               )}
               {whatsapp && (

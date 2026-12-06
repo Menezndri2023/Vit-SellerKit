@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { allProductIds, type ProPlanProducts } from './billing/gumroad-status';
 
 /** The four Margokit kits a review can be about. */
 export const KITS = ['calculator', 'tracker', 'pack', 'pro'] as const;
@@ -37,11 +38,11 @@ export function publicName(name: string): string {
 type Sale = { productId?: string | null; productName?: string | null };
 
 /** Does a Gumroad sale correspond to this kit? Pro products are recognised by ID, templates by product name. */
-export function saleMatchesKit(kit: Kit, sale: Sale, proIds: { monthly?: string; annual?: string; lifetime?: string }): boolean {
+export function saleMatchesKit(kit: Kit, sale: Sale, proIds: ProPlanProducts): boolean {
   const name = (sale.productName ?? '').toLowerCase();
   switch (kit) {
     case 'pro':
-      return Boolean(sale.productId && (sale.productId === proIds.monthly || sale.productId === proIds.annual || sale.productId === proIds.lifetime)) || name.includes('margokit pro');
+      return allProductIds(proIds).includes(sale.productId ?? '') || name.includes('margokit pro');
     case 'pack':
       return name.includes('seller pack') || name.includes('pack vendeur');
     case 'tracker':

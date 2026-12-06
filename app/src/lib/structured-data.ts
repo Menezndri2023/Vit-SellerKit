@@ -2,11 +2,13 @@ import { PRODUCT_NAME, PUBLISHER_NAME } from './brand';
 
 /**
  * Schema.org data for the home page. Only facts shown on the page: publisher = VIT GLOBAL
- * TECHNOLOGIES GROUP, software = Margokit, offers = the prices of the pricing section (USD).
+ * TECHNOLOGIES GROUP, software = Margokit, offers = the prices of the pricing section shown to this visitor (USD, regional tier).
  * No rating/review markup (self-served reviews are not eligible and must not be invented),
  * no FAQPage (Google limits FAQ rich results to authoritative government/health sites).
  */
-export function homeJsonLd({ site, locale, description, publisherUrl, annualUsd = null }: { site: string; locale: string; description: string; publisherUrl: string | null; annualUsd?: number | null }) {
+type OfferPrices = { monthly: { usd: number }; annual: { usd: number } | null; lifetime: { usd: number } };
+
+export function homeJsonLd({ site, locale, description, publisherUrl, offer }: { site: string; locale: string; description: string; publisherUrl: string | null; offer: OfferPrices }) {
   const orgId = `${site}/#publisher`;
   return {
     '@context': 'https://schema.org',
@@ -24,9 +26,9 @@ export function homeJsonLd({ site, locale, description, publisherUrl, annualUsd 
         publisher: { '@id': orgId },
         offers: [
           { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD' },
-          { '@type': 'Offer', name: 'Pro Monthly', price: '5', priceCurrency: 'USD' },
-          ...(annualUsd ? [{ '@type': 'Offer', name: 'Pro Annual', price: String(annualUsd), priceCurrency: 'USD' }] : []),
-          { '@type': 'Offer', name: 'Pro Lifetime', price: '99', priceCurrency: 'USD' },
+          { '@type': 'Offer', name: 'Pro Monthly', price: String(offer.monthly.usd), priceCurrency: 'USD' },
+          ...(offer.annual ? [{ '@type': 'Offer', name: 'Pro Annual', price: String(offer.annual.usd), priceCurrency: 'USD' }] : []),
+          { '@type': 'Offer', name: 'Pro Lifetime', price: String(offer.lifetime.usd), priceCurrency: 'USD' },
         ],
       },
     ],

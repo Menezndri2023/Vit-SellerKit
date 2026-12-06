@@ -55,12 +55,11 @@ PY
 printf '%s\n' "$RESULT" | grep -E '^(INFO|OK|WARN)' | sed -E 's/^(INFO|OK|WARN) ?//' || true
 if printf '%s\n' "$RESULT" | grep -q '^ERROR'; then printf '%s\n' "$RESULT" | grep '^ERROR' | sed 's/^ERROR /✗ /'; exit 1; fi
 read -r _ ID URL PRICE <<< "$(printf '%s\n' "$RESULT" | grep '^ANNUAL')"
-[ "${PRICE%.*}" = "$EXPECTED_ANNUAL" ] || echo "⚠ Annual product price on Gumroad: $PRICE \$ (expected $EXPECTED_ANNUAL \$). The site will show $PRICE \$."
+[ "${PRICE%.*}" = "$EXPECTED_ANNUAL" ] || echo "⚠ Annual product price on Gumroad: $PRICE \$, but the site shows $EXPECTED_ANNUAL \$ (src/lib/pricing.ts): align them."
 echo
 echo "Annual product: $URL (price $PRICE \$)"
 read -rp "Save it on Vercel and show the annual offer? [y/N] " OK
 [ "$OK" = "y" ] || [ "$OK" = "Y" ] || { echo "Nothing saved."; exit 0; }
 printf '%s' "$ID" | vercel env add GUMROAD_PRODUCT_ID_ANNUAL production --force >/dev/null 2>&1 && echo "✓ GUMROAD_PRODUCT_ID_ANNUAL"
 printf '%s' "$URL" | vercel env add GUMROAD_URL_ANNUAL production --force >/dev/null 2>&1 && echo "✓ GUMROAD_URL_ANNUAL"
-printf '%s' "${PRICE%.*}" | vercel env add GUMROAD_PRICE_ANNUAL_USD production --force >/dev/null 2>&1 && echo "✓ GUMROAD_PRICE_ANNUAL_USD"
 echo "Done. Ask Claude to deploy."

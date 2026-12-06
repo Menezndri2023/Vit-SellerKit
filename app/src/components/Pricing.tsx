@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { links } from '@/lib/links';
+import type { Offer } from '@/lib/offer';
+import { formatUsd } from '@/lib/pricing';
 
 function Check() {
   return (
@@ -10,24 +11,25 @@ function Check() {
   );
 }
 
-export default async function Pricing() {
+/** Pricing cards for the visitor's price tier (lib/offer.ts). */
+export default async function Pricing({ offer }: { offer: Offer }) {
   const t = await getTranslations('pricing');
-  const monthly = links.proMonthly();
-  const annual = links.proAnnual();
-  const lifetime = links.proLifetime();
   const locale = await getLocale();
-  // Annual offer: shown only when configured on Gumroad (product + URL) with its USD price
-  const annualUsd = Number(process.env.GUMROAD_PRICE_ANNUAL_USD);
-  // Same style as the other cards (« 5 $ » in French and Arabic, « $5 » in English)
-  const annualPrice = annual && annualUsd > 0 ? (locale === 'en' ? `$${annualUsd}` : `${annualUsd} $`) : null;
+  const price = (usd: number) => formatUsd(usd, locale);
+  const monthly = offer.monthly.url;
+  const lifetime = offer.lifetime.url;
+  // Annual offer: shown only when configured on Gumroad (product + URL) for this tier
+  const annual = offer.annual;
+  // Reduced prices are presented as what they are: prices adapted to the visitor's country
+  const countryName = offer.tier === 'reduced' && offer.country ? new Intl.DisplayNames([locale], { type: 'region' }).of(offer.country) : null;
 
   const plans = [
     { name: t('freeName'), price: t('freePrice'), period: t('freePeriod'), features: [t('freeF1'), t('freeF2'), t('freeF3'), t('freeF4')], cta: t('freeCta'), href: '/signup', external: false, highlight: false },
-    { name: t('monthlyName'), price: t('monthlyPrice'), period: t('monthlyPeriod'), features: [t('proF1'), t('proF2'), t('proF4'), t('proF3')], cta: t('monthlyCta'), href: monthly ?? '/signup', external: Boolean(monthly), highlight: true },
-    ...(annual && annualPrice
-      ? [{ name: t('annualName'), price: annualPrice, period: t('annualPeriod'), features: [t('annualF1'), t('proF2'), t('proF4'), t('proF3')], cta: t('annualCta'), href: annual, external: true, highlight: false }]
+    { name: t('monthlyName'), price: price(offer.monthly.usd), period: t('monthlyPeriod'), features: [t('proF1'), t('proF2'), t('proF4'), t('proF3')], cta: t('monthlyCta'), href: monthly ?? '/signup', external: Boolean(monthly), highlight: true },
+    ...(annual?.url
+      ? [{ name: t('annualName'), price: price(annual.usd), period: t('annualPeriod'), features: [t('annualF1'), t('proF2'), t('proF4'), t('proF3')], cta: t('annualCta'), href: annual.url, external: true, highlight: false }]
       : []),
-    { name: t('lifetimeName'), price: t('lifetimePrice'), period: t('lifetimePeriod'), features: [t('lifetimeF1'), t('lifetimeF2'), t('proF2'), t('proF3')], cta: t('lifetimeCta'), href: lifetime ?? '/signup', external: Boolean(lifetime), highlight: false },
+    { name: t('lifetimeName'), price: price(offer.lifetime.usd), period: t('lifetimePeriod'), features: [t('lifetimeF1'), t('lifetimeF2'), t('proF2'), t('proF3')], cta: t('lifetimeCta'), href: lifetime ?? '/signup', external: Boolean(lifetime), highlight: false },
   ];
 
   return (
@@ -66,7 +68,8 @@ export default async function Pricing() {
           </div>
         ))}
       </div>
-      <p className="mt-4 text-sm text-muted">{t('note')}</p>
+      {countryName && <p className="mt-4 text-sm font-medium text-primary-ink">{t('regionalNote', { country: countryName })}</p>}
+      <p className="mt-2 text-sm text-muted">{t('note')}</p>
     </section>
   );
 }

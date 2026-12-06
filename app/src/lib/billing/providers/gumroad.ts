@@ -6,6 +6,7 @@ import { BillingEvent } from '@/models/BillingEvent';
 import { Subscription } from '@/models/Subscription';
 import { activateLicense, recheckSubscription } from '../activate';
 import { gumroadProducts, verifyGumroadLicense } from '../gumroad';
+import { allProductIds } from '../gumroad-status';
 import type { BillingProvider } from './types';
 
 /**
@@ -17,10 +18,14 @@ export const gumroadProvider: BillingProvider = {
   id: 'gumroad',
   name: 'Gumroad',
 
-  checkoutUrl(plan) {
-    // The annual offer is shown only once both its product ID and its URL are configured
-    if (plan === 'annual') return (process.env.GUMROAD_PRODUCT_ID_ANNUAL && process.env.GUMROAD_URL_ANNUAL) || null;
-    return (plan === 'monthly' ? process.env.GUMROAD_URL_MONTHLY : process.env.GUMROAD_URL_LIFETIME) || null;
+  checkoutUrl(plan, tier = 'reduced') {
+    const env = (name: string) => process.env[name]?.trim() || null;
+    // A URL is offered only with its product ID: a key bought there must be verifiable
+    const pair = (suffix: string) => (env(`GUMROAD_PRODUCT_ID_${suffix}`) && env(`GUMROAD_URL_${suffix}`)) || null;
+    if (plan === 'lifetime') return env('GUMROAD_URL_LIFETIME');
+    const name = plan === 'monthly' ? 'MONTHLY' : 'ANNUAL';
+    if (tier === 'standard') return pair(`${name}_STANDARD`);
+    return plan === 'monthly' ? env('GUMROAD_URL_MONTHLY') : pair('ANNUAL');
   },
 
   async handleWebhook(req, secret) {
@@ -38,7 +43,7 @@ export const gumroadProvider: BillingProvider = {
     // redelivery is still deduplicated, a new event is processed.
     const eventId = type === 'sale' ? `gumroad:sale:${ref}` : `gumroad:${type}:${ref}:${sha256(JSON.stringify(body)).slice(0, 16)}`;
     const products = gumroadProducts();
-    const isOurs = Boolean(body.product_id && [products.monthly, products.annual, products.lifetime].filter(Boolean).includes(body.product_id));
+    const isOurs = Boolean(body.product_id && allProductIds(products).includes(body.product_id));
 
     await connectDb();
     try {
