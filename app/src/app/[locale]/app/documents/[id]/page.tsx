@@ -18,6 +18,7 @@ import { formatMinor } from '@/lib/money';
 import StatusBadge from '@/components/documents/StatusBadge';
 import { Link } from '@/i18n/navigation';
 import { connectDb } from '@/lib/db';
+import { docIntl, docRouteLocale, docTranslator } from '@/lib/documents/doc-i18n';
 import { docToEditor, editorData } from '@/lib/documents/editor-data';
 import { findOwned, isoDay, todayIn } from '@/lib/documents/service';
 import { displayStatus } from '@/lib/documents/status';
@@ -46,14 +47,14 @@ export default async function DocumentPage({ params }: PageProps<'/[locale]/app/
   ]);
   const view = buildDocView(doc.toObject(), profile, client);
   const typeLabel = t(`types.${doc.type}`);
-  const tDoc = await getTranslations({ locale: view.lang, namespace: 'doc' });
+  const tDoc = docTranslator(view.lang, 'doc');
   // Keep {url} for the share link, filled in the browser once the link exists
   const fillTemplate = (tpl: string) =>
     tpl
       .replaceAll('{type}', tDoc(view.type).toLowerCase())
       .replaceAll('{number}', view.number ?? '')
       .replaceAll('{seller}', view.seller?.tradeName || view.seller?.legalName || '')
-      .replaceAll('{amount}', formatMinor(view.totals.totalInclTax, view.currency, view.lang === 'fr' ? 'fr-FR' : 'en-GB'));
+      .replaceAll('{amount}', formatMinor(view.totals.totalInclTax, view.currency, docIntl(view.lang)));
   const payable = doc.type === 'invoice' || doc.type === 'deposit_invoice';
   const platform = einvoicingProvider();
 
@@ -76,7 +77,7 @@ export default async function DocumentPage({ params }: PageProps<'/[locale]/app/
         id={id}
         isDraft={isDraft}
         exportable={['invoice', 'credit_note', 'deposit_invoice'].includes(doc.type)}
-        docLang={view.lang}
+        docLang={docRouteLocale(view.lang)}
         buyerEmail={view.buyer?.email}
         buyerPhone={(view.buyer as { phone?: string } | null)?.phone}
         emailMessage={fillTemplate(tDoc.raw('emailBody') as string)}

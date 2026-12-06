@@ -45,7 +45,7 @@ export function docToEditor(d: DocumentDoc & { _id: unknown }, locale: string): 
     validUntil: isoDay(d.validUntil),
     serviceDate: isoDay(d.serviceDate),
     currency: d.currency,
-    docLocale: (d.docLocale ?? 'en') as 'en' | 'fr',
+    docLocale: (d.docLocale ?? 'en') as EditorValues['docLocale'],
     buyerReference: d.buyerReference ?? undefined,
     notes: d.notes ?? undefined,
     lines: d.lines.map((l) => ({

@@ -1,3 +1,4 @@
+import type { DocLocale } from '@/lib/catalog';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import DocumentEditor, { type EditorValues } from '@/components/documents/DocumentEditor';
 import { PageHeader } from '@/components/form/fields';
@@ -28,7 +29,7 @@ export default async function NewDocumentPage({ params, searchParams }: PageProp
     dueDate: type === 'quote' ? undefined : isoDay(addDays(today, data.defaults.paymentTermsDays)),
     validUntil: type === 'quote' ? isoDay(addDays(today, 30)) : undefined,
     currency: data.defaults.currency,
-    docLocale: (data.defaults.docLocale ?? locale) as 'en' | 'fr',
+    docLocale: (data.defaults.docLocale ?? locale) as DocLocale,
     lines: [{ description: '', kind: 'service', qty: '1', unitCode: 'C62', unitPrice: '', discountPct: '0', vatCategory: data.defaults.vatCategory, taxRate: String(data.defaults.taxRate) }],
   };
 

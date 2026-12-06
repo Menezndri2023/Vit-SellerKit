@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { saveDraft } from '@/app/[locale]/app/documents/actions';
 import { keepValues } from '@/components/form/fields';
 import { Link } from '@/i18n/navigation';
-import { DOC_LOCALES, UNIT_CODES, VAT_CATEGORIES, type VatCategory } from '@/lib/catalog';
+import { DOC_LOCALES, UNIT_CODES, VAT_CATEGORIES, type DocLocale, type VatCategory } from '@/lib/catalog';
 import { computeMargin, formatPct, showsMargin } from '@/lib/documents/margin';
 import { computeTotals } from '@/lib/documents/totals';
 import type { FormState } from '@/lib/forms';
@@ -35,7 +35,7 @@ export type EditorValues = {
   validUntil?: string;
   serviceDate?: string;
   currency: string;
-  docLocale: 'en' | 'fr';
+  docLocale: DocLocale;
   buyerReference?: string;
   notes?: string;
   lines: EditorLine[];
@@ -100,7 +100,7 @@ export default function DocumentEditor({ initial, clients, products, defaults }:
       ...prev,
       clientId: id || undefined,
       ...(c?.preferredCurrency && prev.lines.every((l) => !l.unitPrice) ? { currency: c.preferredCurrency } : {}),
-      ...(c?.preferredDocLocale ? { docLocale: c.preferredDocLocale as 'en' | 'fr' } : {}),
+      ...(c?.preferredDocLocale ? { docLocale: c.preferredDocLocale as DocLocale } : {}),
     }));
   }
 
@@ -201,7 +201,7 @@ export default function DocumentEditor({ initial, clients, products, defaults }:
         </div>
         <div>
           <Label htmlFor="docLocale">{t('docLocale')}</Label>
-          <select id="docLocale" className={control} value={v.docLocale} onChange={(e) => set('docLocale', e.target.value as 'en' | 'fr')}>
+          <select id="docLocale" className={control} value={v.docLocale} onChange={(e) => set('docLocale', e.target.value as DocLocale)}>
             {DOC_LOCALES.map((l) => (
               <option key={l} value={l}>
                 {tc(`docLocales.${l}`)}

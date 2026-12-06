@@ -50,6 +50,7 @@ test('margin: cost price on products, live "you keep" in the editor and on the i
 
   // Shared page: no margin, no cost anywhere (not even in the page payload)
   await page.getByRole('button', { name: 'Copier le lien client' }).click();
+  await expect(page.getByRole('button', { name: 'Lien copié !' })).toBeVisible();
   const link = await page.evaluate(() => navigator.clipboard.readText());
   const anon = await browser.newContext();
   const anonPage = await anon.newPage();

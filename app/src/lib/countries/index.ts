@@ -4,7 +4,11 @@
  */
 import { isBelgianEnterprise, isBelgianVat, isEuVatFormat, isFrenchVat, isMoroccanIce, isSiren, isSiret, normalizeId } from './validators';
 
-type Localized = { en: string; fr: string };
+/** Labels in the document languages; Spanish is optional (falls back to English). */
+type Localized = { en: string; fr: string; es?: string };
+
+/** A localized label in a document or interface language (Arabic and missing Spanish → English/French as before). */
+export const localized = (l: Localized, lang: string) => (lang === 'fr' ? l.fr : lang === 'es' ? (l.es ?? l.en) : l.en);
 
 export type IdScheme = {
   /** Stored identifier scheme (also used for EN 16931 mapping later) */
@@ -39,7 +43,7 @@ export type CountryRules = {
 
 const VAT_EU = (country: string): IdScheme => ({
   scheme: 'VAT',
-  label: { en: 'VAT number', fr: 'N° de TVA intracommunautaire' },
+  label: { en: 'VAT number', fr: 'N° de TVA intracommunautaire', es: 'NIF-IVA' },
   placeholder: `${country}…`,
   validate: isEuVatFormat,
   seller: true,
@@ -103,9 +107,9 @@ const rules: Record<string, CountryRules> = {
   ES: {
     code: 'ES',
     currency: 'EUR',
-    taxLabel: { en: 'VAT (IVA)', fr: 'TVA (IVA)' },
+    taxLabel: { en: 'VAT (IVA)', fr: 'TVA (IVA)', es: 'IVA' },
     taxRates: [21, 10, 4, 0],
-    idSchemes: [{ scheme: 'NIF', label: { en: 'NIF / CIF', fr: 'NIF / CIF' }, seller: true, buyer: true }, VAT_EU('ES')],
+    idSchemes: [{ scheme: 'NIF', label: { en: 'NIF / CIF', fr: 'NIF / CIF', es: 'NIF' }, seller: true, buyer: true }, VAT_EU('ES')],
     einvoicing: 'national',
   },
   IT: { code: 'IT', currency: 'EUR', taxLabel: { en: 'VAT (IVA)', fr: 'TVA (IVA)' }, taxRates: [22, 10, 5, 4, 0], idSchemes: [VAT_EU('IT'), { scheme: 'CF', label: { en: 'Codice fiscale', fr: 'Codice fiscale' }, seller: true, buyer: true }], einvoicing: 'national' },

@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server';
+import { docColon, docIntl, docMessages, docTranslator } from '@/lib/documents/doc-i18n';
 import type { DocView } from '@/lib/documents/view-model';
 import { watermarkUrl } from '@/lib/brand';
 import { formatMinor } from '@/lib/money';
@@ -19,9 +19,13 @@ function Address({ a, countries }: { a?: AddressValue; countries: Intl.DisplayNa
 
 /** The document as the client sees it, in the document's language (not the UI language). */
 export default async function DocumentView({ doc }: { doc: DocView }) {
-  const t = await getTranslations({ locale: doc.lang, namespace: 'doc' });
-  const tc = await getTranslations({ locale: doc.lang, namespace: 'catalog' });
-  const intl = doc.lang === 'fr' ? 'fr-FR' : 'en-GB';
+  const t = docTranslator(doc.lang, 'doc');
+  const cat = docMessages(doc.lang).catalog as { units: Record<string, string>; vat: Record<string, string> };
+  const tc = (key: string) => {
+    const [group, code] = key.split('.') as ['units' | 'vat', string];
+    return cat[group][code] ?? code;
+  };
+  const intl = docIntl(doc.lang);
   const date = (iso?: string) => (iso ? new Intl.DateTimeFormat(intl, { timeZone: 'UTC', dateStyle: 'medium' }).format(new Date(iso)) : '');
   const money = (minor: number) => formatMinor(minor, doc.currency, intl);
   const qty = (n: number) => new Intl.NumberFormat(intl, { maximumFractionDigits: 3 }).format(n);
@@ -30,7 +34,7 @@ export default async function DocumentView({ doc }: { doc: DocView }) {
   const b = doc.buyer;
   const showDiscount = doc.lines.some((l) => l.discountPct > 0);
   const isPayable = doc.type === 'invoice' || doc.type === 'deposit_invoice';
-  const c = doc.lang === 'fr' ? ' :' : ':';
+  const c = docColon(doc.lang);
 
 
   return (

@@ -209,6 +209,17 @@ const reminderCopy = {
     button: 'View the invoice',
     footer: 'Message sent by Margokit on behalf of {seller}. For any question, simply reply to this email.',
   },
+  es: {
+    subject: { 1: 'Recordatorio: factura {number} — {seller}', 7: 'Segundo recordatorio: factura {number} — {seller}', 15: 'Último recordatorio: factura {number} — {seller}' },
+    lead: { 1: 'Hola:', 7: 'Hola:', 15: 'Hola:' },
+    body: {
+      1: 'Salvo error por nuestra parte, la factura {number} de {seller}, con vencimiento el {due}, todavía no ha sido pagada. Importe pendiente: {amount}. Puede consultarla y pagarla desde el enlace siguiente. Si ya ha realizado el pago, por favor ignore este mensaje.',
+      7: 'Le escribimos de nuevo en relación con la factura {number} de {seller}, vencida desde el {due}. Importe pendiente: {amount}. Encontrará la factura y las formas de pago en el enlace siguiente. Si ya ha realizado el pago, por favor ignore este mensaje.',
+      15: 'A pesar de nuestros recordatorios anteriores, la factura {number} de {seller}, vencida desde el {due}, sigue pendiente de pago. Importe pendiente: {amount}. Le rogamos que proceda al pago o que responda a este correo si algo se lo impide.',
+    },
+    button: 'Ver la factura',
+    footer: 'Mensaje enviado por Margokit en nombre de {seller}. Para cualquier pregunta, responda simplemente a este correo.',
+  },
 } as const;
 
 export function reminderEmail(
@@ -216,14 +227,15 @@ export function reminderEmail(
   lang: string,
   v: { to: string; seller: string; sellerEmail?: string; number: string; amount: string; due: string; url: string },
 ): Email {
-  const c = reminderCopy[lang === 'fr' ? 'fr' : 'en'];
+  const l = lang === 'fr' || lang === 'es' ? lang : 'en';
+  const c = reminderCopy[l];
   const fill = (s: string) => s.replaceAll('{number}', v.number).replaceAll('{seller}', v.seller).replaceAll('{amount}', v.amount).replaceAll('{due}', v.due);
   const subject = fill(c.subject[step]);
   const body = `${c.lead[step]} ${fill(c.body[step])}`;
   return {
     to: v.to,
     subject,
-    html: layout(subject, body, { label: c.button, url: v.url }, fill(c.footer), lang === 'fr' ? 'fr' : 'en'),
+    html: layout(subject, body, { label: c.button, url: v.url }, fill(c.footer), l),
     text: `${body}\n\n${v.url}\n\n${fill(c.footer)}`,
     replyTo: v.sellerEmail,
   };

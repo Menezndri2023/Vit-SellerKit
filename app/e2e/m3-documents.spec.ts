@@ -101,3 +101,52 @@ test('quote: issue then convert to invoice', async ({ page }) => {
   await page.goto('/fr/app/documents?type=quote');
   await expect(page.getByText('Accepté', { exact: true })).toBeVisible();
 });
+
+test('Spanish document: editor, shared page and PDF in Spanish', async ({ page, browser, context }) => {
+  page.on('dialog', (d) => d.accept());
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await signUpAndLogin(page, 'Spanish Seller');
+  await setupFrenchBusiness(page);
+  await page.goto('/fr/app/clients/new');
+  await page.getByLabel('Nom de l’entreprise').fill('Tienda Sol');
+  await page.getByLabel('Adresse', { exact: true }).fill('1 rue de Rivoli');
+  await page.getByLabel('Ville', { exact: true }).fill('Paris');
+  await page.getByLabel('Pays').selectOption('FR');
+  await page.getByLabel(/^SIREN/).fill('404833048');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page).toHaveURL(/\/fr\/app\/clients$/);
+
+  await page.goto('/fr/app/documents/new?type=invoice');
+  await page.getByLabel('Client', { exact: true }).selectOption({ label: 'Tienda Sol' });
+  await page.getByLabel('Langue du document').selectOption('es');
+  await page.getByLabel('Description', { exact: true }).fill('Diseño de logotipo');
+  await page.getByLabel('Prix unitaire', { exact: true }).fill('500');
+  await page.getByRole('button', { name: 'Enregistrer le brouillon' }).click();
+  await expect(page).toHaveURL(/\/fr\/app\/documents\/[0-9a-f]{24}$/);
+  // Preview in Spanish inside the French interface
+  await expect(page.getByText('Base imponible')).toBeVisible();
+  await page.getByRole('button', { name: /Émettre/ }).click();
+  await expect(page.getByText('Émis', { exact: true })).toBeVisible();
+  const id = page.url().split('/').pop();
+
+  // Shared page (served on the English route) shows the Spanish document
+  await page.getByRole('button', { name: 'Copier le lien client' }).click();
+  await expect(page.getByRole('button', { name: 'Lien copié !' })).toBeVisible();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(link).toMatch(/\/en\/d\/[A-Za-z0-9_-]{43}$/);
+  const anon = await browser.newContext();
+  const anonPage = await anon.newPage();
+  await anonPage.goto(link);
+  await expect(anonPage.getByRole('heading', { name: 'Factura' })).toBeVisible();
+  await expect(anonPage.getByText('Naturaleza de la operación: prestación de servicios')).toBeVisible();
+  await expect(anonPage.getByRole('link', { name: 'Descargar PDF' })).toBeVisible();
+  await anon.close();
+
+  // PDF renders
+  const pdf = await page.request.get(`/api/documents/${id}/pdf`);
+  expect(pdf.status()).toBe(200);
+  expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
+  // Factur-X export works for a Spanish document too
+  const fx = await page.request.get(`/api/documents/${id}/facturx`);
+  expect(fx.status()).toBe(200);
+});

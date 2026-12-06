@@ -1,3 +1,4 @@
+import { docIntl, docLang, docRouteLocale } from './documents/doc-i18n';
 import 'server-only';
 import { ObjectId } from 'mongodb';
 import { mongoClient } from './db';
@@ -48,8 +49,8 @@ export async function runReminders(now = new Date()): Promise<number> {
       if (!claim.modifiedCount) continue;
       try {
         const token = await getOrCreateShareToken(profile.userId, String(d._id));
-        const lang = d.docLocale === 'fr' ? 'fr' : 'en';
-        const intl = lang === 'fr' ? 'fr-FR' : 'en-GB';
+        const lang = docLang(d.docLocale);
+        const intl = docIntl(lang);
         await sendEmail(
           reminderEmail(step, lang, {
             to,
@@ -58,7 +59,7 @@ export async function runReminders(now = new Date()): Promise<number> {
             number: d.number ?? '',
             amount: formatMinor(d.amountDue ?? 0, d.currency, intl),
             due: new Intl.DateTimeFormat(intl, { dateStyle: 'long', timeZone: 'UTC' }).format(d.dueDate!),
-            url: await publicUrl(token!, lang),
+            url: await publicUrl(token!, docRouteLocale(lang)),
           }),
         );
         await audit({ userId: profile.userId, actorId: 'system', action: 'document.reminder', targetType: 'document', targetId: String(d._id), details: { step, to } });

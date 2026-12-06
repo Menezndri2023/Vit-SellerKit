@@ -11,5 +11,5 @@ export type VatCategory = (typeof VAT_CATEGORIES)[number];
 export const VAT_REGIMES = ['standard', 'franchise', 'exempt', 'not_registered'] as const;
 export type VatRegime = (typeof VAT_REGIMES)[number];
 
-export const DOC_LOCALES = ['en', 'fr'] as const;
+export const DOC_LOCALES = ['en', 'fr', 'es'] as const;
 export type DocLocale = (typeof DOC_LOCALES)[number];

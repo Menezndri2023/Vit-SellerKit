@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { setRequestLocale } from 'next-intl/server';
+import { docTranslator } from '@/lib/documents/doc-i18n';
 import DocumentView from '@/components/documents/DocumentView';
 import { connectDb } from '@/lib/db';
 import { loadDocView } from '@/lib/documents/load';
@@ -18,7 +19,7 @@ export default async function PublicDocumentPage({ params }: PageProps<'/[locale
   const doc = await findByShareToken(token);
   if (!doc) notFound();
   const view = await loadDocView(doc);
-  const t = await getTranslations({ locale: view.lang, namespace: 'doc' });
+  const t = docTranslator(view.lang, 'doc');
 
   return (
     <div className="min-h-dvh bg-bg px-4 py-6 sm:py-10">

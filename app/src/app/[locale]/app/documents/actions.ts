@@ -4,8 +4,8 @@ import mongoose, { isValidObjectId } from 'mongoose';
 import { refresh } from 'next/cache';
 import { z } from 'zod';
 import { redirect } from '@/i18n/navigation';
-import en from '../../../../../messages/en.json';
-import fr from '../../../../../messages/fr.json';
+import { routing } from '@/i18n/routing';
+import { docIntl, docMessages, docRouteLocale } from '@/lib/documents/doc-i18n';
 import { connectDb } from '@/lib/db';
 import { checkCompliance, type Issue } from '@/lib/documents/compliance';
 import { draftSchema } from '@/lib/documents/draft-schema';
@@ -287,7 +287,8 @@ export async function getShareLink(id: string, locale: string, regenerate = fals
   const token = await getOrCreateShareToken(user.id, id, regenerate);
   if (!token) return null;
   if (regenerate) await audit({ userId: user.id, actorId: user.id, action: 'document.share.regenerate', targetType: 'document', targetId: id });
-  return await publicUrl(token, locale);
+  // Only interface locales have a shared-page route
+  return await publicUrl(token, (routing.locales as readonly string[]).includes(locale) ? locale : 'en');
 }
 
 const emailSchema = z.object({ to: z.email('invalidEmail').max(254), message: z.string().trim().min(1, 'required').max(3000, 'tooLong') });
@@ -303,15 +304,15 @@ export async function sendDocumentEmail(id: string, _prev: FormState, form: Form
   if (!doc || doc.status === 'draft') return { errors: { _form: 'notFound' } };
   const view = await loadDocView(doc.toObject());
   const token = await getOrCreateShareToken(user.id, id);
-  const m = (view.lang === 'fr' ? fr : en) as unknown as { doc: Record<string, string> };
+  const m = docMessages(view.lang);
   const fill = (s: string) =>
     s
       .replaceAll('{type}', m.doc[view.type])
       .replaceAll('{number}', view.number ?? '')
       .replaceAll('{seller}', view.seller?.tradeName || view.seller?.legalName || '')
-      .replaceAll('{amount}', formatMinor(view.totals.totalInclTax, view.currency, view.lang === 'fr' ? 'fr-FR' : 'en-GB'));
+      .replaceAll('{amount}', formatMinor(view.totals.totalInclTax, view.currency, docIntl(view.lang)));
   const subject = fill(m.doc.emailSubject);
-  const url = await publicUrl(token!, view.lang);
+  const url = await publicUrl(token!, docRouteLocale(view.lang));
   const pdf = await renderDocumentPdf(view);
 
   await sendEmail({

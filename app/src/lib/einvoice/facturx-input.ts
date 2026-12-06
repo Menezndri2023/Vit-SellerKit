@@ -71,7 +71,7 @@ export function buildFacturXInput(doc: DocView): FacturXInvoiceInput {
   const category = (c: string) => (franchise && c === 'O' ? 'E' : c);
   const exemption = (c: string): { exemptionReason?: string; exemptionReasonCode?: string } => {
     if (franchise && (c === 'O' || c === 'E')) return { exemptionReasonCode: doc.seller!.address.country === 'FR' ? 'VATEX-FR-FRANCHISE' : undefined, exemptionReason: franchiseReason ?? 'VAT exempt (small business)' };
-    if (c === 'E') return { exemptionReason: doc.lines.find((l) => l.vatCategory === 'E' && l.exemptionReason)?.exemptionReason ?? (doc.lang === 'fr' ? 'Exonéré de TVA' : 'VAT exempt') };
+    if (c === 'E') return { exemptionReason: doc.lines.find((l) => l.vatCategory === 'E' && l.exemptionReason)?.exemptionReason ?? ({ fr: 'Exonéré de TVA', es: 'Exento de IVA', en: 'VAT exempt' }[doc.lang] ?? 'VAT exempt') };
     if (VATEX[c]) return { exemptionReasonCode: VATEX[c] };
     return {};
   };

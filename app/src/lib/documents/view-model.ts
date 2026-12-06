@@ -2,7 +2,9 @@ import 'server-only';
 import type { BusinessProfileDoc } from '@/models/BusinessProfile';
 import type { ClientDoc } from '@/models/Client';
 import type { DocumentDoc } from '@/models/Document';
-import { countryRules } from '../countries';
+import { countryRules, localized } from '../countries';
+import type { DocLocale } from '../catalog';
+import { docIntl, docLang } from './doc-i18n';
 import { legalMentions, type BuyerSnapshot } from './compliance';
 import { buyerSnapshot, sellerSnapshot, type SellerWithPayment } from './service';
 
@@ -11,7 +13,7 @@ export type DocView = {
   type: DocumentDoc['type'];
   status: DocumentDoc['status'];
   number?: string;
-  lang: 'en' | 'fr';
+  lang: DocLocale;
   currency: string;
   issueDate: string;
   dueDate?: string;
@@ -36,9 +38,9 @@ export type DocView = {
 
 const iso = (d: Date | null | undefined) => (d ? new Date(d).toISOString() : undefined);
 
-function labelIds(country: string | undefined, ids: { scheme: string; value: string }[] | undefined, lang: 'en' | 'fr') {
+function labelIds(country: string | undefined, ids: { scheme: string; value: string }[] | undefined, lang: DocLocale) {
   const schemes = countryRules(country).idSchemes;
-  return (ids ?? []).map((i) => ({ label: schemes.find((s) => s.scheme === i.scheme)?.label[lang] ?? i.scheme, value: i.value }));
+  return (ids ?? []).map((i) => ({ label: schemes.find((s) => s.scheme === i.scheme)?.label ? localized(schemes.find((s) => s.scheme === i.scheme)!.label, lang) : i.scheme, value: i.value }));
 }
 
 /**
@@ -46,7 +48,7 @@ function labelIds(country: string | undefined, ids: { scheme: string; value: str
  * Issued documents use their frozen snapshots; drafts use the current profile and client.
  */
 export function buildDocView(doc: DocumentDoc & { _id: unknown }, liveProfile: BusinessProfileDoc | null, liveClient: ClientDoc | null): DocView {
-  const lang = (doc.docLocale === 'fr' ? 'fr' : 'en') as 'en' | 'fr';
+  const lang = docLang(doc.docLocale);
   const isDraft = doc.status === 'draft';
   const seller = (isDraft ? (liveProfile ? sellerSnapshot(liveProfile) : null) : (doc.seller as DocView['seller'])) ?? null;
   const buyer = (isDraft ? (liveClient ? buyerSnapshot(liveClient) : null) : (doc.buyer as BuyerSnapshot)) ?? null;
@@ -61,7 +63,7 @@ export function buildDocView(doc: DocumentDoc & { _id: unknown }, liveProfile: B
     net: l.net,
     exemptionReason: l.exemptionReason ?? undefined,
   }));
-  const dateFmt = new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { timeZone: 'UTC', dateStyle: 'short' });
+  const dateFmt = new Intl.DateTimeFormat(docIntl(lang), { timeZone: 'UTC', dateStyle: 'short' });
 
   return {
     id: String(doc._id),

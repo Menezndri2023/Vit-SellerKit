@@ -1,7 +1,6 @@
 import { Document as PdfDocument, Image, Link, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 import type { ComponentProps } from 'react';
-import en from '../../../messages/en.json';
-import fr from '../../../messages/fr.json';
+import { docColon, docIntl, docMessages } from '../documents/doc-i18n';
 import type { DocView } from '../documents/view-model';
 import { formatMinor } from '../money';
 import { watermarkUrl } from '../brand';
@@ -34,7 +33,6 @@ const s = StyleSheet.create({
   watermark: { position: 'absolute', top: 330, left: 0, right: 0, textAlign: 'center', fontSize: 90, fontWeight: 700, color: '#0F172A', opacity: 0.05, transform: 'rotate(-30deg)' },
 });
 
-type Messages = typeof en;
 
 /**
  * Multi-line user text, one <Text> per line: textkit would typeset "\n" itself with the non-embedded
@@ -56,9 +54,9 @@ const COLS = { desc: '42%', qty: '10%', price: '15%', disc: '8%', vat: '8%', amo
 export type PdfExtras = { logo?: { data: Buffer; format: 'png' | 'jpg' }; epcQr?: string | null };
 
 export function DocumentPdf({ doc, extras }: { doc: DocView; extras: PdfExtras }) {
-  const m: Messages = doc.lang === 'fr' ? fr : en;
-  const t = (key: keyof Messages['doc'], vars: Record<string, string | number> = {}) => Object.entries(vars).reduce((acc, [k, v]) => acc.replace(`{${k}}`, String(v)), m.doc[key]);
-  const intl = doc.lang === 'fr' ? 'fr-FR' : 'en-GB';
+  const m = docMessages(doc.lang);
+  const t = (key: keyof typeof m.doc, vars: Record<string, string | number> = {}) => Object.entries(vars).reduce((acc, [k, v]) => acc.replace(`{${k}}`, String(v)), m.doc[key]);
+  const intl = docIntl(doc.lang);
   const money = (minor: number) => embeddable(formatMinor(minor, doc.currency, intl));
   const date = (iso?: string) => (iso ? embeddable(new Intl.DateTimeFormat(intl, { timeZone: 'UTC', dateStyle: 'medium' }).format(new Date(iso))) : '');
   const qty = (n: number) => embeddable(new Intl.NumberFormat(intl, { maximumFractionDigits: 3 }).format(n));
@@ -74,7 +72,7 @@ export function DocumentPdf({ doc, extras }: { doc: DocView; extras: PdfExtras }
     a ? [a.line1, a.line2, [a.postalCode, a.city, a.region].filter(Boolean).join(' '), a.country ? countries.of(a.country) : ''].filter(Boolean) : [];
   const title = `${t(doc.type)} ${doc.number ?? ''}`.trim();
   // French typography puts a space before the colon; English doesn't
-  const c = doc.lang === 'fr' ? ' :' : ':';
+  const c = docColon(doc.lang);
 
   return (
     <PdfDocument title={title} author={seller?.legalName} creator="Margokit" producer="Margokit" language={doc.lang}>
