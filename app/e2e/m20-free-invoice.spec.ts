@@ -47,3 +47,15 @@ test('free invoice API refuses invalid input', async ({ request }) => {
   const res = await request.post('/api/free-invoice', { data: { type: 'invoice', lines: [] } });
   expect(res.status()).toBe(400);
 });
+
+test('country guide opens the free generator on its country', async ({ page }) => {
+  await page.goto('/fr/guides');
+  await page.getByRole('link', { name: /Facture au Canada/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /Facture au Canada/ })).toBeVisible();
+  await page.getByRole('link', { name: 'Créer une facture canadienne gratuitement' }).click();
+  await expect(page).toHaveURL(/\/fr\/invoice-generator\?country=CA$/);
+  await expect(page.getByRole('group', { name: 'De (toi)' }).getByLabel('Pays')).toHaveValue('CA');
+  // An unknown country is ignored
+  await page.goto('/en/invoice-generator?country=XX');
+  await expect(page.getByRole('group', { name: 'From (you)' }).getByLabel('Country')).not.toHaveValue('XX');
+});

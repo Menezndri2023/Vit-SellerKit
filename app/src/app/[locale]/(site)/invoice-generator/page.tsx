@@ -21,12 +21,15 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/invoice-
 const FALLBACK_COUNTRY: Record<string, string> = { fr: 'FR', en: 'US', ar: 'MA' };
 
 /** Free invoice and quote generator: no account, nothing stored, PDF in English, French or Spanish. */
-export default async function InvoiceGeneratorPage({ params }: PageProps<'/[locale]/invoice-generator'>) {
+export default async function InvoiceGeneratorPage({ params, searchParams }: PageProps<'/[locale]/invoice-generator'>) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('freeInvoice');
+  const known = (c: unknown): c is string => typeof c === 'string' && countryOptions('en').some((o) => o.code === c);
+  // ?country=XX (links from the country guides), else the visitor's country, else the locale's
+  const asked = (await searchParams).country;
   const visitor = await visitorCountry();
-  const country = visitor && countryOptions('en').some((c) => c.code === visitor) ? visitor : (FALLBACK_COUNTRY[locale] ?? 'US');
+  const country = known(asked) ? asked : known(visitor) ? visitor : (FALLBACK_COUNTRY[locale] ?? 'US');
   const faq = ['q1', 'q2', 'q3', 'q4'] as const;
   const faqJsonLd = {
     '@context': 'https://schema.org',

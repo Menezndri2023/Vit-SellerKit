@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { countryOptions } from '@/lib/countries';
 import { computeProfit } from '@/lib/profit';
 import { GUIDES, MARGIN_EXAMPLE, MARGIN_EXAMPLE_RESULTS } from './guides';
 
@@ -33,5 +34,19 @@ describe('guides', () => {
 
   it('regulatory guides cite their source', () => {
     for (const l of ['fr', 'en'] as const) expect(GUIDES.find((g) => g.id === 'morocco-invoice')!.text[l].sources?.[0].url).toBe('https://www.tax.gov.ma');
+  });
+
+  it('country invoice guides cite an official source and open the free generator on their country', () => {
+    const official = /^https:\/\/(www\.tax\.gov\.ma|entreprendre\.service-public\.gouv\.fr|www\.economie\.gouv\.fr|www\.gov\.uk|laws-lois\.justice\.gc\.ca|www\.revenuquebec\.ca|www\.irs\.gov)(\/|$)/;
+    const countries = { 'morocco-invoice': 'MA', 'france-invoice': 'FR', 'uk-invoice': 'GB', 'canada-invoice': 'CA', 'us-invoice': 'US' };
+    for (const [id, code] of Object.entries(countries)) {
+      const g = GUIDES.find((x) => x.id === id)!;
+      expect(countryOptions('en').some((c) => c.code === code)).toBe(true);
+      for (const l of ['fr', 'en'] as const) {
+        expect(g.text[l].cta.href).toBe(`/invoice-generator?country=${code}`);
+        expect(g.text[l].sources?.length).toBeGreaterThan(0);
+        for (const s of g.text[l].sources!) expect(s.url).toMatch(official);
+      }
+    }
   });
 });
