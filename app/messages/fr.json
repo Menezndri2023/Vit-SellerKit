@@ -620,7 +620,8 @@
         "cash": "Espèces",
         "cheque": "Chèque",
         "mobile": "Paiement mobile",
-        "other": "Autre"
+        "other": "Autre",
+        "paypal": "PayPal (en ligne)"
       }
     }
   },
@@ -656,7 +657,7 @@
     "iban": "IBAN",
     "bic": "BIC",
     "account": "Compte",
-    "payOnline": "Payer en ligne",
+    "payOnline": "Payer cette facture en ligne",
     "notes": "Notes",
     "madeWith": "Réalisé avec Margokit — margokit.com",
     "emailSubject": "{type} {number} de {seller}",
@@ -665,7 +666,13 @@
     "emailFooter": "Envoyé avec Margokit.",
     "whatsapp": "Bonjour, voici le document {type} {number} ({amount}) : {url}",
     "publicTitle": "{type} {number} — {seller}",
-    "download": "Télécharger le PDF"
+    "download": "Télécharger le PDF",
+    "payPaypal": "Payer avec PayPal",
+    "paySecure": "Paiement sécurisé sur PayPal, par carte ou avec un compte PayPal. L’argent va directement à {seller}.",
+    "paymentSuccess": "Merci, ton paiement a bien été reçu.",
+    "paymentFailed": "Le paiement n’a pas abouti. Réessaie ou utilise un autre moyen de paiement.",
+    "paymentCancelled": "Paiement annulé. Tu peux payer quand tu veux.",
+    "paymentUnavailable": "Le paiement en ligne n’est pas disponible pour cette facture."
   },
   "dashboard": {
     "revenueMonth": "Facturé ce mois-ci",
@@ -1282,6 +1289,24 @@
       "a3": "Le générateur ajoute les identifiants fiscaux et les mentions légales connues pour 16 pays (France, Belgique, Maroc, Allemagne, Espagne, Royaume-Uni, États-Unis, Canada…). Tu restes responsable du contenu : vérifie les règles qui s'appliquent à toi.",
       "q4": "Qu'apporte le compte gratuit ?",
       "a4": "Clients et produits enregistrés, numérotation automatique, envoi et relances, devis transformé en facture en un clic, ta marge et ton bénéfice. Le plan gratuit ne demande aucune carte."
+    }
+  },
+  "onlinePayments": {
+    "title": "Paiement en ligne",
+    "intro": "Tes clients paient tes factures en ligne depuis le lien de la facture, par carte ou PayPal.",
+    "direct": "L’argent arrive directement sur ton compte PayPal : Margokit ne le touche jamais.",
+    "auto": "La facture passe « payée » toute seule et tu reçois un e-mail.",
+    "currencies": "Disponible pour les factures en EUR, USD, GBP, CAD, CHF et les autres devises acceptées par PayPal (pas le MAD ni le franc CFA).",
+    "paypalEmail": "E-mail de ton compte PayPal",
+    "paypalEmailHint": "Laisse vide pour désactiver le paiement en ligne.",
+    "save": "Enregistrer",
+    "saved": "Enregistré ✓",
+    "proOnly": "Fonction Pro.",
+    "goPro": "Passer à Pro",
+    "errors": {
+      "pro": "Le paiement en ligne est réservé à Margokit Pro.",
+      "profile": "Renseigne d’abord les informations de ton entreprise.",
+      "invalidEmail": "Saisis une adresse e-mail valide."
     }
   }
 }

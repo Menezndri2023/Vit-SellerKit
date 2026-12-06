@@ -620,7 +620,8 @@
         "cash": "Cash",
         "cheque": "Cheque",
         "mobile": "Mobile money",
-        "other": "Other"
+        "other": "Other",
+        "paypal": "PayPal (online)"
       }
     }
   },
@@ -656,7 +657,7 @@
     "iban": "IBAN",
     "bic": "BIC",
     "account": "Account",
-    "payOnline": "Pay online",
+    "payOnline": "Pay this invoice online",
     "notes": "Notes",
     "madeWith": "Made with Margokit — margokit.com",
     "emailSubject": "{type} {number} from {seller}",
@@ -665,7 +666,13 @@
     "emailFooter": "Sent with Margokit.",
     "whatsapp": "Hello, here is {type} {number} ({amount}): {url}",
     "publicTitle": "{type} {number} — {seller}",
-    "download": "Download PDF"
+    "download": "Download PDF",
+    "payPaypal": "Pay with PayPal",
+    "paySecure": "Secure payment on PayPal, by card or with a PayPal account. The money goes directly to {seller}.",
+    "paymentSuccess": "Thank you, your payment has been received.",
+    "paymentFailed": "The payment did not go through. Try again or use another payment method.",
+    "paymentCancelled": "Payment cancelled. You can pay whenever you are ready.",
+    "paymentUnavailable": "Online payment is not available for this invoice."
   },
   "dashboard": {
     "revenueMonth": "Invoiced this month",
@@ -1282,6 +1289,24 @@
       "a3": "The generator adds the tax IDs and legal mentions known for 16 countries (France, Belgium, Morocco, Germany, Spain, UK, US, Canada and more). You remain responsible for the content: check the rules that apply to you.",
       "q4": "What does the free account add?",
       "a4": "Saved clients and products, automatic numbering, sending and reminders, quotes turned into invoices in one click, and your margin and profit. The free plan needs no card."
+    }
+  },
+  "onlinePayments": {
+    "title": "Online payment",
+    "intro": "Your clients pay your invoices online from the invoice link, by card or PayPal.",
+    "direct": "The money goes straight to your PayPal account: Margokit never holds it.",
+    "auto": "The invoice is marked paid automatically and you get an email.",
+    "currencies": "Available for invoices in EUR, USD, GBP, CAD, CHF and other currencies PayPal accepts (not MAD or CFA francs).",
+    "paypalEmail": "Email of your PayPal account",
+    "paypalEmailHint": "Leave empty to turn online payment off.",
+    "save": "Save",
+    "saved": "Saved ✓",
+    "proOnly": "Pro feature.",
+    "goPro": "Go Pro",
+    "errors": {
+      "pro": "Online payment is a Margokit Pro feature.",
+      "profile": "Fill in your business details first.",
+      "invalidEmail": "Enter a valid email address."
     }
   }
 }

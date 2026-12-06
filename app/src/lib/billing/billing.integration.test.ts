@@ -254,6 +254,12 @@ describe('production configuration check', () => {
     expect(productionConfigProblems({ ...complete, GUMROAD_URL_ANNUAL_STANDARD: 'u', GUMROAD_PRODUCT_ID_ANNUAL_STANDARD: 'p' }).join()).toMatch(/never shown/);
     expect(productionConfigProblems({ ...complete, GUMROAD_URL_MONTHLY_STANDARD: 'u', GUMROAD_PRODUCT_ID_MONTHLY_STANDARD: 'p', GUMROAD_URL_ANNUAL_STANDARD: 'u2', GUMROAD_PRODUCT_ID_ANNUAL_STANDARD: 'p2' })).toEqual([]);
   });
+  it('PayPal online payment: both credentials, explicit environment, no mock URL', () => {
+    expect(productionConfigProblems({ ...complete, PAYPAL_CLIENT_ID: 'id' }).join()).toMatch(/PAYPAL_CLIENT_SECRET/);
+    expect(productionConfigProblems({ ...complete, PAYPAL_CLIENT_ID: 'id', PAYPAL_CLIENT_SECRET: 's' }).join()).toMatch(/PAYPAL_ENV/);
+    expect(productionConfigProblems({ ...complete, PAYPAL_CLIENT_ID: 'id', PAYPAL_CLIENT_SECRET: 's', PAYPAL_ENV: 'live' })).toEqual([]);
+    expect(productionConfigProblems({ ...complete, PAYPAL_CLIENT_ID: 'id', PAYPAL_CLIENT_SECRET: 's', PAYPAL_ENV: 'live', PAYPAL_API_URL: 'http://x' }).join()).toMatch(/mock/);
+  });
   it('flags placeholders, localhost, sandbox and public secrets', () => {
     const problems = productionConfigProblems({ ...complete, LEGAL_ENTITY: ' ', NEXT_PUBLIC_SITE_URL: 'http://localhost:3000', EINVOICE_PROVIDER: 'sandbox', NEXT_PUBLIC_STRIPE_SECRET: 'x' }).join('\n');
     expect(problems).toMatch(/LEGAL_ENTITY/);

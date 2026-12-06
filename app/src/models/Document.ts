@@ -60,7 +60,7 @@ const PaymentSchema = new Schema(
   {
     amount: { type: Number, required: true, min: 1 },
     date: { type: Date, required: true },
-    method: { type: String, enum: ['transfer', 'card', 'cash', 'cheque', 'mobile', 'other'], default: 'transfer' },
+    method: { type: String, enum: ['transfer', 'card', 'cash', 'cheque', 'mobile', 'other', 'paypal'], default: 'transfer' },
     reference: { type: String, maxlength: 100 },
     source: { type: String, enum: ['manual', 'provider'], default: 'manual' },
     createdAt: { type: Date, default: () => new Date() },

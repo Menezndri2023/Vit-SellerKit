@@ -42,6 +42,11 @@ export function productionConfigProblems(env: Env): string[] {
     }
     if (env.GUMROAD_URL_ANNUAL_STANDARD?.trim() && !env.GUMROAD_URL_MONTHLY_STANDARD?.trim()) problems.push('Standard-tier annual offer without the standard monthly offer: it is never shown (set GUMROAD_*_MONTHLY_STANDARD first)');
   }
+  // Online invoice payment (PayPal): optional, both credentials or none, and the environment stated explicitly
+  const paypal = ['PAYPAL_CLIENT_ID', 'PAYPAL_CLIENT_SECRET'];
+  if (paypal.some((k) => env[k]?.trim()) && !paypal.every((k) => env[k]?.trim())) problems.push('Online payment (PayPal): set both PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET (or none)');
+  if (env.PAYPAL_CLIENT_ID?.trim() && env.PAYPAL_ENV !== 'live' && env.PAYPAL_ENV !== 'sandbox') problems.push('PAYPAL_ENV must be "live" (real payments) or "sandbox" (PayPal test accounts)');
+  if (env.PAYPAL_API_URL?.trim()) problems.push('PAYPAL_API_URL is for the e2e mock only: remove it in production');
   if (env.EINVOICE_PROVIDER === 'sandbox') problems.push('EINVOICE_PROVIDER=sandbox is a local simulation: use "none" in production');
   for (const name of Object.keys(env)) {
     if (name.startsWith('NEXT_PUBLIC_') && /SECRET|KEY|TOKEN|PASSWORD|MONGODB/i.test(name)) problems.push(`${name}: secrets must never use the NEXT_PUBLIC_ prefix (sent to the browser)`);

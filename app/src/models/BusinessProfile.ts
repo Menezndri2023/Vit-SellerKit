@@ -23,6 +23,8 @@ const schema = new Schema(
       default: [],
     },
     paymentLinks: { type: [{ _id: false, label: { type: String, maxlength: 60 }, url: { type: String, maxlength: 500 } }], default: [] },
+    /** Online payment of invoices from the shared page (Pro): the money goes straight to this PayPal account */
+    onlinePayments: { paypalEmail: { type: String, maxlength: 254 } },
     paymentTermsDays: { type: Number, min: 0, max: 365, default: 30 },
     /** Automatic reminders of overdue invoices to the user's clients (Pro, opt-in) */
     reminders: { enabled: { type: Boolean, default: false } },

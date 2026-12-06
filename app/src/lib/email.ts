@@ -256,3 +256,36 @@ export function recurringReadyEmail(locale: string | null | undefined, to: strin
   const body = c.body.replace('{client}', client);
   return { to, subject: c.subject, html: layout(c.subject, body, { label: c.button, url }, c.footer, lang), text: `${body}\n\n${url}` };
 }
+
+// ── Online payment received (to the user) ─────────────────────────────────────────────────────
+
+const paidCopy = {
+  fr: {
+    subject: { full: 'Facture {number} payée en ligne', partial: 'Paiement reçu sur la facture {number}' },
+    body: { full: '{client} a payé la facture {number} en ligne : {amount}. L’argent est sur ton compte PayPal et la facture est marquée payée dans Margokit.', partial: '{client} a payé {amount} sur la facture {number}. L’argent est sur ton compte PayPal ; le paiement est enregistré dans Margokit.' },
+    button: 'Voir la facture',
+    footer: 'Tu reçois cet e-mail car tu as activé le paiement en ligne de tes factures.',
+  },
+  en: {
+    subject: { full: 'Invoice {number} paid online', partial: 'Payment received on invoice {number}' },
+    body: { full: '{client} paid invoice {number} online: {amount}. The money is in your PayPal account and the invoice is marked paid in Margokit.', partial: '{client} paid {amount} on invoice {number}. The money is in your PayPal account; the payment is recorded in Margokit.' },
+    button: 'Open the invoice',
+    footer: 'You receive this email because you turned on online payment of your invoices.',
+  },
+  ar: {
+    subject: { full: 'تم دفع الفاتورة {number} عبر الإنترنت', partial: 'تم استلام دفعة على الفاتورة {number}' },
+    body: { full: 'دفع {client} الفاتورة {number} عبر الإنترنت: {amount}. المبلغ في حسابك على PayPal والفاتورة مسجلة كمدفوعة في Margokit.', partial: 'دفع {client} مبلغ {amount} على الفاتورة {number}. المبلغ في حسابك على PayPal والدفعة مسجلة في Margokit.' },
+    button: 'عرض الفاتورة',
+    footer: 'تصلك هذه الرسالة لأنك فعّلت الدفع عبر الإنترنت لفواتيرك.',
+  },
+} as const;
+
+export function paymentReceivedEmail(locale: string | null | undefined, to: string, v: { number: string; client: string; amount: string; fullyPaid: boolean; url: string }): Email {
+  const lang = langOf(locale);
+  const c = paidCopy[lang];
+  const kind = v.fullyPaid ? 'full' : 'partial';
+  const fill = (s: string) => s.replaceAll('{number}', v.number).replaceAll('{client}', v.client || (lang === 'fr' ? 'Ton client' : lang === 'ar' ? 'عميلك' : 'Your client')).replaceAll('{amount}', v.amount);
+  const subject = fill(c.subject[kind]);
+  const body = fill(c.body[kind]);
+  return { to, subject, html: layout(subject, body, { label: c.button, url: v.url }, c.footer, lang), text: `${body}\n\n${v.url}` };
+}
