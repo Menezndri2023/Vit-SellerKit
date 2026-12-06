@@ -15,6 +15,7 @@ export type ProductValues = {
   kind?: 'goods' | 'service';
   unitCode?: string;
   unitPrice?: number;
+  unitCost?: number;
   currency?: string;
   taxRate?: number;
   vatCategory?: string;
@@ -49,6 +50,15 @@ export default function ProductForm({ initial, defaults }: { initial: ProductVal
           defaultValue={initial.unitPrice !== undefined ? toInput(initial.unitPrice, initial.currency ?? currency, locale) : ''}
           errors={errors}
           required
+        />
+        <Input
+          name="unitCost"
+          label={t('unitCost')}
+          hint={t('unitCostHint')}
+          inputMode="decimal"
+          defaultValue={initial.unitCost != null ? toInput(initial.unitCost, initial.currency ?? currency, locale) : ''}
+          errors={errors}
+          optional
         />
         <Select name="currency" label={t('currency')} value={currency} onChange={(e) => setCurrency(e.target.value)} errors={errors} options={Array.from(new Set([currency, ...CURRENCY_OPTIONS])).map((c) => ({ value: c, label: c }))} />
         <Select name="vatCategory" label={t('vatCategory')} value={vatCategory} onChange={(e) => setVatCategory(e.target.value)} options={VAT_CATEGORIES.map((v) => ({ value: v, label: tc(`vat.${v}`) }))} />

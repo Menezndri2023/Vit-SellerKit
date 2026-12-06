@@ -465,7 +465,10 @@
     "taxRate": "Taux (%)",
     "countLabel": "{count, plural, one {# article} other {# articles}}",
     "noResults": "Aucun résultat.",
-    "perUnit": "par {unit}"
+    "perUnit": "par {unit}",
+    "unitCost": "Coût d’achat HT",
+    "unitCostHint": "Ce que te coûte une unité (achat, fabrication). Toi seul le vois : jamais sur tes documents. Sert à calculer ce que tu gardes.",
+    "unitMargin": "Marge {pct} %"
   },
   "documents": {
     "title": "Documents",
@@ -542,7 +545,12 @@
       "total": "Total TTC",
       "saveDraft": "Enregistrer le brouillon",
       "emptyLines": "Ajoute au moins une ligne.",
-      "serverRecalc": "Les montants définitifs sont recalculés à l’enregistrement."
+      "serverRecalc": "Les montants définitifs sont recalculés à l’enregistrement.",
+      "unitCost": "Ton coût unitaire (privé)",
+      "unitCostPlaceholder": "Facultatif",
+      "kept": "Tu gardes",
+      "keptHint": "Total HT moins le coût de ce que tu vends ({cost}). Toi seul vois ce montant : il n’apparaît jamais sur le document.",
+      "keptMissing": "{count, plural, one {# ligne n’a} other {# lignes n’ont}} pas de coût d’achat : {count, plural, one {comptée} other {comptées}} à 0."
     },
     "view": {
       "back": "Tous les documents",
@@ -1073,7 +1081,9 @@
     "note": "Les montants de devises différentes ne sont jamais additionnés. Encaissé = paiements que tu as enregistrés, TTC.",
     "emptyTitle": "Pas encore de revenus à afficher",
     "emptyText": "Dès ta première facture émise, tu verras ici ton chiffre d’affaires mois par mois, ce qui est encaissé et tes meilleurs clients.",
-    "emptyCta": "Créer une facture"
+    "emptyCta": "Créer une facture",
+    "kept": "Ce que tu as gardé en {year}",
+    "keptHint": "Facturé HT moins le coût de ce que tu as vendu ({cost}). Coût d’achat renseigné sur {count} de tes {total, plural, one {# facture} other {# factures}} : les lignes sans coût comptent pour 0."
   },
   "clientsImport": {
     "button": "Importer (CSV)",

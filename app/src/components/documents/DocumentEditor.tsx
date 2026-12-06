@@ -6,6 +6,7 @@ import { saveDraft } from '@/app/[locale]/app/documents/actions';
 import { keepValues } from '@/components/form/fields';
 import { Link } from '@/i18n/navigation';
 import { DOC_LOCALES, UNIT_CODES, VAT_CATEGORIES, type VatCategory } from '@/lib/catalog';
+import { computeMargin, formatPct, showsMargin } from '@/lib/documents/margin';
 import { computeTotals } from '@/lib/documents/totals';
 import type { FormState } from '@/lib/forms';
 import { CURRENCY_OPTIONS, formatMinor, parseAmount, toInput } from '@/lib/money';
@@ -17,6 +18,8 @@ export type EditorLine = {
   qty: string;
   unitCode: string;
   unitPrice: string;
+  /** Private cost of one unit (empty = unknown) */
+  unitCost?: string;
   discountPct: string;
   vatCategory: VatCategory;
   taxRate: string;
@@ -39,7 +42,7 @@ export type EditorValues = {
 };
 
 export type EditorClient = { id: string; name: string; preferredCurrency?: string; preferredDocLocale?: string };
-export type EditorProduct = { id: string; name: string; description?: string; unitPrice: number; currency: string; unitCode: string; taxRate: number; vatCategory: VatCategory; kind: 'goods' | 'service' };
+export type EditorProduct = { id: string; name: string; description?: string; unitPrice: number; unitCost?: number; currency: string; unitCode: string; taxRate: number; vatCategory: VatCategory; kind: 'goods' | 'service' };
 
 type Props = {
   initial: EditorValues;
@@ -86,6 +89,9 @@ export default function DocumentEditor({ initial, clients, products, defaults }:
     const lines = v.lines.map((l) => ({ qty: num(l.qty) || 0, unitPrice: parseAmount(l.unitPrice || '0', v.currency) ?? 0, discountPct: num(l.discountPct) || 0, vatCategory: l.vatCategory, taxRate: num(l.taxRate) || 0 }));
     return computeTotals(lines);
   }, [v.lines, v.currency]);
+  // Private margin, from the same nets as the totals
+  const marginLines = v.lines.map((l, i) => ({ qty: num(l.qty) || 0, net: preview.lines[i] ?? 0, unitCost: l.unitCost?.trim() ? (parseAmount(l.unitCost, v.currency) ?? undefined) : undefined }));
+  const margin = showsMargin(v.type, marginLines) ? computeMargin(marginLines) : null;
   const money = (minor: number) => formatMinor(minor, v.currency, locale);
 
   function chooseClient(id: string) {
@@ -108,6 +114,7 @@ export default function DocumentEditor({ initial, clients, products, defaults }:
       qty: '1',
       unitCode: p.unitCode,
       unitPrice: toInput(p.unitPrice, p.currency, locale),
+      unitCost: p.unitCost != null ? toInput(p.unitCost, p.currency, locale) : '',
       discountPct: '0',
       vatCategory: p.vatCategory,
       taxRate: String(p.taxRate),
@@ -285,6 +292,13 @@ export default function DocumentEditor({ initial, clients, products, defaults }:
                   <input id={`x-${i}`} className={control} maxLength={300} value={l.exemptionReason ?? ''} onChange={(e) => setLine(i, { exemptionReason: e.target.value })} />
                 </div>
               )}
+              {v.type !== 'credit_note' && (
+                <div className="col-span-2 sm:col-span-4">
+                  <Label htmlFor={`k-${i}`}>{t('unitCost')}</Label>
+                  <input id={`k-${i}`} className={control} inputMode="decimal" placeholder={t('unitCostPlaceholder')} value={l.unitCost ?? ''} onChange={(e) => setLine(i, { unitCost: e.target.value })} />
+                  {err(`lines.${i}.unitCost`)}
+                </div>
+              )}
               <div className="col-span-2 flex items-end justify-end sm:col-span-12">
                 <button type="button" onClick={() => set('lines', v.lines.filter((_, j) => j !== i))} className="text-sm text-muted hover:text-loss">
                   {t('removeLine')}
@@ -315,6 +329,19 @@ export default function DocumentEditor({ initial, clients, products, defaults }:
           </div>
         </dl>
         <p className="ms-auto mt-2 max-w-sm text-end text-xs text-muted">{t('serverRecalc')}</p>
+        {margin && (
+          <div className="tabular ms-auto mt-4 max-w-sm rounded-xl bg-primary-soft p-4 text-sm">
+            <div className="flex justify-between gap-4">
+              <span className="font-semibold">{t('kept')}</span>
+              <span className={`font-display text-lg font-extrabold ${margin.kept < 0 ? 'text-loss' : ''}`}>
+                {money(margin.kept)}
+                {margin.pct !== null && <span className="ms-1 text-sm font-semibold">({formatPct(margin.pct, locale)})</span>}
+              </span>
+            </div>
+            <p className="mt-1 text-xs text-muted">{t('keptHint', { cost: money(margin.cost) })}</p>
+            {margin.missingCost > 0 && <p className="mt-1 text-xs text-muted">{t('keptMissing', { count: margin.missingCost })}</p>}
+          </div>
+        )}
       </section>
 
       <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">

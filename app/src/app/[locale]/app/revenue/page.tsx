@@ -1,3 +1,4 @@
+import { formatPct } from '@/lib/documents/margin';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { EmptyState } from '@/components/app/ListPage';
 import { PageHeader } from '@/components/form/fields';
@@ -66,6 +67,17 @@ export default async function RevenuePage({ params, searchParams }: PageProps<'/
             </Link>
           ))}
       </nav>
+
+      {r.kept && (
+        <section className="tabular rounded-2xl border border-line bg-primary-soft p-5">
+          <p className="text-sm font-medium">{t('kept', { year: r.year })}</p>
+          <p className={`mt-1 font-display text-3xl font-extrabold ${r.kept.total < 0 ? 'text-loss' : ''}`}>
+            {money(r.kept.total)}
+            {r.kept.pct !== null && <span className="ms-2 text-lg font-semibold">({formatPct(r.kept.pct, locale)})</span>}
+          </p>
+          <p className="mt-1 text-xs text-muted">{t('keptHint', { cost: money(r.kept.cost), count: r.kept.costedInvoices, total: r.invoiceCount })}</p>
+        </section>
+      )}
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {tiles.map((tile) => (

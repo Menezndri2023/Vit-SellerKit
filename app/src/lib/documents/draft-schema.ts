@@ -18,6 +18,8 @@ export const lineSchema = z.object({
   qty,
   unitCode: z.enum(UNIT_CODES).default('C62'),
   unitPrice: z.string().trim(),
+  /** Optional private cost of one unit; empty = unknown */
+  unitCost: z.string().trim().optional(),
   discountPct: z.coerce.number('invalid').min(0, 'invalid').max(100, 'invalid').default(0),
   vatCategory: z.enum(VAT_CATEGORIES),
   taxRate: z.coerce.number('invalid').min(0, 'invalid').max(100, 'invalid'),
@@ -44,7 +46,9 @@ export const draftSchema = z
     const lines = d.lines.map((l, i) => {
       const unitPrice = parseAmount(l.unitPrice, d.currency);
       if (unitPrice === null) ctx.addIssue({ code: 'custom', path: ['lines', i, 'unitPrice'], message: 'invalidAmount' });
-      return { ...l, unitPrice: unitPrice ?? 0, taxRate: l.vatCategory === 'S' ? l.taxRate : 0, exemptionReason: l.vatCategory === 'E' ? l.exemptionReason : undefined };
+      const unitCost = l.unitCost ? parseAmount(l.unitCost, d.currency) : undefined;
+      if (unitCost === null || (unitCost !== undefined && unitCost < 0)) ctx.addIssue({ code: 'custom', path: ['lines', i, 'unitCost'], message: 'invalidAmount' });
+      return { ...l, unitPrice: unitPrice ?? 0, unitCost: unitCost ?? undefined, taxRate: l.vatCategory === 'S' ? l.taxRate : 0, exemptionReason: l.vatCategory === 'E' ? l.exemptionReason : undefined };
     });
     return { ...d, lines };
   });

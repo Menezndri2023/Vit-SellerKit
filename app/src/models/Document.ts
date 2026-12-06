@@ -18,6 +18,8 @@ const LineSchema = new Schema(
     qty: { type: Number, required: true, min: 0, max: 1e9 },
     unitCode: { type: String, enum: UNIT_CODES, default: 'C62' },
     unitPrice: { type: Number, required: true },
+    /** Seller's cost of one unit (minor units), for the private margin. Never on PDFs, shares or e-invoices. */
+    unitCost: { type: Number, min: 0 },
     discountPct: { type: Number, min: 0, max: 100, default: 0 },
     vatCategory: { type: String, enum: VAT_CATEGORIES, default: 'S' },
     taxRate: { type: Number, min: 0, max: 100, default: 0 },

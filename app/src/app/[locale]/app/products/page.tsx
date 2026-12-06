@@ -42,6 +42,7 @@ export default async function ProductsPage({ params, searchParams }: PageProps<'
                     <div className="text-end">
                       <p className="tabular font-semibold">{formatMinor(p.unitPrice, p.currency, locale)}</p>
                       <p className="text-xs text-muted">{t('perUnit', { unit: tc(`units.${p.unitCode}`).toLowerCase() })}</p>
+                      {p.unitCost != null && p.unitPrice > 0 && <p className="text-xs font-medium text-primary-ink">{t('unitMargin', { pct: Math.round(((p.unitPrice - p.unitCost) / p.unitPrice) * 100) })}</p>}
                     </div>
                   </Link>
                 </li>

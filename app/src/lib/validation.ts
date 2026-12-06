@@ -142,6 +142,7 @@ export const productSchema = z
     unitCode: z.enum(UNIT_CODES),
     currency,
     unitPrice: z.string().trim(),
+    unitCost: z.string().trim().optional(),
     taxRate: percent,
     vatCategory: z.enum(VAT_CATEGORIES),
   })
@@ -151,7 +152,13 @@ export const productSchema = z
       ctx.addIssue({ code: 'custom', path: ['unitPrice'], message: 'invalidAmount' });
       return z.NEVER;
     }
-    return { ...p, unitPrice: minor, taxRate: ['S'].includes(p.vatCategory) ? p.taxRate : 0 };
+    // Optional cost price: empty = unknown (not zero)
+    const cost = p.unitCost ? parseAmount(p.unitCost, p.currency) : undefined;
+    if (cost === null || (cost !== undefined && cost < 0)) {
+      ctx.addIssue({ code: 'custom', path: ['unitCost'], message: 'invalidAmount' });
+      return z.NEVER;
+    }
+    return { ...p, unitPrice: minor, unitCost: cost, taxRate: ['S'].includes(p.vatCategory) ? p.taxRate : 0 };
   });
 
 export type ProductInput = z.infer<typeof productSchema>;

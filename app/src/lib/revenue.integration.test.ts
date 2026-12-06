@@ -66,3 +66,20 @@ describe('getRevenue', () => {
     expect(last.invoicedPrevious).toBe(0);
   });
 });
+
+describe('getRevenue — what you kept', () => {
+  it('invoiced excl. tax minus the cost of what was sold; credit notes give the cost back', async () => {
+    await doc({ issueDate: new Date(Date.UTC(2026, 0, 10)) });
+    const r0 = (await getRevenue(userId, { today: TODAY }))!;
+    expect(r0.kept).toBeNull();
+
+    // 3 × 249.00 sold, 120.00 cost each
+    await doc({ issueDate: new Date(Date.UTC(2026, 1, 1)), totals: { totalExclTax: 74700, totalTax: 0, totalInclTax: 74700, taxBreakdown: [] }, lines: [{ description: 'Bag', qty: 3, unitPrice: 24900, unitCost: 12000, net: 74700 }] });
+    // One bag returned with a credit note
+    await doc({ type: 'credit_note', issueDate: new Date(Date.UTC(2026, 1, 5)), totals: { totalExclTax: 24900, totalTax: 0, totalInclTax: 24900, taxBreakdown: [] }, amountDue: 0, lines: [{ description: 'Bag', qty: 1, unitPrice: 24900, unitCost: 12000, net: 24900 }] });
+    const r = (await getRevenue(userId, { today: TODAY }))!;
+    // invoiced 10000 + 74700 − 24900 = 59800; cost 36000 − 12000 = 24000
+    expect(r.invoicedTotal).toBe(59800);
+    expect(r.kept).toEqual({ total: 35800, cost: 24000, pct: 59.9, costedInvoices: 1 });
+  });
+});

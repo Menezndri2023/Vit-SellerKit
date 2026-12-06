@@ -465,7 +465,10 @@
     "taxRate": "Tax rate (%)",
     "countLabel": "{count, plural, one {# item} other {# items}}",
     "noResults": "Nothing matches your search.",
-    "perUnit": "per {unit}"
+    "perUnit": "per {unit}",
+    "unitCost": "Cost price (excl. tax)",
+    "unitCostHint": "What one unit costs you (purchase, production). Only you see it: never on your documents. Used to show what you keep.",
+    "unitMargin": "Margin {pct} %"
   },
   "documents": {
     "title": "Documents",
@@ -542,7 +545,12 @@
       "total": "Total incl. tax",
       "saveDraft": "Save draft",
       "emptyLines": "Add at least one line.",
-      "serverRecalc": "Final amounts are recalculated when you save."
+      "serverRecalc": "Final amounts are recalculated when you save.",
+      "unitCost": "Your cost per unit (private)",
+      "unitCostPlaceholder": "Optional",
+      "kept": "You keep",
+      "keptHint": "Total excl. tax minus the cost of what you sell ({cost}). Only you see this: it never appears on the document.",
+      "keptMissing": "{count, plural, one {# line has} other {# lines have}} no cost price and {count, plural, one {counts} other {count}} as 0."
     },
     "view": {
       "back": "All documents",
@@ -1073,7 +1081,9 @@
     "note": "Amounts in different currencies are never added together. Collected = payments you recorded, incl. tax.",
     "emptyTitle": "No revenue to show yet",
     "emptyText": "Once you issue your first invoice, you will see your revenue month by month, what is collected and your top clients here.",
-    "emptyCta": "Create an invoice"
+    "emptyCta": "Create an invoice",
+    "kept": "What you kept in {year}",
+    "keptHint": "Invoiced excl. tax minus the cost of what you sold ({cost}). Cost prices are entered on {count} of your {total, plural, one {# invoice} other {# invoices}}: lines without a cost count as 0."
   },
   "clientsImport": {
     "button": "Import (CSV)",

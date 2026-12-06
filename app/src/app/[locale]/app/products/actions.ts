@@ -19,7 +19,10 @@ export async function saveProduct(_prev: FormState, form: FormData): Promise<For
   await connectDb();
   if (id) {
     if (!isValidObjectId(id)) return { errors: { _form: 'notFound' } };
-    const res = await Product.updateOne({ _id: id, userId: user.id }, { $set: parsed.data }, { runValidators: true });
+    const { unitCost, ...rest } = parsed.data;
+    // An emptied cost price is removed (unknown), not kept from before
+    const update = unitCost === undefined ? { $set: rest, $unset: { unitCost: 1 } } : { $set: { ...rest, unitCost } };
+    const res = await Product.updateOne({ _id: id, userId: user.id }, update, { runValidators: true });
     if (res.matchedCount === 0) return { errors: { _form: 'notFound' } };
   } else {
     await Product.create({ ...parsed.data, userId: user.id });
