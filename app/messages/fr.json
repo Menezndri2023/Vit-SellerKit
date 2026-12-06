@@ -113,7 +113,7 @@
     "features": {
       "f1Title": "Du devis à la facture en un clic",
       "f1Text": "Ton client a dit oui ? Transforme le devis en facture instantanément, avec numérotation automatique.",
-      "f2Title": "PDF professionnel en français ou en anglais",
+      "f2Title": "PDF professionnel en français, anglais ou espagnol",
       "f2Text": "Ton logo, tes identifiants fiscaux, les mentions légales de ton pays, plusieurs taux de TVA et devises.",
       "f3Title": "Fais-toi payer plus vite",
       "f3Text": "Partage par lien, e-mail ou WhatsApp. Ajoute tes liens de paiement et ton RIB ; suis les factures payées et en retard.",
@@ -141,7 +141,7 @@
     "freePrice": "0 $",
     "freePeriod": "pour toujours",
     "freeF1": "3 documents par mois",
-    "freeF2": "Devis, factures et avoirs avec ton logo, PDF en français ou en anglais",
+    "freeF2": "Devis, factures et avoirs avec ton logo, PDF en français, anglais ou espagnol",
     "freeF3": "Filigrane « Made with Margokit »",
     "freeF4": "Calculateur de bénéfice",
     "freeCta": "Commencer gratuitement",
@@ -169,7 +169,7 @@
     "q1": "Margokit est vraiment gratuit ?",
     "a1": "Oui. Le calculateur est gratuit pour toujours, et tu peux créer 3 devis ou factures par mois gratuitement. Tu peux aussi essayer Pro 7 jours sans carte bancaire, en un clic depuis ton compte. Pro enlève la limite et le filigrane.",
     "q2": "Pour quels pays ça marche ?",
-    "a2": "Margokit fonctionne partout : toutes les devises, plusieurs taux de TVA, documents en français ou en anglais. Pour de nombreux pays (France, Belgique, Suisse, Royaume-Uni, États-Unis, Canada, Maroc, Sénégal, Côte d’Ivoire et d’autres), il connaît aussi les identifiants fiscaux et les mentions légales à mettre sur tes factures.",
+    "a2": "Margokit fonctionne partout : toutes les devises, plusieurs taux de TVA, documents en français, anglais ou espagnol. Pour de nombreux pays (France, Belgique, Suisse, Royaume-Uni, États-Unis, Canada, Maroc, Sénégal, Côte d’Ivoire et d’autres), il connaît aussi les identifiants fiscaux et les mentions légales à mettre sur tes factures.",
     "q3": "Margokit est-il prêt pour la facture électronique en France ?",
     "a3": "Les factures Margokit incluent les nouvelles mentions obligatoires (SIREN du client, adresse de livraison, nature de l’opération, option TVA sur les débits) et s’exportent aux formats Factur-X (profil EN 16931, contrôlé avant chaque export) et UBL/Peppol. Margokit n’est pas une plateforme agréée : la transmission officielle de tes factures passe par la plateforme agréée de ton choix, sur laquelle tu peux déposer ces fichiers. Margokit t’aide à bien facturer mais ne remplace pas un expert-comptable.",
     "q4": "Je peux arrêter quand je veux ?",
@@ -276,7 +276,7 @@
     "packButton": "Voir le Pack Vendeur",
     "trackerButton": "Juste le Tracker de commandes",
     "proTitle": "Bientôt : Margokit Pro",
-    "proText": "Des devis et factures pro en une minute, en français et en anglais. Inscris-toi à la liste d’attente ci-dessous."
+    "proText": "Des devis et factures pro en une minute, en français, anglais et espagnol. Inscris-toi à la liste d’attente ci-dessous."
   },
   "common": {
     "save": "Enregistrer",
