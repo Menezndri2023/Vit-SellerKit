@@ -15,6 +15,7 @@ const site = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').repla
 const pages: { path: string; locales: readonly string[]; lastModified?: string }[] = [
   { path: '', locales: routing.locales },
   { path: '/calculator', locales: routing.locales },
+  { path: '/invoice-generator', locales: routing.locales },
   { path: '/reviews', locales: routing.locales },
   { path: '/about', locales: routing.locales },
   { path: '/legal/terms', locales: ['en', 'fr'], lastModified: LEGAL_UPDATED },

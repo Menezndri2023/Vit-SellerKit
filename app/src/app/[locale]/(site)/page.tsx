@@ -45,6 +45,9 @@ export default async function Home({ params, searchParams }: PageProps<'/[locale
             {t('ctaCalc')}
           </a>
         </div>
+        <Link href="/invoice-generator" className="mt-4 inline-block text-sm font-medium text-primary-ink hover:underline">
+          {t('ctaFreeInvoice')}
+        </Link>
       </section>
 
       <section id="calculator" className="mx-auto w-full max-w-6xl scroll-mt-6 px-4 sm:px-6">

@@ -27,6 +27,9 @@ export default async function SiteFooter() {
         </span>
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-2">
+        <Link href="/invoice-generator" className="hover:text-ink">
+          {t('invoiceGenerator')}
+        </Link>
         <Link href="/about" className="hover:text-ink">
           {t('about')}
         </Link>
