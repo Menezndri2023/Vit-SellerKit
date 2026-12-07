@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Margokit · kit community manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a brand book handed to a community manager, clear and exact
+   IDEA Margokit's own brand sheet: the ink field, the lime mark, the swatches as printed chips
+   PICTURE one wide brand sheet under the title: the mark large on lime, the colour chips at true share, the type specimen
+   COLOUR Margokit's own: ink #0F172A field, lime #A3E635 accent, white panels, slate neutrals
+   TYPE Plus Jakarta Sans 800 + Inter, as on margokit.com
+   LAYOUT ink band with title then the sheet full width; sections below in two columns, stacked under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#F8FAFC,#0B0F14);--panel:light-dark(#FFFFFF,#151B23);--ink:light-dark(#0F172A,#E6EDF3);--muted:light-dark(#475569,#94A3B8);--line:light-dark(#E2E8F0,#263040);--lime:#A3E635;--limeInk:light-dark(#4D7C0F,#BEF264);--deep:#0F172A;--slate:#1E293B}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:10px}
+h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--limeInk);font-weight:600}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.hero{background:var(--deep);color:#fff;padding-bottom:clamp(28px,4vw,56px)}
+.hero p{color:#CBD5E1;font-size:18px}
+.hero .lead{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:flex-end;justify-content:space-between;margin-bottom:32px}
+.who{color:#94A3B8;font-size:15px;max-width:none}
+.sheet{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) minmax(0,1fr);border-radius:22px;overflow:hidden;min-height:320px;box-shadow:0 0 0 1px #263040}
+.sheet .m{background:var(--lime);display:grid;place-items:center;padding:30px}
+.sheet .m svg{width:min(220px,70%);height:auto}
+.chips{display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr;background:#fff}
+.chip{display:flex;flex-direction:column;justify-content:flex-end;padding:16px;font-size:13px;font-weight:600;line-height:1.3}
+.chip b{font-family:'Plus Jakarta Sans';font-size:17px}
+.spec{background:#fff;color:var(--deep);padding:24px;display:flex;flex-direction:column;justify-content:space-between;border-left:1px solid #E2E8F0}
+.spec .aa{font-family:'Plus Jakarta Sans';font-weight:800;font-size:clamp(64px,8vw,110px);line-height:.9;letter-spacing:-.04em}
+.spec small{display:block;color:#475569;font-size:13px}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;padding:10px 14px;border-radius:999px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:color-mix(in srgb,var(--lime) 30%,transparent);outline:none}
+section{border-bottom:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.intro{color:var(--muted);font-size:17px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-top:20px}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.fact b{display:block;font-family:'Plus Jakarta Sans';font-size:30px;line-height:1.1}
+.fact span{color:var(--muted);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin-top:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;break-inside:avoid}
+.card p{color:var(--muted);font-size:15px;margin:0}
+.step{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--lime);color:var(--deep);font-weight:800;font-size:15px;margin-bottom:10px}
+.pro{display:inline-block;background:var(--deep);color:var(--lime);font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:2px}
+.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:24px}
+.shots figure,.vis figure{margin:0}
+.shots img{border-radius:22px;border:6px solid var(--deep);aspect-ratio:390/700;object-fit:cover;object-position:top;width:100%}
+figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--panel);border-radius:16px;overflow:hidden}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.note{font-size:14px;color:var(--muted);margin-top:12px}
+.logos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.tile{border-radius:18px;min-height:170px;display:grid;place-items:center;padding:24px;border:1px solid var(--line)}
+.tile img{max-height:64px;width:auto}
+.tile.sq img{max-height:110px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin-top:16px}
+.no{position:relative;border-radius:16px;background:var(--panel);border:1px solid var(--line);padding:18px;text-align:center;font-size:14px;color:var(--muted)}
+.no svg{width:72px;height:72px;margin:0 auto 10px;display:block}
+.no::after{content:"";position:absolute;top:18px;left:50%;width:84px;height:3px;background:#B91C1C;transform:translateX(-50%) translateY(36px) rotate(-35deg)}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px;margin-top:20px}
+.swatch{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--panel);break-inside:avoid}
+.swatch .c{height:96px}
+.swatch div.t{padding:14px 16px}
+.swatch b{font-family:'Plus Jakarta Sans';font-size:17px;display:block}
+.swatch code{font-size:14px}
+.swatch span{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+button.copy{font:600 13px Inter,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:34px;margin-left:8px;cursor:pointer}
+button.copy:focus-visible{outline:2px solid var(--limeInk);outline-offset:2px}
+.ratio{display:flex;height:44px;border-radius:12px;overflow:hidden;margin-top:18px;border:1px solid var(--line)}
+.ratio div{display:grid;place-items:center;font-size:13px;font-weight:700}
+.type{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:20px}
+.vis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:20px}
+.vis img{border-radius:12px;aspect-ratio:4/5;object-fit:cover;object-position:top;width:100%}
+.say{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:16px}
+.say ul{margin:8px 0 0;padding-left:20px}
+.say li{margin-bottom:6px;font-size:15px}
+.yes{border-top:4px solid var(--lime)}
+.nope{border-top:4px solid #B91C1C}
+footer{background:var(--deep);color:#94A3B8;font-size:14px}
+footer b{color:#fff}
+@media(max-width:900px){.sheet{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sheet .chips{grid-column:1/-1;order:3;min-height:150px}.shots{grid-template-columns:repeat(2,minmax(0,1fr))}.vis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.chips{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.chip{min-height:90px}.two,.type,.say,.logos{grid-template-columns:minmax(0,1fr)}.sheet{grid-template-columns:minmax(0,1fr)}.sheet .m{min-height:200px}.vis{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}th,td{padding:8px 6px}}
+@media print{nav.scroll,button.copy{display:none}section,.card,.swatch,figure{break-inside:avoid}.band{padding:28px 32px}}
+</style>
+</head>
+<body>
+
+<header class="hero band">
+  <div class="wrap">
+    <div class="lead">
+      <div>
+        <h1>Margokit, présentation et identité visuelle</h1>
+        <p style="margin-top:14px">Tout ce qu’il faut pour parler de Margokit sur les réseaux : ce que fait le produit, à qui il s’adresse, ses offres, son logo, ses couleurs, ses polices, son ton.</p>
+      </div>
+      <p class="who">Margokit est un produit de VIT GLOBAL TECHNOLOGIES GROUP<br>Kit à jour du 7 décembre 2026</p>
+    </div>
+    <div class="sheet" role="img" aria-label="Planche de marque : le symbole Margokit sur fond lime, les couleurs et la police des titres">
+      <div class="m"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16 46V18h7l9 14 9-14h7v28h-7V30l-9 13-9-13v16z" fill="#0F172A"/></svg></div>
+      <div class="chips">
+        <div class="chip" style="background:#0F172A;color:#fff"><b>Encre</b>#0F172A</div>
+        <div class="chip" style="background:#F8FAFC;color:#0F172A"><b>Fond</b>#F8FAFC</div>
+        <div class="chip" style="background:#A3E635;color:#0F172A"><b>Lime</b>#A3E635</div>
+        <div class="chip" style="background:#1E293B;color:#fff"><b>Ardoise</b>#1E293B</div>
+      </div>
+      <div class="spec"><div class="aa">Aa</div><div><b style="font-family:'Plus Jakarta Sans';font-size:20px">Plus Jakarta Sans</b><small>Titres, 800 · textes en Inter</small></div></div>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#produit">Le produit</a><a href="#services">Services</a><a href="#offres">Offres et prix</a><a href="#cibles">Cibles</a><a href="#logo">Logo</a><a href="#couleurs">Couleurs</a><a href="#typo">Typographie</a><a href="#visuels">Style des visuels</a><a href="#ton">Ton et règles</a><a href="#comptes">Comptes et liens</a>
+</nav>
+
+<main>
+<section id="produit" class="band"><div class="wrap two">
+  <div>
+    <h2>Margokit aide les indépendants à facturer, à se faire payer et à savoir ce qu’ils gardent</h2>
+    <p class="intro">Une application web (ordinateur et téléphone, rien à installer) pour faire ses devis et factures, se faire payer en ligne, relancer automatiquement les retards et voir son vrai bénéfice.</p>
+    <p><b>Promesse :</b> Fixe le bon prix. Facture vite. Fais-toi payer. Sache ce que tu gardes.</p>
+    <p><b>Signature :</b> « Sache ce que tu gardes. » En anglais : « Know what you really keep. »</p>
+    <p><b>Site :</b> <a href="https://margokit.com/fr">margokit.com</a>. Inscription gratuite, sans carte bancaire.</p>
+  </div>
+  <div>
+    <div class="facts">
+      <div class="fact"><b>16 pays</b><span>règles de facturation intégrées (mentions, TVA, identifiants)</span></div>
+      <div class="fact"><b>3 langues</b><span>d’interface : français, anglais, arabe</span></div>
+      <div class="fact"><b>3 langues</b><span>de documents : français, anglais, espagnol</span></div>
+      <div class="fact"><b>7 jours</b><span>d’essai Pro gratuit, sans carte, en un clic</span></div>
+    </div>
+    <p class="note">Les 16 pays : France, Belgique, Suisse, Luxembourg, Allemagne, Espagne, Italie, Pays-Bas, Royaume-Uni, États-Unis, Canada, Maroc, Tunisie, Algérie, Sénégal, Côte d’Ivoire. Données hébergées en Europe.</p>
+  </div>
+</div></section>
+
+<section id="services" class="band"><div class="wrap">
+  <h2>Quatre étapes, du prix à l’argent sur le compte</h2>
+  <p class="intro">C’est l’ordre à suivre pour présenter le produit. Les fonctions marquées Pro demandent un abonnement.</p>
+  <div class="cards">
+    <div class="card"><span class="step">1</span><h3>Fixe le bon prix</h3><p>Coût de revient sur chaque ligne : la marge s’affiche pendant la saisie et n’apparaît jamais sur la facture. Calculateur de bénéfice gratuit.</p></div>
+    <div class="card"><span class="step">2</span><h3>Facture vite</h3><p>Devis transformé en facture en un clic, numérotation continue, mentions obligatoires du pays, PDF propre avec ton logo. Avoirs pour corriger. Export Factur-X et UBL.</p></div>
+    <div class="card"><span class="step">3</span><h3>Fais-toi payer</h3><p>Envoi par lien, e-mail ou WhatsApp. Bouton « Payer avec PayPal » sur la facture <span class="pro">Pro</span>, relances automatiques J+1, J+7, J+15 <span class="pro">Pro</span>, factures récurrentes <span class="pro">Pro</span>.</p></div>
+    <div class="card"><span class="step">4</span><h3>Sache ce que tu gardes</h3><p>Page Revenus : facturé, encaissé, reste à encaisser, dépenses par catégorie et bénéfice de l’année (facturé − coûts − dépenses).</p></div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>Gratuit, sans compte</h3><p>Le générateur de facture (margokit.com/fr/invoice-generator) : une facture PDF aux règles du pays en une minute, rien n’est enregistré. C’est la meilleure porte d’entrée.</p></div>
+    <div class="card"><h3>Guides gratuits</h3><p>Les mentions obligatoires par pays (France, Canada, Maroc, Royaume-Uni, États-Unis), avec les sources officielles.</p></div>
+    <div class="card"><h3>Parrainage</h3><p>Chaque utilisateur a un lien personnel. Quand l’ami invité émet sa première facture, chacun reçoit un mois de Pro offert.</p></div>
+  </div>
+  <div class="shots">
+    <figure><img src="assets/app/dashboard-mobile.png" alt="Tableau de bord Margokit sur téléphone"><figcaption>Tableau de bord</figcaption></figure>
+    <figure><img src="assets/app/pay-mobile.png" alt="Facture vue par le client avec le bouton Payer avec PayPal"><figcaption>Facture vue par le client</figcaption></figure>
+    <figure><img src="assets/app/margin-mobile.png" alt="Marge privée d’une facture"><figcaption>Marge, visible par l’utilisateur seul</figcaption></figure>
+    <figure><img src="assets/app/revenue-mobile.png" alt="Page Revenus avec le bénéfice de l’année"><figcaption>Page Revenus</figcaption></figure>
+  </div>
+  <p class="note">Captures de la vraie application, avec un compte de démonstration fictif (« Studio Léa Martin », Paris). Ce ne sont pas de vrais clients : si on te le demande, dis-le.</p>
+</div></section>
+
+<section id="offres" class="band"><div class="wrap two">
+  <div>
+    <h2>Le prix s’adapte au pays du visiteur</h2>
+    <p class="intro">Ne donne pas un prix unique dans les publications : renvoie vers le site, qui affiche le bon. Exception : une offre limitée qui donne les deux prix.</p>
+    <p><b>Essai Pro :</b> 7 jours gratuits, sans carte, en un clic depuis le compte.</p>
+    <p><b>Paiement :</b> par carte via Gumroad. Carte refusée dans le pays : paiement local possible sur demande (WhatsApp ou e-mail).</p>
+    <p><b>Offre en cours (campagne de janvier) :</b> code BONNEANNEE, −20 % sur Pro annuel, du 18 au 24 janvier 2027 à 23 h 59 (heure de Paris).</p>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Formule</th><th>Contenu</th><th style="text-align:right">Europe, Amérique du Nord</th><th style="text-align:right">Afrique, autres pays</th></tr></thead>
+      <tbody>
+        <tr><td><b>Gratuit</b></td><td>3 documents par mois, filigrane « Made with Margokit »</td><td class="n">0 $</td><td class="n">0 $</td></tr>
+        <tr><td><b>Pro mensuel</b></td><td>Illimité, sans filigrane, paiement en ligne, relances, récurrentes</td><td class="n">9 $ / mois</td><td class="n">5 $ / mois</td></tr>
+        <tr><td><b>Pro annuel</b></td><td>Tout Pro pendant 12 mois</td><td class="n">79 $ / an</td><td class="n">49 $ / an</td></tr>
+        <tr><td><b>Pro à vie</b></td><td>Tout Pro pour toujours, mises à jour incluses</td><td class="n">99 $</td><td class="n">99 $</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div></section>
+
+<section id="cibles" class="band"><div class="wrap">
+  <h2>Trois publics, un même besoin : être payé et savoir ce qui reste</h2>
+  <div class="cards">
+    <div class="card"><h3>Freelances et micro-entrepreneurs</h3><p>France, Suisse, Québec, Belgique. Accroches : mentions obligatoires, marge, paiement en ligne. En Belgique, parle seulement de marge et de bénéfice (la facture électronique Peppol y est obligatoire entre entreprises).</p></div>
+    <div class="card"><h3>Prestataires et petites entreprises d’Afrique francophone</h3><p>Côte d’Ivoire, Sénégal, Cameroun… Accroches : devis vers facture, relances, envoi par WhatsApp.</p></div>
+    <div class="card"><h3>Maroc et Tunisie, vendeurs en ligne</h3><p>Base de départ de Margokit. Accroches : bilan, marge par vente, relances, paiement local sur demande.</p></div>
+  </div>
+</div></section>
+
+<section id="logo" class="band"><div class="wrap">
+  <h2>Le logo : un M foncé dans un carré lime aux coins arrondis</h2>
+  <p class="intro">Le symbole s’utilise seul (photo de profil, favicon, filigrane) ou suivi du mot « Margokit » en Plus Jakarta Sans 800. Les fichiers sont dans le dossier 02-Logos du kit.</p>
+  <div class="logos">
+    <div class="tile" style="background:#fff"><img src="assets/logos/margokit-logo-horizontal-texte-fonce.png" alt="Logo Margokit, texte foncé, sur fond blanc"></div>
+    <div class="tile" style="background:#0F172A"><img src="assets/logos/margokit-logo-horizontal-texte-blanc.png" alt="Logo Margokit, texte blanc, sur fond encre"></div>
+    <div class="tile sq" style="background:#A3E635"><img src="assets/logos/margokit-symbole-inverse.svg" alt="Symbole inversé sur fond lime" style="height:110px"></div>
+  </div>
+  <div class="two" style="margin-top:22px">
+    <div class="card"><h3>Espace et taille</h3><p>Laisse autour du logo un espace vide au moins égal à la moitié de la largeur du symbole. Taille minimale du symbole : 24 px à l’écran. Sur fond lime, utilise le symbole inversé (carré encre, M lime).</p></div>
+    <div class="card"><h3>Signature d’entreprise</h3><p>Quand il faut citer l’éditeur : « Margokit · un produit VIT GLOBAL » en petit, couleur ardoise ou gris. Jamais le logo VIT GLOBAL plus grand que celui de Margokit sur un visuel Margokit.</p></div>
+  </div>
+  <div class="rules">
+    <div class="no"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#3B82F6"/><path d="M16 46V18h7l9 14 9-14h7v28h-7V30l-9 13-9-13v16z" fill="#fff"/></svg>Pas d’autres couleurs</div>
+    <div class="no"><svg viewBox="0 0 64 64" preserveAspectRatio="none"><rect x="0" y="16" width="64" height="32" rx="10" fill="#A3E635"/><path d="M16 42V22h7l9 9 9-9h7v20h-7V32l-9 8-9-8v10z" fill="#0F172A"/></svg>Pas de déformation</div>
+    <div class="no"><svg viewBox="0 0 64 64"><g transform="rotate(-18 32 32)"><rect x="6" y="6" width="52" height="52" rx="12" fill="#A3E635"/><path d="M19 44V20h6l7 11 7-11h6v24h-6V30l-7 10-7-10v14z" fill="#0F172A"/></g></svg>Pas de rotation</div>
+    <div class="no"><svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#BEF264"/><rect x="8" y="8" width="48" height="48" rx="11" fill="#A3E635"/><path d="M20 44V20h5.5l6.5 10.5 6.5-10.5H44v24h-5.5V31l-6.5 10-6.5-10v13z" fill="#0F172A"/></svg>Pas de symbole lime sur fond lime</div>
+  </div>
+</div></section>
+
+<section id="couleurs" class="band"><div class="wrap">
+  <h2>Beaucoup d’encre et de blanc, le lime en touche</h2>
+  <p class="intro">Le lime attire l’œil : réserve-le à ce qui compte (le chiffre clé, le bouton, le mot important sur fond foncé). Le lime ne s’écrit jamais en texte sur fond blanc : il devient illisible ; utilise alors le lime foncé.</p>
+  <div class="ratio" aria-label="Proportions conseillées">
+    <div style="flex:6;background:#0F172A;color:#fff">Encre et ardoise 60 %</div>
+    <div style="flex:3;background:#F8FAFC;color:#0F172A">Blanc et fonds 30 %</div>
+    <div style="flex:1;background:#A3E635;color:#0F172A">Lime 10 %</div>
+  </div>
+  <div class="sw" id="swatches"></div>
+</div></section>
+
+<section id="typo" class="band"><div class="wrap">
+  <h2>Deux polices gratuites, de Google Fonts</h2>
+  <div class="type">
+    <div class="card"><div style="font-family:'Plus Jakarta Sans';font-weight:800;font-size:44px;line-height:1.05;letter-spacing:-.03em">Sache ce que tu gardes.</div><p style="margin-top:12px"><b>Plus Jakarta Sans</b>, graisse 800 (ExtraBold), interlettrage légèrement serré. Pour les titres, les chiffres clés et les prix. <a href="https://fonts.google.com/specimen/Plus+Jakarta+Sans">Télécharger</a></p></div>
+    <div class="card"><div style="font-size:19px;line-height:1.5">Devis, factures, relances et paiement en ligne pour freelances et petites entreprises. Les règles de ton pays sont déjà dedans.</div><p style="margin-top:12px"><b>Inter</b>, graisses 400 à 700. Pour les textes, légendes et sous-titres. <a href="https://fonts.google.com/specimen/Inter">Télécharger</a>. En arabe : <a href="https://fonts.google.com/specimen/IBM+Plex+Sans+Arabic">IBM Plex Sans Arabic</a>.</p></div>
+  </div>
+</div></section>
+
+<section id="visuels" class="band"><div class="wrap">
+  <h2>Le style des visuels : fond encre, titre large, une vraie capture</h2>
+  <div class="vis">
+    <figure><img src="assets/visuels/posts-N1-lancement.png" alt="Post de lancement de campagne"><figcaption>Post 1080 × 1350</figcaption></figure>
+    <figure><img src="assets/visuels/posts-N3-paypal.png" alt="Post nouveauté paiement PayPal"><figcaption>Post nouveauté</figcaption></figure>
+    <figure><img src="assets/visuels/carrousels-K1-bilan-5-chiffres-01.png" alt="Couverture de carrousel"><figcaption>Couverture de carrousel</figcaption></figure>
+    <figure><img src="assets/visuels/posts-N7-offre.png" alt="Post d’offre"><figcaption>Post d’offre</figcaption></figure>
+    <figure><img src="assets/visuels/stories-ST2-bouton-payer.png" alt="Story"><figcaption>Story 1080 × 1920</figcaption></figure>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>La recette</h3><p>Fond encre en dégradé léger (#1E293B en haut vers #0F172A), logo en haut à gauche, titre en Plus Jakarta Sans 800 avec un ou deux mots en lime, une capture de la vraie app en carte blanche arrondie, pied de page discret.</p></div>
+    <div class="card"><h3>Les formats</h3><p>Posts 1080 × 1350 (4:5). Stories et Reels 1080 × 1920, en gardant 250 px vides en haut et en bas. Carrousels de 5 à 8 pages, et la même suite en PDF pour LinkedIn. Bannière LinkedIn 1584 × 396.</p></div>
+    <div class="card"><h3>À éviter</h3><p>Photos de banque d’images, faux écrans, mains qui tiennent un téléphone généré, plus de trois couleurs, plus de deux emojis par visuel, texte sur la capture.</p></div>
+  </div>
+</div></section>
+
+<section id="ton" class="band"><div class="wrap">
+  <h2>Un ton simple, concret et honnête</h2>
+  <p class="intro">On parle comme un collègue indépendant qui a trouvé une solution, pas comme une banque. Phrases courtes, un chiffre concret plutôt qu’un adjectif, une seule idée par publication.</p>
+  <div class="say">
+    <div class="card yes"><h3>À faire</h3><ul>
+      <li>Tutoyer sur Instagram, Facebook et TikTok ; vouvoyer sur LinkedIn.</li>
+      <li>Montrer la vraie app et des situations réelles : la relance gênante, le client qui paie en retard, le bilan de fin d’année.</li>
+      <li>Finir par une action : créer un compte gratuit, essayer Pro 7 jours, ouvrir le générateur.</li>
+      <li>Citer la source officielle quand on parle de règles (service-public.fr, Revenu Québec, DGI…).</li>
+      <li>Répondre aux commentaires et messages dans la journée, en renvoyant vers le site pour les prix.</li>
+    </ul></div>
+    <div class="card nope"><h3>À ne jamais faire</h3><ul>
+      <li>Dire « certifié », « agréé » ou « conforme Peppol ». On dit : Margokit aide à faire des factures conformes ; le comptable reste la référence.</li>
+      <li>Inventer des chiffres d’utilisateurs, des avis ou des témoignages.</li>
+      <li>Créer une fausse urgence (« plus que 3 places »). Seules les vraies dates d’offre comptent.</li>
+      <li>Présenter les montants de démonstration comme ceux d’un vrai client.</li>
+      <li>Écrire à la place du fondateur : ses posts personnels, c’est lui qui les écrit.</li>
+    </ul></div>
+  </div>
+  <p class="note">Hashtags de base : #facture #freelance #autoentrepreneur #microentreprise #independant #devis #petiteentreprise #margokit (Instagram) · #facturation #freelance #TPE #independants (LinkedIn).</p>
+</div></section>
+
+<section id="comptes" class="band"><div class="wrap two">
+  <div>
+    <h2>Où publier et comment suivre les résultats</h2>
+    <p>Margokit est publié depuis les comptes de VIT GLOBAL : page Facebook et Instagram VIT GLOBAL, page LinkedIn VIT GLOBAL (et le profil du fondateur), TikTok @vitglobaltech.</p>
+    <p>Chaque lien vers le site porte des paramètres de suivi, pour savoir quel post amène des visites :</p>
+    <p><code style="overflow-wrap:anywhere;font-size:14px">https://margokit.com/fr?utm_source=instagram&amp;utm_medium=social&amp;utm_campaign=NOM-CAMPAGNE&amp;utm_content=ID-DU-POST</code></p>
+  </div>
+  <div class="card">
+    <h3>Liens utiles</h3>
+    <p style="margin-bottom:8px">Site : <a href="https://margokit.com/fr">margokit.com/fr</a></p>
+    <p style="margin-bottom:8px">Générateur gratuit : <a href="https://margokit.com/fr/invoice-generator">margokit.com/fr/invoice-generator</a></p>
+    <p style="margin-bottom:8px">Guides : <a href="https://margokit.com/fr/guides">margokit.com/fr/guides</a></p>
+    <p style="margin-bottom:8px">Calculateur : <a href="https://margokit.com/fr/calculator">margokit.com/fr/calculator</a></p>
+    <p style="margin:0">Contact : contact@vit-global.tech</p>
+  </div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap"><b>Margokit</b> · un produit de VIT GLOBAL TECHNOLOGIES GROUP · margokit.com</div></footer>
+
+<script>
+{
+  const colors = [
+    ['Lime', '#A3E635', '163, 230, 53', 'Symbole, boutons, chiffre clé, mot important sur fond foncé'],
+    ['Encre', '#0F172A', '15, 23, 42', 'Fonds des visuels, titres sur fond clair, M du logo'],
+    ['Ardoise', '#1E293B', '30, 41, 59', 'Cartes et dégradés sur fond encre'],
+    ['Fond', '#F8FAFC', '248, 250, 252', 'Fond clair des pages et documents'],
+    ['Blanc', '#FFFFFF', '255, 255, 255', 'Cartes, captures, texte sur fond encre'],
+    ['Lime foncé', '#4D7C0F', '77, 124, 15', 'Texte ou lien vert sur fond blanc'],
+    ['Lime pâle', '#F7FEE7', '247, 254, 231', 'Encadré de mise en avant sur fond clair'],
+    ['Gris texte', '#64748B', '100, 116, 139', 'Sous-titres, légendes, mentions'],
+    ['Trait', '#E2E8F0', '226, 232, 240', 'Bordures et séparateurs'],
+  ];
+  const box = document.getElementById('swatches');
+  box.innerHTML = colors.map(([n, hex, rgb, use]) => `<div class="swatch"><div class="c" style="background:${hex}"></div><div class="t"><b>${n}</b><code>${hex}</code><button class="copy" type="button" data-hex="${hex}">Copier</button><span>RVB ${rgb}</span><span>${use}</span></div></div>`).join('');
+  box.addEventListener('click', async (e) => {
+    const b = e.target.closest('button.copy');
+    if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.hex); b.textContent = 'Copié'; }
+    catch { b.textContent = b.dataset.hex; }
+    setTimeout(() => { b.textContent = 'Copier'; }, 1600);
+  });
+}
+</script>
+</body>
+</html>
