@@ -7,11 +7,12 @@ Préparation : du 21 au 27 décembre. Coche au fur et à mesure.
 - [ ] **Créer le code `BONNEANNEE`** : Gumroad → Checkout → Discounts → New discount
   - Nom / code : `BONNEANNEE`
   - Réduction : **20 %**
-  - Produits : **uniquement les abonnements annuels** (l'annuel 49 $ et, s'il existe, l'annuel 79 $). Pas le mensuel ni le paiement à vie.
+  - Produits : **uniquement les deux abonnements annuels** (`pro-annual` à 49 $ et `pro-annual-std` à 79 $). Pas les mensuels ni le paiement à vie.
   - Validité : du **18 janvier 2027 à 00 h 00** au **24 janvier 2027 à 23 h 59** (heure de Paris). Si Gumroad ne propose pas de dates, active le code le 18 au matin et désactive-le le 24 à minuit (mets deux rappels).
   - Vérifie avec un achat test que le prix descend bien à 39,20 $ (et 63,20 $).
   - Vérifie s'il s'applique au premier paiement seulement ou à chaque renouvellement : les visuels disent « la première année ». Si Gumroad l'applique à chaque année, dis-le-moi : je corrige les textes.
-- [ ] **Créer les produits du tarif standard** (pas encore branchés au 7 décembre : tout le monde voit 5 $ / 49 $) : Pro mensuel **9 $** et Pro annuel **79 $**, puis me donner pour chacun le **lien** et l'**ID produit**. Je les ajoute sur Vercel (`GUMROAD_*_STANDARD`) et je vérifie l'affichage selon le pays. Sans eux, les visuels « 79 $ → 63,20 $ » ne correspondent à rien.
+- [x] **Produits du tarif standard créés** le 7 décembre : Pro mensuel **9 $** (`pro-monthly-std`) et Pro annuel **79 $** (`pro-annual-std`), clé de licence activée, vérifiés par le script.
+- [ ] **Le 27 décembre au soir** (après la fin de la campagne Pro de décembre, qui annonce 5 $) : dans le Terminal, `cd ~/Desktop/Vit-SellerKit/app && bash scripts/gumroad-standard-setup.sh`, réponds **y**, puis dis à Claude « déploie ». Vérification : un visiteur de France voit 9 $, un visiteur du Maroc 5 $.
 
 ## 2. Le site
 
