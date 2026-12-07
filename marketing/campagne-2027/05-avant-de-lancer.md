@@ -29,7 +29,7 @@ Préparation : du 21 au 27 décembre. Coche au fur et à mesure.
 ## 4. Contenu à préparer toi-même
 
 - [ ] Filmer les vidéos **V1** (avant le 29 déc.) et **V2, V3** (avant le 5 janv.) : scripts dans `02-scripts-videos.md`. V4, V5 et V6 peuvent attendre la semaine précédente.
-- [ ] Écrire les **4 posts fondateur** (F1 à F4) : les trames sont dans le calendrier, entre crochets. Uniquement des faits vrais.
+- [x] **Posts fondateur** F1, F2 et F3 écrits (dans le calendrier, signés N’DRI N’GUESSAN Manasse). Relis-les ; F3 attend le lien Product Hunt du 12 janvier. **F4** (bilan) s’écrit avec Claude le 24 janvier, à partir des vrais chiffres.
 - [ ] **E-mails** : rien à préparer ailleurs, les 4 sont prêts dans **Margokit → Admin → Newsletter**. Le 21 décembre, envoie-toi un test de E1 pour le relire. Chaque jour d'envoi : test, puis envoi (voir `04-emails.md`).
 - [ ] Les comptes existants verront une seule fois « Recevoir les nouveautés de Margokit ? » sur leur tableau de bord. Le nombre d'abonnés s'affiche en haut de la page Newsletter : regarde-le avant chaque envoi.
 

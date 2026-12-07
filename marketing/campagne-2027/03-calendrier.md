@@ -241,13 +241,20 @@ Facturé, coûts, dépenses : Margokit fait le calcul. Gratuit, lien en bio.
 **09:00 · LinkedIn** · `F1-fondateur` (texte) · Texte seul, sans visuel.
 
 ```text
-[Post personnel du fondateur, à écrire par toi : 4 à 6 lignes, vrai et concret.]
+Margokit ne s’appelait pas Margokit.
 
-Trame proposée :
-• Ce que tu as appris en 2026 en lançant Margokit [un fait réel].
-• La question que t’ont le plus posée les indépendants [une vraie question reçue].
-• Pourquoi tu as ajouté la page Revenus et la marge par facture.
-• Une question ouverte à ton réseau : « Et vous, vous connaissez votre vrai chiffre 2026 ? »
+Au départ, c’était « SellerKit » : des tableaux Google Sheets pour aider les vendeurs en ligne à suivre leurs commandes, leurs stocks et leur rentabilité. Puis un calculateur de marge gratuit.
+
+Ce que 2026 m’a appris, c’est l’ampleur de la demande. Des indépendants, des vendeurs, des petites entreprises cherchent un outil simple pour faire un devis, une facture propre et savoir où ils en sont. Pas un logiciel de comptabilité : un outil qu’on ouvre sur son téléphone entre deux clients.
+
+Alors nous avons construit une vraie application. Et quand il a fallu la renommer (les domaines « SellerKit » étaient tous pris), j’ai choisi un nom autour de ce qui manque le plus : la marge. Ce qu’on garde vraiment.
+
+C’est pour cela que Margokit ne s’arrête pas à la facture : la page Revenus et la marge sur chaque facture répondent à une seule question, combien vous reste-t-il vraiment ?
+
+Et vous, connaissez-vous votre vrai chiffre de 2026 ?
+
+N’DRI N’GUESSAN Manasse
+Fondateur et CEO, VIT GLOBAL TECHNOLOGIES GROUP
 ```
 
 
@@ -369,9 +376,20 @@ Les réflexes 3 et 4 sont automatiques avec Margokit Pro. Essai 7 jours sans car
 **09:00 · LinkedIn** · `F2-fondateur` (texte) · Texte seul, sans visuel.
 
 ```text
-[Post personnel du fondateur : une anecdote vraie sur un paiement en retard, la tienne ou celle d’un utilisateur qui t’a autorisé à la raconter.]
+Un exemple que beaucoup d’indépendants reconnaîtront.
 
-Trame : la situation, ce que ça a coûté (temps, stress), ce qui a changé, puis une question à ton réseau.
+Une graphiste livre un projet le 5 du mois. Facture envoyée le jour même, à 30 jours. Le 5 du mois suivant, rien. Elle n’ose pas relancer : c’est un bon client, elle ne veut pas paraître insistante. Elle attend encore deux semaines, puis écrit un message gêné. Le paiement arrive au bout de 60 jours.
+
+Le problème n’est pas seulement l’argent qui arrive tard. C’est le temps passé à surveiller, la gêne de relancer, et les décisions qu’on repousse en attendant.
+
+Deux choses changent tout, et elles sont désormais dans Margokit Pro :
+• un bouton « Payer » directement sur la facture : le client paie par carte ou PayPal en un clic, et la facture passe « payée » toute seule ;
+• des relances automatiques et polies, à J+1, J+7 et J+15, envoyées à votre nom. Personne n’a à se sentir insistant.
+
+Quel est le plus long retard de paiement que vous ayez connu ?
+
+N’DRI N’GUESSAN Manasse
+Fondateur et CEO, VIT GLOBAL TECHNOLOGIES GROUP
 ```
 
 **10:00 · E-mail** · `E2-paye-plus-vite` (email) · E-mail : texte complet E2-paye-plus-vite dans 04-emails.md.
@@ -490,7 +508,22 @@ Le générateur gratuit de Margokit connaît les mentions de ton pays (France, C
 **09:30 · LinkedIn** · `F3-fondateur` (texte) · Texte seul, sans visuel.
 
 ```text
-[Post personnel du fondateur le jour du lancement Product Hunt : ce que représente ce lancement pour toi, en 4 à 6 lignes vraies, et le lien du jour.]
+Aujourd’hui, Margokit est sur Product Hunt.
+
+Pour une équipe comme la nôtre, c’est un test grandeur nature : une communauté internationale qui découvre chaque jour de nouveaux produits va regarder notre travail, et le juger sans complaisance.
+
+Ce que nous y présentons : une application pour fixer le bon prix, facturer vite, se faire payer et savoir ce qu’on garde. Les règles de facturation de 16 pays, une interface en français, en anglais et en arabe, des documents en français, en anglais et en espagnol, et un plan gratuit.
+
+Un choix dont je suis fier : nous ne proposons pas notre générateur de factures gratuit pour la Belgique. Depuis le 1er janvier 2026, les factures entre entreprises y passent par le réseau Peppol, et un simple PDF aurait induit nos utilisateurs en erreur. Nous préférons dire « pas encore » plutôt que promettre ce que l’outil ne fait pas.
+
+Si Margokit vous parle, votre soutien aujourd’hui compte beaucoup : un vote, un commentaire, une question.
+
+👉 [lien Product Hunt du jour, à coller le 12 janvier]
+
+Merci.
+
+N’DRI N’GUESSAN Manasse
+Fondateur et CEO, VIT GLOBAL TECHNOLOGIES GROUP
 ```
 
 **10:00 · LinkedIn** · `N11-product-hunt` (image)
@@ -920,6 +953,11 @@ Sticker lien : https://margokit.com/fr?utm_source=instagram&utm_medium=social&ut
 **18:30 · LinkedIn** · `F4-fondateur` (texte) · Texte seul, sans visuel.
 
 ```text
-[Post bilan du fondateur à la fin de la campagne : ce que vous avez appris pendant ces 4 semaines, avec de vrais chiffres si tu veux les partager (visites, inscriptions), et un merci.]
+[Bilan de la campagne, rédigé avec Claude le 24 janvier à partir des vrais chiffres (visites, inscriptions, abonnés newsletter). Ne pas publier avant.]
+
+Trame : ce que ces 4 semaines nous ont appris · un ou deux vrais chiffres · un merci · la suite.
+
+N’DRI N’GUESSAN Manasse
+Fondateur et CEO, VIT GLOBAL TECHNOLOGIES GROUP
 ```
 
