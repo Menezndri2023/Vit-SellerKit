@@ -9,7 +9,7 @@ export const CAMPAIGN = 'vrais-chiffres-2027';
 export const link = (net, content, path = '') => {
   // The #anchor must come after the query string, or the UTM tags are lost
   const [p, hash] = path.split('#');
-  return `${SITE}${p}?utm_source=${net}&utm_medium=${net === 'email' ? 'email' : 'social'}&utm_campaign=${CAMPAIGN}&utm_content=${content}${hash ? `#${hash}` : ''}`;
+  return `${SITE}${p}${p.includes('?') ? '&' : '?'}utm_source=${net}&utm_medium=${net === 'email' ? 'email' : 'social'}&utm_campaign=${CAMPAIGN}&utm_content=${content}${hash ? `#${hash}` : ''}`;
 };
 
 export const TAGS = {
@@ -51,7 +51,7 @@ export const CAPTIONS = {
   'V1-vrai-benefice': {
     ig: `Ton vrai bénéfice 2026 en 30 secondes ⏱️\n\nFacturé, coûts, dépenses : Margokit fait le calcul. Gratuit, lien en bio.`,
   },
-  'E1-bilan': { ig: `E-mail 1 — « Ton bilan 2026 en 10 minutes » (texte complet dans 04-emails.md).` },
+  'E1-bilan': { ig: `E-mail 1 — « Ton bilan 2026 en 10 minutes » (texte complet dans 04-emails.md).`, path: '/app/revenue' },
   'F1-fondateur': {
     li: `[Post personnel du fondateur, à écrire par toi : 4 à 6 lignes, vrai et concret.]\n\nTrame proposée :\n• Ce que tu as appris en 2026 en lançant Margokit [un fait réel].\n• La question que t’ont le plus posée les indépendants [une vraie question reçue].\n• Pourquoi tu as ajouté la page Revenus et la marge par facture.\n• Une question ouverte à ton réseau : « Et vous, vous connaissez votre vrai chiffre 2026 ? »`,
   },
@@ -75,7 +75,7 @@ export const CAPTIONS = {
   'ST2-bouton-payer': { ig: `Story : capture du bouton « Payer avec PayPal » sur téléphone. Texte : « Ton client paie en 2 clics. » Lien : page d’accueil.` },
   'V2-client-paie': { ig: `Ton client paie depuis la facture, en 2 clics 📲\n\nLien → facture → « Payer avec PayPal » → payée ✓. Lien en bio.` },
   'V3-relances': { ig: `Laisse Margokit relancer à ta place 😌 J+1, J+7, J+15. Lien en bio.` },
-  'E2-paye-plus-vite': { ig: `E-mail 2 — « Être payé plus vite en 2027 » (04-emails.md).` },
+  'E2-paye-plus-vite': { ig: `E-mail 2 — « Être payé plus vite en 2027 » (04-emails.md).`, path: '/app/settings?tab=payment' },
   'F2-fondateur': {
     li: `[Post personnel du fondateur : une anecdote vraie sur un paiement en retard, la tienne ou celle d’un utilisateur qui t’a autorisé à la raconter.]\n\nTrame : la situation, ce que ça a coûté (temps, stress), ce qui a changé, puis une question à ton réseau.`,
   },
@@ -102,7 +102,7 @@ export const CAPTIONS = {
   },
   'ST3-pays': { ig: `Story : « Ton pays est dedans ? » + liste des 16 pays. Lien : générateur gratuit.`, path: '/invoice-generator' },
   'V4-facture-sans-compte': { ig: `Une facture conforme en 1 minute, sans compte 🧾 Lien en bio.`, path: '/invoice-generator' },
-  'E3-ton-pays': { ig: `E-mail 3 — « La bonne facture, dans ton pays » (04-emails.md).` },
+  'E3-ton-pays': { ig: `E-mail 3 — « La bonne facture, dans ton pays » (04-emails.md).`, path: '/invoice-generator' },
   'F3-fondateur': {
     li: `[Post personnel du fondateur le jour du lancement Product Hunt : ce que représente ce lancement pour toi, en 4 à 6 lignes vraies, et le lien du jour.]`,
   },
@@ -133,7 +133,7 @@ export const CAPTIONS = {
   },
   'V5-marge': { ig: `Ta marge, ligne par ligne, avant d’envoyer la facture 💡 Lien en bio.` },
   'V6-offre': { ig: `−20 % sur l’annuel, code BONNEANNEE, jusqu’à dimanche 23 h 59 ⏳ Lien en bio.`, path: '#pricing' },
-  'E4-offre': { ig: `E-mail 4 — « −20 % sur l’annuel jusqu’à dimanche » (04-emails.md).` },
+  'E4-offre': { ig: `E-mail 4 — « −20 % sur l’annuel jusqu’à dimanche » (04-emails.md).`, path: '/activate' },
   'F4-fondateur': {
     li: `[Post bilan du fondateur à la fin de la campagne : ce que vous avez appris pendant ces 4 semaines, avec de vrais chiffres si tu veux les partager (visites, inscriptions), et un merci.]`,
   },

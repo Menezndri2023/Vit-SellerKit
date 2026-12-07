@@ -32,7 +32,9 @@ export function dueOnboarding(user: UserRow, facts: { issued: boolean; pro: bool
 
 export const unsubscribeToken = (userId: string) => hmac(`unsubscribe:${userId}`).slice(0, 32);
 export const isValidUnsubscribe = (userId: string, token: string) => ObjectId.isValid(userId) && safeEqual(token, unsubscribeToken(userId));
-export const unsubscribeUrl = (site: string, userId: string, lang: string) => `${site}/api/email/unsubscribe?u=${userId}&t=${unsubscribeToken(userId)}&l=${lang}`;
+/** `k=news` unsubscribes from the newsletter; without it, from the getting-started tips. */
+export const unsubscribeUrl = (site: string, userId: string, lang: string, kind?: 'news') =>
+  `${site}/api/email/unsubscribe?u=${userId}&t=${unsubscribeToken(userId)}&l=${lang}${kind ? `&k=${kind}` : ''}`;
 
 /** Daily cron: sends at most one onboarding email per user per day. */
 export async function runOnboarding(site: string, now = new Date(), limit = 200): Promise<number> {

@@ -80,7 +80,7 @@ function createAuth() {
             const cookie = (ctx?.headers ?? ctx?.request?.headers)?.get('cookie') ?? '';
             const ref = cookie.match(new RegExp(`(?:^|;\\s*)${REFERRAL_COOKIE}=([A-Z0-9]+)`))?.[1];
             if (ref) await recordReferral(String(user.id), ref).catch(() => undefined);
-            const body = ctx?.body as { consentVersion?: unknown; acceptTerms?: unknown; acceptTransfer?: unknown } | undefined;
+            const body = ctx?.body as { consentVersion?: unknown; acceptTerms?: unknown; acceptTransfer?: unknown; acceptNews?: unknown } | undefined;
             if (ctx?.path !== '/sign-up/email' || !body || body.consentVersion !== CONSENT_VERSION || body.acceptTerms !== true || body.acceptTransfer !== true) return;
             if (!ObjectId.isValid(String(user.id))) return;
             const h = ctx.headers ?? ctx.request?.headers;
@@ -90,7 +90,16 @@ function createAuth() {
             await client
               .db()
               .collection('user')
-              .updateOne({ _id: new ObjectId(String(user.id)) }, { $set: { consent: { version: CONSENT_VERSION, termsAcceptedAt: now, transferAcceptedAt: now, ip, userAgent: h?.get('user-agent')?.slice(0, 300) ?? undefined } } });
+              .updateOne(
+                { _id: new ObjectId(String(user.id)) },
+                {
+                  $set: {
+                    consent: { version: CONSENT_VERSION, termsAcceptedAt: now, transferAcceptedAt: now, ip, userAgent: h?.get('user-agent')?.slice(0, 300) ?? undefined },
+                    // Optional box, left unticked: only an explicit yes subscribes; a no is remembered (no dashboard question)
+                    newsletter: { on: body.acceptNews === true, at: now, source: 'signup' },
+                  },
+                },
+              );
             await audit({ userId: String(user.id), actorId: String(user.id), action: 'consent.give', targetType: 'user', targetId: String(user.id), details: { version: CONSENT_VERSION, at: 'signup' } });
           },
         },

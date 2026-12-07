@@ -774,7 +774,8 @@
       "users": "Users",
       "codes": "Codes",
       "sales": "Sales",
-      "reviews": "Reviews"
+      "reviews": "Reviews",
+      "newsletter": "Newsletter"
     },
     "stats": {
       "users": "Users",
@@ -861,6 +862,40 @@
       "unpublish": "Unpublish",
       "delete": "Delete",
       "confirmDelete": "Permanently delete this review?"
+    },
+    "newsletter": {
+      "subscribers": "Subscribers (verified email)",
+      "byLang": "FR {fr} · EN {en} · AR {ar}",
+      "asked": "Accounts that answered",
+      "declined": "{count} said no",
+      "rules": "Only subscribers receive a mailing, never twice the same one. Every email has a one-click unsubscribe link.",
+      "compose": "Prepare a mailing",
+      "preset": "Template",
+      "progress": "{sent} sent, {left} left",
+      "audience": "Recipients",
+      "audienceFr": "French subscribers",
+      "audienceEn": "English subscribers",
+      "audienceAr": "Arabic subscribers",
+      "audienceAll": "All subscribers",
+      "subject": "Subject",
+      "previewText": "Preview (text shown after the subject in the inbox)",
+      "body": "Text",
+      "bodyHint": "Blank line = new paragraph · “- ” at line start = list · **bold** · [text](https://link)",
+      "buttonLabel": "Button text",
+      "buttonUrl": "Button link",
+      "signature": "Signature",
+      "sendTest": "Send me a test ({email})",
+      "confirmLabel": "Type ENVOYER to confirm",
+      "send": "Send to {count} subscribers",
+      "sending": "Sending…",
+      "testDone": "Test sent to {email}. Check it on your phone before sending.",
+      "sendDone": "Sent to {sent} subscribers. Left: {left} (click Send again if any are left).",
+      "error": {
+        "invalid": "A field is not valid.",
+        "placeholder": "There is still a text in brackets [ ] to replace.",
+        "confirm": "Type ENVOYER to confirm the send.",
+        "send": "Sending failed."
+      }
     }
   },
   "account": {
@@ -987,7 +1022,8 @@
     "submit": "Continue",
     "required": "Tick both boxes to continue.",
     "why": "Moroccan law 09-08 requires your express agreement for hosting your data abroad. Your agreement is recorded with its date.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "news": "I want to receive Margokit news and tips (1 to 2 messages a month, one-click unsubscribe). Optional."
   },
   "twoFactor": {
     "title": "Two-factor authentication",
@@ -1400,5 +1436,17 @@
     "shareText": "I use Margokit for my quotes and invoices. With this link you get a free month of Pro after your first invoice:",
     "stats": "{signedUp, plural, one {# friend signed up} other {# friends signed up}} · {rewarded, plural, =0 {no month earned yet} one {# month earned} other {# months earned}}",
     "invited": "You were invited: a free month of Pro after your first invoice."
+  },
+  "newsletter": {
+    "title": "News by email",
+    "text": "New features, tips and offers, 1 to 2 emails per month. Essential emails (security, subscription) don’t depend on this choice.",
+    "statusOn": "You are subscribed to news.",
+    "statusOff": "You are not subscribed to news.",
+    "subscribe": "Subscribe",
+    "unsubscribe": "Unsubscribe",
+    "cardTitle": "Get Margokit news?",
+    "cardText": "New features, tips and offers: 1 to 2 emails per month, one-click unsubscribe.",
+    "cardYes": "Yes, subscribe",
+    "cardNo": "No thanks"
   }
 }

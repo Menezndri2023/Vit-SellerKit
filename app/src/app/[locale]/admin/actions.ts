@@ -6,6 +6,9 @@ import { z } from 'zod';
 import { generateCode } from '@/lib/billing/codes';
 import { endTrial } from '@/lib/billing/trial';
 import { hmac } from '@/lib/crypto';
+import { hasPlaceholder, type NewsletterContent } from '@/lib/email';
+import { sendNewsletter, sendNewsletterTest } from '@/lib/newsletter';
+import { siteUrl } from '@/lib/site-url';
 import { connectDb, mongoClient } from '@/lib/db';
 import { actionAdmin } from '@/lib/session';
 import { ActivationCode } from '@/models/ActivationCode';
@@ -97,4 +100,47 @@ export async function moderateReview(id: string, decision: 'approve' | 'reject' 
     );
   await audit({ userId: admin.id, actorId: admin.id, action: `admin.review.${decision}`, targetType: 'review', targetId: id });
   refresh();
+}
+
+// ── Newsletter ───────────────────────────────────────────────────────────────
+
+const newsletterSchema = z.object({
+  key: z.string().trim().regex(/^[A-Za-z0-9-]{2,60}$/),
+  lang: z.enum(['fr', 'en', 'ar']),
+  audience: z.enum(['fr', 'en', 'ar', 'all']),
+  subject: z.string().trim().min(3).max(150),
+  preview: z.string().trim().max(200),
+  body: z.string().trim().min(20).max(10_000),
+  buttonLabel: z.string().trim().min(2).max(60),
+  buttonUrl: z.url({ protocol: /^https?$/ }),
+  signature: z.string().trim().max(500),
+  mode: z.enum(['test', 'send']),
+  confirm: z.string().optional(),
+});
+
+export type NewsletterState = { ok?: 'test' | 'send'; sent?: number; left?: number; error?: 'invalid' | 'placeholder' | 'confirm' | 'send'; detail?: string };
+
+/** Test to the admin's own address, or the real send (typed confirmation, resumable, never twice to the same person). */
+export async function sendNewsletterAction(_prev: NewsletterState, form: FormData): Promise<NewsletterState> {
+  const admin = await actionAdmin();
+  const parsed = newsletterSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { error: 'invalid', detail: parsed.error.issues.map((i) => i.path.join('.')).join(', ') };
+  const d = parsed.data;
+  if ([d.subject, d.preview, d.body, d.buttonLabel, d.signature].some(hasPlaceholder)) return { error: 'placeholder' };
+  const content: NewsletterContent = { lang: d.lang, subject: d.subject, preview: d.preview, body: d.body, button: { label: d.buttonLabel, url: d.buttonUrl }, signature: d.signature };
+  const site = await siteUrl();
+  await connectDb();
+  try {
+    if (d.mode === 'test') {
+      await sendNewsletterTest(content, admin.email, admin.id, site);
+      return { ok: 'test' };
+    }
+    if (d.confirm?.trim().toUpperCase() !== 'ENVOYER') return { error: 'confirm' };
+    const { sent, left } = await sendNewsletter(content, d.key, d.audience, site, 1000);
+    await audit({ userId: admin.id, actorId: admin.id, action: 'admin.newsletter', targetType: 'newsletter', targetId: d.key, details: { audience: d.audience, sent, left } });
+    refresh();
+    return { ok: 'send', sent, left };
+  } catch (e) {
+    return { error: 'send', detail: (e as Error).message.slice(0, 300) };
+  }
 }

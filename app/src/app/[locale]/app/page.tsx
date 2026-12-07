@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import StatusBadge from '@/components/documents/StatusBadge';
+import { NewsletterCard } from '@/components/newsletter/NewsletterChoice';
 import ReferralCard from '@/components/referral/ReferralCard';
 import { Link } from '@/i18n/navigation';
 import { connectDb } from '@/lib/db';
@@ -7,6 +8,7 @@ import { todayIn } from '@/lib/documents/service';
 import { displayStatus } from '@/lib/documents/status';
 import { formatMinor } from '@/lib/money';
 import { paypalConfigured } from '@/lib/payments/paypal';
+import { newsletterOf } from '@/lib/newsletter';
 import { getRevenue } from '@/lib/revenue';
 import { requireUser } from '@/lib/session';
 import { BusinessProfile } from '@/models/BusinessProfile';
@@ -31,7 +33,7 @@ export default async function Dashboard({ params }: PageProps<'/[locale]/app'>) 
 
   const today = todayIn((user as { timeZone?: string }).timeZone);
   const monthStart = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
-  const [profile, hasClient, issuedCount, invoiced, unpaid, overdueCount, recent] = await Promise.all([
+  const [profile, hasClient, issuedCount, invoiced, unpaid, overdueCount, recent, newsletter] = await Promise.all([
     BusinessProfile.findOne({ userId: user.id }).select('defaultCurrency onlinePayments.paypalEmail').lean(),
     Client.exists({ userId: user.id }),
     Document.countDocuments({ userId: user.id, issuedAt: { $exists: true } }),
@@ -45,6 +47,7 @@ export default async function Dashboard({ params }: PageProps<'/[locale]/app'>) 
     ]),
     Document.countDocuments({ userId: user.id, type: { $in: ['invoice', 'deposit_invoice'] }, status: { $in: ['issued', 'sent'] }, dueDate: { $lt: today }, amountDue: { $gt: 0 } }),
     Document.find({ userId: user.id }).sort({ updatedAt: -1 }).limit(5).lean(),
+    newsletterOf(user.id),
   ]);
 
   const onlinePayments = paypalConfigured();
@@ -164,6 +167,9 @@ export default async function Dashboard({ params }: PageProps<'/[locale]/app'>) 
           </Link>
         </aside>
       )}
+
+      {/* Asked once to accounts that never chose (sign-up box came later, or Google sign-up) */}
+      {!newsletter && <NewsletterCard />}
 
       {issuedCount > 0 && (
         <Link href="/app/revenue" className="-mt-2 self-end text-sm font-semibold text-primary-ink hover:underline">

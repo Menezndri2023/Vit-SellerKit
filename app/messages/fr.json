@@ -774,7 +774,8 @@
       "users": "Utilisateurs",
       "codes": "Codes",
       "sales": "Ventes",
-      "reviews": "Avis"
+      "reviews": "Avis",
+      "newsletter": "Newsletter"
     },
     "stats": {
       "users": "Utilisateurs",
@@ -861,6 +862,40 @@
       "unpublish": "Retirer",
       "delete": "Supprimer",
       "confirmDelete": "Supprimer définitivement cet avis ?"
+    },
+    "newsletter": {
+      "subscribers": "Abonnés (e-mail vérifié)",
+      "byLang": "FR {fr} · EN {en} · AR {ar}",
+      "asked": "Comptes qui ont répondu",
+      "declined": "dont {count} non",
+      "rules": "Seuls les abonnés reçoivent un envoi, et jamais deux fois le même. Chaque e-mail contient un lien de désinscription en un clic.",
+      "compose": "Préparer un envoi",
+      "preset": "Modèle",
+      "progress": "{sent} envoyés, {left} restants",
+      "audience": "Destinataires",
+      "audienceFr": "Abonnés en français",
+      "audienceEn": "Abonnés en anglais",
+      "audienceAr": "Abonnés en arabe",
+      "audienceAll": "Tous les abonnés",
+      "subject": "Objet",
+      "previewText": "Aperçu (texte affiché après l’objet dans la boîte de réception)",
+      "body": "Texte",
+      "bodyHint": "Ligne vide = nouveau paragraphe · « - » en début de ligne = liste · **gras** · [texte](https://lien)",
+      "buttonLabel": "Texte du bouton",
+      "buttonUrl": "Lien du bouton",
+      "signature": "Signature",
+      "sendTest": "M’envoyer un test ({email})",
+      "confirmLabel": "Tape ENVOYER pour confirmer",
+      "send": "Envoyer à {count} abonnés",
+      "sending": "Envoi…",
+      "testDone": "Test envoyé à {email}. Vérifie-le sur ton téléphone avant l’envoi.",
+      "sendDone": "Envoyé à {sent} abonnés. Restants : {left} (clique de nouveau sur Envoyer s’il en reste).",
+      "error": {
+        "invalid": "Un champ n’est pas valide.",
+        "placeholder": "Il reste un texte entre crochets [ ] à remplacer.",
+        "confirm": "Tape ENVOYER pour confirmer l’envoi.",
+        "send": "L’envoi a échoué."
+      }
     }
   },
   "account": {
@@ -987,7 +1022,8 @@
     "submit": "Continuer",
     "required": "Coche les deux cases pour continuer.",
     "why": "La loi marocaine 09-08 demande ton accord exprès pour l’hébergement de tes données à l’étranger. Ton accord est enregistré avec sa date.",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "news": "Je veux recevoir les nouveautés et conseils de Margokit (1 à 2 messages par mois, désinscription en un clic). Facultatif."
   },
   "twoFactor": {
     "title": "Double authentification",
@@ -1400,5 +1436,17 @@
     "shareText": "J’utilise Margokit pour mes devis et factures. Avec ce lien, tu as un mois de Pro offert après ta première facture :",
     "stats": "{signedUp, plural, one {# ami inscrit} other {# amis inscrits}} · {rewarded, plural, =0 {aucun mois gagné pour l’instant} one {# mois gagné} other {# mois gagnés}}",
     "invited": "Tu as été invité : un mois de Pro offert après ta première facture."
+  },
+  "newsletter": {
+    "title": "Nouveautés par e-mail",
+    "text": "Les nouvelles fonctions, nos conseils et nos offres, 1 à 2 e-mails par mois. Les e-mails indispensables (sécurité, abonnement) ne dépendent pas de ce choix.",
+    "statusOn": "Tu es abonné aux nouveautés.",
+    "statusOff": "Tu n’es pas abonné aux nouveautés.",
+    "subscribe": "M’abonner",
+    "unsubscribe": "Me désabonner",
+    "cardTitle": "Recevoir les nouveautés de Margokit ?",
+    "cardText": "Nouvelles fonctions, conseils et offres : 1 à 2 e-mails par mois, désinscription en un clic.",
+    "cardYes": "Oui, m’abonner",
+    "cardNo": "Non merci"
   }
 }

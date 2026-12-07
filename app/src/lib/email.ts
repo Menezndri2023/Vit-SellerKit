@@ -289,3 +289,72 @@ export function paymentReceivedEmail(locale: string | null | undefined, to: stri
   const body = fill(c.body[kind]);
   return { to, subject, html: layout(subject, body, { label: c.button, url: v.url }, c.footer, lang), text: `${body}\n\n${v.url}` };
 }
+
+// ── Newsletter (opt-in subscribers only; one-click unsubscribe) ───────────────────────────
+
+export type NewsletterContent = {
+  lang: 'fr' | 'en' | 'ar';
+  subject: string;
+  /** Inbox preview line (hidden in the body) */
+  preview: string;
+  /** Plain text: blank line = new paragraph, lines starting with "- " = list, **bold**, [text](https://…) */
+  body: string;
+  button: { label: string; url: string };
+  signature: string;
+};
+
+const newsletterFooter = {
+  fr: { why: 'Tu reçois cet e-mail car tu as accepté de recevoir les nouveautés de Margokit.', unsubscribe: 'Se désinscrire' },
+  en: { why: 'You receive this email because you agreed to receive Margokit news.', unsubscribe: 'Unsubscribe' },
+  ar: { why: 'تصلك هذه الرسالة لأنك وافقت على تلقي مستجدات Margokit.', unsubscribe: 'إلغاء الاشتراك' },
+} as const;
+
+/** Escapes, then turns **bold** into <strong>. */
+const inline = (s: string) =>
+  escapeHtml(s)
+    .replace(/\*\*(.+?)\*\*/g, '<strong style="color:#0f172a">$1</strong>')
+    // [text](https://…) — https links only
+    .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" style="color:#4d7c0f;font-weight:600">$1</a>');
+
+/** A [placeholder] left in a text (brackets not followed by a link): the send is refused. */
+export const hasPlaceholder = (s: string) => /\[[^\]]*\](?!\()/.test(s);
+
+export function newsletterBodyHtml(body: string): string {
+  return body
+    .trim()
+    .split(/\n\s*\n/)
+    .map((block) => {
+      const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
+      if (lines.length && lines.every((l) => /^[-•]\s+/.test(l))) {
+        return `<ul style="font-size:15px;line-height:1.6;color:#475569;margin:0 0 16px;padding-inline-start:20px">${lines.map((l) => `<li style="margin:0 0 6px">${inline(l.replace(/^[-•]\s+/, ''))}</li>`).join('')}</ul>`;
+      }
+      return `<p style="font-size:15px;line-height:1.6;color:#475569;margin:0 0 16px">${lines.map(inline).join('<br>')}</p>`;
+    })
+    .join('');
+}
+
+export function newsletterEmail(c: NewsletterContent, to: string, site: string, unsubscribeUrl: string): Email {
+  const f = newsletterFooter[c.lang];
+  const dir = c.lang === 'ar' ? 'rtl' : 'ltr';
+  const html = `<!doctype html><html lang="${c.lang}" dir="${dir}"><body dir="${dir}" style="margin:0;background:#f8fafc;font-family:Arial,Helvetica,sans-serif;color:#0f172a">
+<div style="display:none;max-height:0;overflow:hidden">${escapeHtml(c.preview)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px" cellpadding="0" cellspacing="0">
+<tr><td style="padding:32px">
+<div style="font-weight:800;font-size:18px;margin:0 0 28px"><span style="display:inline-block;background:#a3e635;border-radius:8px;padding:2px 9px;margin-inline-end:8px">M</span>Margokit</div>
+${newsletterBodyHtml(c.body)}
+<a href="${escapeHtml(c.button.url)}" style="display:inline-block;background:#a3e635;color:#0f172a;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:12px;margin:8px 0 24px">${escapeHtml(c.button.label)}</a>
+${newsletterBodyHtml(c.signature)}
+<p style="font-size:12px;color:#94a3b8;margin:28px 0 0;border-top:1px solid #e2e8f0;padding-top:16px">${escapeHtml(f.why)} <a href="${escapeHtml(unsubscribeUrl)}" style="color:#64748b">${escapeHtml(f.unsubscribe)}</a></p>
+</td></tr></table>
+<p style="font-size:11px;color:#94a3b8;margin:16px 0 0">${escapeHtml(publisherLine(c.lang))} · <a href="${escapeHtml(site)}" style="color:#94a3b8">margokit.com</a></p>
+</td></tr></table></body></html>`;
+  const plain = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '$1 : $2').trim();
+  return {
+    to,
+    subject: c.subject,
+    html,
+    text: `${plain(c.body)}\n\n${c.button.label} : ${c.button.url}\n\n${plain(c.signature)}\n\n${f.why}\n${f.unsubscribe} : ${unsubscribeUrl}`,
+    headers: { 'List-Unsubscribe': `<${unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+  };
+}

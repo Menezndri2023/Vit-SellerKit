@@ -9,6 +9,7 @@ const TABS = [
   { key: 'codes', href: '/admin/codes' },
   { key: 'sales', href: '/admin/sales' },
   { key: 'reviews', href: '/admin/reviews' },
+  { key: 'newsletter', href: '/admin/newsletter' },
 ] as const;
 
 export default function AdminTabs() {

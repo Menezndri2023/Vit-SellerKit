@@ -118,7 +118,7 @@ La page Revenus de Margokit affiche les cinq, mois par mois. Elle est gratuite.
 ```text
 E-mail 1 — « Ton bilan 2026 en 10 minutes » (texte complet dans 04-emails.md).
 
-Lien à mettre dans le bouton : https://margokit.com/fr?utm_source=email&utm_medium=email&utm_campaign=vrais-chiffres-2027&utm_content=E1-bilan
+À envoyer depuis margokit.com/fr/admin/newsletter, modèle E1-bilan (texte et lien déjà prêts). Lien du bouton : https://margokit.com/fr/app/revenue?utm_source=email&utm_medium=email&utm_campaign=vrais-chiffres-2027&utm_content=E1-bilan
 ```
 
 **13:00 · Facebook** · `K1-bilan-5-chiffres` (carrousel)
@@ -379,7 +379,7 @@ Trame : la situation, ce que ça a coûté (temps, stress), ce qui a changé, pu
 ```text
 E-mail 2 — « Être payé plus vite en 2027 » (04-emails.md).
 
-Lien à mettre dans le bouton : https://margokit.com/fr?utm_source=email&utm_medium=email&utm_campaign=vrais-chiffres-2027&utm_content=E2-paye-plus-vite
+À envoyer depuis margokit.com/fr/admin/newsletter, modèle E2-paye-plus-vite (texte et lien déjà prêts). Lien du bouton : https://margokit.com/fr/app/settings?tab=payment&utm_source=email&utm_medium=email&utm_campaign=vrais-chiffres-2027&utm_content=E2-paye-plus-vite
 ```
 
 
@@ -590,7 +590,7 @@ Une facture conforme en 1 minute, sans compte 🧾 Lien en bio.
 ```text
 E-mail 3 — « La bonne facture, dans ton pays » (04-emails.md).
 
-Lien à mettre dans le bouton : https://margokit.com/fr?utm_source=email&utm_medium=email&utm_campaign=vrais-chiffres-2027&utm_content=E3-ton-pays
+À envoyer depuis margokit.com/fr/admin/newsletter, modèle E3-ton-pays (texte et lien déjà prêts). Lien du bouton : https://margokit.com/fr/invoice-generator?utm_source=email&utm_medium=email&utm_campaign=vrais-chiffres-2027&utm_content=E3-ton-pays
 ```
 
 **12:00 · Story Instagram + Facebook** · `ST3-pays` (story)
@@ -677,7 +677,7 @@ Fin de campagne : −20 % sur l’abonnement annuel Margokit Pro avec le code BO
 ```text
 E-mail 4 — « −20 % sur l’annuel jusqu’à dimanche » (04-emails.md).
 
-Lien à mettre dans le bouton : https://margokit.com/fr?utm_source=email&utm_medium=email&utm_campaign=vrais-chiffres-2027&utm_content=E4-offre
+À envoyer depuis margokit.com/fr/admin/newsletter, modèle E4-offre (texte et lien déjà prêts). Lien du bouton : https://margokit.com/fr/activate?utm_source=email&utm_medium=email&utm_campaign=vrais-chiffres-2027&utm_content=E4-offre
 ```
 
 **13:00 · Facebook** · `N7-offre` (image)

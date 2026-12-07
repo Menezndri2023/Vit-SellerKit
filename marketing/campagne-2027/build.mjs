@@ -37,7 +37,7 @@ function assets(id, fmt) {
 
 function caption(net, id) {
   const c = CAPTIONS[id] ?? {};
-  if (net === 'email') return `${c.ig ?? ''}\n\nLien à mettre dans le bouton : ${link('email', id, c.path)}`;
+  if (net === 'email') return `${c.ig ?? ''}\n\nÀ envoyer depuis margokit.com/fr/admin/newsletter, modèle ${id} (texte et lien déjà prêts). Lien du bouton : ${link('email', id, c.path)}`;
   if (net === 'li') {
     const text = c.li ?? c.ig ?? '';
     // Founder posts and the Product Hunt post carry their own link

@@ -47,6 +47,7 @@ export default function SignupForm({ google }: { google: boolean }) {
       consentVersion: CONSENT_VERSION,
       acceptTerms: form.get('terms') === 'on',
       acceptTransfer: form.get('transfer') === 'on',
+      acceptNews: form.get('news') === 'on',
     } as Parameters<typeof authClient.signUp.email>[0]);
     setPending(false);
     if (error) return setError(message(error));
@@ -100,6 +101,10 @@ export default function SignupForm({ google }: { google: boolean }) {
         <label className="flex gap-3 text-sm leading-relaxed">
           <input type="checkbox" name="transfer" required className="mt-1 size-5 shrink-0 accent-[var(--primary-ink)]" />
           <span>{tc.rich('transfer', { privacy: privacyLink })}</span>
+        </label>
+        <label className="flex gap-3 text-sm leading-relaxed text-muted">
+          <input type="checkbox" name="news" className="mt-1 size-5 shrink-0 accent-[var(--primary-ink)]" />
+          <span>{tc('news')}</span>
         </label>
         {error && <Alert tone="error">{error}</Alert>}
         <SubmitButton pending={pending}>{t('signupSubmit')}</SubmitButton>

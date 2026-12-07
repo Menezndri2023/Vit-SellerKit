@@ -1,14 +1,15 @@
 # E-mails · « 2027 commence par tes vrais chiffres »
 
-4 e-mails, envoyés à **10 h (heure de Paris)**, depuis ton outil de newsletter.
+4 e-mails, envoyés à **10 h (heure de Paris)**, depuis **Margokit → Admin → Newsletter** (`margokit.com/fr/admin/newsletter`).
 
-**À qui** : uniquement les personnes qui ont accepté de recevoir des nouvelles de Margokit (inscrits à la newsletter, et comptes qui ont donné leur accord). Pas d'achat de fichiers, pas d'import de contacts LinkedIn ou WhatsApp. Chaque e-mail a un lien de désinscription en bas.
+**Comment envoyer** : choisis le modèle (E1, E2, E3 ou E4) : objet, aperçu, texte, bouton et lien suivi sont déjà remplis. Vérifie la signature, clique **M’envoyer un test** et lis-le sur ton téléphone. Ensuite, tape `ENVOYER` et clique **Envoyer à N abonnés**. Personne ne reçoit le même e-mail deux fois, même si tu cliques deux fois. Le bouton refuse d’envoyer s’il reste un texte entre crochets `[ ]`.
 
-**Liens** : les boutons utilisent les liens suivis du calendrier (`03-calendrier.md`, ligne « E-mail » du jour), par exemple
-`https://margokit.com/fr?utm_source=email&utm_medium=email&utm_campaign=vrais-chiffres-2027&utm_content=E1-bilan`.
+**À qui** : uniquement les comptes qui ont dit oui aux nouveautés : case facultative à l’inscription, question unique sur le tableau de bord, ou Paramètres → Compte. Pas d’achat de fichiers, pas d’import de contacts LinkedIn ou WhatsApp. Chaque e-mail a un lien de désinscription en un clic. Les personnes inscrites seulement via le formulaire du calculateur (Google Sheet) ne sont pas dans cette liste.
 
-**Signature** (les 4 e-mails) :
-> [Ton prénom], fondateur de Margokit
+**Liens** : les destinataires ont un compte, donc le bouton ouvre directement la bonne page : E1 → Revenus, E2 → Paramètres → Paiement, E3 → générateur gratuit, E4 → Abonnement (avec les tags `utm_source=email&utm_campaign=vrais-chiffres-2027`).
+
+**Signature** (les 4 e-mails, préremplie avec le prénom de ton compte admin) :
+> (ton prénom), fondateur de Margokit
 > VIT GLOBAL TECHNOLOGIES GROUP · margokit.com
 
 ---
@@ -76,9 +77,9 @@ Margokit connaît les règles de 16 pays. Tu choisis le tien une fois ; tes iden
 Pour dépanner un ami (ou toi-même) : le **générateur gratuit** fait une facture PDF en une minute, sans compte, et n'enregistre rien.
 
 Nos guides gratuits, avec les sources officielles :
-- Facture en France : les mentions obligatoires (avec les nouvelles de la réforme)
-- Facture au Canada : TPS/TVH et les 3 paliers selon le montant
-- Facture au Maroc : les mentions de l'article 145 du CGI
+- Facture en France : les mentions obligatoires (lien)
+- Facture au Canada : TPS/TVH et les 3 paliers selon le montant (lien)
+- Facture au Maroc : les mentions de l'article 145 du CGI (lien)
 
 **[Bouton] Faire une facture gratuite**
 

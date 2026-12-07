@@ -1,6 +1,8 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PageHeader } from '@/components/form/fields';
 import AccountSection from '@/components/settings/AccountSection';
+import { NewsletterSection } from '@/components/newsletter/NewsletterChoice';
+import { newsletterOf } from '@/lib/newsletter';
 import OnlinePaymentsSection from '@/components/settings/OnlinePaymentsSection';
 import RemindersSection from '@/components/settings/RemindersSection';
 import TwoFactorSection from '@/components/settings/TwoFactorSection';
@@ -29,7 +31,7 @@ export default async function SettingsPage({ params, searchParams }: PageProps<'
   const hasPassword = Boolean(
     await mongoClient().db().collection('account').findOne({ providerId: 'credential', userId: { $in: [user.id, ...(ObjectId.isValid(user.id) ? [new ObjectId(user.id)] : [])] } }, { projection: { _id: 1 } }),
   );
-  const isPro = await hasActivePro(user.id);
+  const [isPro, newsletter] = await Promise.all([hasActivePro(user.id), newsletterOf(user.id)]);
   // The admin two-factor requirement lands on the Account tab
   const initialTab: SettingsTab = twofa === 'required' ? 'account' : SETTINGS_TABS.includes(tab as SettingsTab) ? (tab as SettingsTab) : 'business';
   const values = profile ? plain<ProfileValues & { logo?: { key?: string } }>(profile) : { email: user.email };
@@ -52,6 +54,7 @@ export default async function SettingsPage({ params, searchParams }: PageProps<'
         </TabPanel>
         <TabPanel id="account" className="flex flex-col gap-6">
           <TwoFactorSection enabled={Boolean(user.twoFactorEnabled)} hasPassword={hasPassword} isAdmin={user.role === 'admin'} required={twofa === 'required'} />
+          <NewsletterSection on={Boolean(newsletter?.on)} />
           <AccountSection email={user.email} />
         </TabPanel>
       </SettingsTabs>
