@@ -58,7 +58,7 @@ test('invoice: compliance blocks, then issue, pay and credit', async ({ page }) 
   await expect(page).toHaveURL(/\/fr\/app\/clients$/);
   await page.goto(invoiceUrl);
   await page.getByRole('button', { name: /Émettre/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: `Facture INV-${year}-001` })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: `Facture FAC-${year}-001` })).toBeVisible();
   await expect(page.getByText('Émis', { exact: true })).toBeVisible();
 
   // Legal mentions on the document
@@ -75,8 +75,8 @@ test('invoice: compliance blocks, then issue, pay and credit', async ({ page }) 
   await page.getByRole('button', { name: 'Créer un avoir' }).click();
   await expect(page).not.toHaveURL(invoiceUrl);
   await page.getByRole('button', { name: /Émettre/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: `Avoir CN-${year}-001` })).toBeVisible();
-  await expect(page.getByText(`Avoir sur la facture n° INV-${year}-001`, { exact: false })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: `Avoir AV-${year}-001` })).toBeVisible();
+  await expect(page.getByText(`Avoir sur la facture n° FAC-${year}-001`, { exact: false })).toBeVisible();
   await page.goto(invoiceUrl);
   await expect(page.getByText('Annulée', { exact: true })).toBeVisible();
 });
@@ -93,7 +93,7 @@ test('quote: issue then convert to invoice', async ({ page }) => {
   await page.getByLabel('Prix unitaire', { exact: true }).fill('1500');
   await page.getByRole('button', { name: 'Enregistrer le brouillon' }).click();
   await page.getByRole('button', { name: /Émettre/ }).click(); // quotes don't need the client's SIREN
-  await expect(page.getByRole('heading', { level: 1, name: `Devis QUO-${year}-001` })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: `Devis DEV-${year}-001` })).toBeVisible();
 
   await page.getByRole('button', { name: 'Transformer en facture' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Facture' })).toBeVisible();

@@ -18,6 +18,9 @@ export default async function SiteHeader() {
         <Link href="/invoice-generator" className="hidden rounded-lg px-3 py-2 text-muted hover:bg-surface lg:block">
           {t('invoiceGenerator')}
         </Link>
+        <Link href="/packs" className="hidden rounded-lg px-3 py-2 text-muted hover:bg-surface lg:block">
+          {t('packs')}
+        </Link>
         <Link href="/guides" className="hidden rounded-lg px-3 py-2 text-muted hover:bg-surface md:block">
           {t('guides')}
         </Link>

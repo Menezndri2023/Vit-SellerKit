@@ -25,8 +25,8 @@ const csp = [
   "frame-ancestors 'none'",
   "base-uri 'self'",
   // "Pay with PayPal" posts to Margokit, which redirects to PayPal's approval page (form-action covers
-  // redirects after a form submission). The e2e PayPal mock runs on localhost:3999 (local builds only).
-  `form-action 'self' https://www.paypal.com https://www.sandbox.paypal.com${process.env.VERCEL ? '' : ' http://localhost:3999'}`,
+  // redirects after a form submission). The e2e PayPal mock runs on localhost:3996-3999 (local builds only).
+  `form-action 'self' https://www.paypal.com https://www.sandbox.paypal.com${process.env.VERCEL ? '' : ' http://localhost:3999 http://localhost:3998 http://localhost:3997 http://localhost:3996'}`,
 ].join('; ');
 
 const securityHeaders = [

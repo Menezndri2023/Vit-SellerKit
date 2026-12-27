@@ -228,7 +228,7 @@ export function DocumentPdf({ doc, extras }: { doc: DocView; extras: PdfExtras }
         {payable && (
           <View style={[s.between, { marginTop: 20, paddingTop: 12, borderTopWidth: 0.5, borderTopColor: LINE }]} wrap={false}>
             <View style={{ width: extras.epcQr ? '70%' : '100%' }}>
-              {doc.dueDate && <Text style={s.semibold}>{t('paymentTerms', { date: date(doc.dueDate) })}</Text>}
+              {doc.dueDate && doc.status !== 'paid' && <Text style={s.semibold}>{t('paymentTerms', { date: date(doc.dueDate) })}</Text>}
               {(seller?.bankAccount?.iban || seller?.bankAccount?.accountNumber) && (
                 <View style={{ marginTop: 6 }}>
                   <Text style={s.label}>{t('bank')}</Text>

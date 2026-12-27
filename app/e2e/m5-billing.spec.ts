@@ -1,10 +1,10 @@
 import { createHmac } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { MongoClient } from 'mongodb';
-import { E2E_CRON_SECRET, E2E_DB, E2E_ENCRYPTION_KEY, E2E_PING_SECRET } from '../playwright.config';
+import { E2E_CRON_SECRET, E2E_DB, E2E_ENCRYPTION_KEY, E2E_MOCK_URL, E2E_PING_SECRET } from '../playwright.config';
 import { createAndIssueQuote, setupBusiness, signUpAndLogin } from './helpers';
 
-const registerLicense = (license: Record<string, unknown>) => fetch('http://localhost:3999/__register', { method: 'POST', body: JSON.stringify(license) });
+const registerLicense = (license: Record<string, unknown>) => fetch(`${E2E_MOCK_URL}/__register`, { method: 'POST', body: JSON.stringify(license) });
 const uid = () => Math.random().toString(36).slice(2, 10).toUpperCase();
 
 test('free plan limit, watermark, then Pro with a Gumroad license', async ({ page }) => {

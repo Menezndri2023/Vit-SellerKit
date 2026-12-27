@@ -191,10 +191,10 @@ export default async function DocumentView({ doc }: { doc: DocView }) {
         </dl>
       </section>
 
-      {isPayable && (s?.bankAccount?.iban || s?.bankAccount?.accountNumber || s?.paymentLinks?.length || doc.dueDate) && (
+      {isPayable && (s?.bankAccount?.iban || s?.bankAccount?.accountNumber || s?.paymentLinks?.length || (doc.dueDate && doc.status !== 'paid')) && (
         <section className="mt-8 grid gap-4 border-t border-slate-200 pt-6 sm:grid-cols-2">
           <div>
-            {doc.dueDate && <p className="font-semibold">{t('paymentTerms', { date: date(doc.dueDate) })}</p>}
+            {doc.dueDate && doc.status !== 'paid' && <p className="font-semibold">{t('paymentTerms', { date: date(doc.dueDate) })}</p>}
             {(s?.bankAccount?.iban || s?.bankAccount?.accountNumber) && (
               <div className="mt-2 text-slate-600">
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('bank')}</p>

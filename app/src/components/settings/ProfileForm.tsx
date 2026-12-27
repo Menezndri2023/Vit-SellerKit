@@ -8,7 +8,8 @@ import { TabPanel, useSettingsTab } from './SettingsTabs';
 import type { SettingsTab } from './tabs';
 import { Checkbox, Input, SaveBar, Section, Select, Textarea, keepValues } from '@/components/form/fields';
 import { DOC_LOCALES, VAT_REGIMES } from '@/lib/catalog';
-import { countryRules } from '@/lib/countries';
+import { defaultNumbering } from '@/lib/documents/numbering';
+import { countryRules, type CountryOption } from '@/lib/countries';
 import type { FormState } from '@/lib/forms';
 import { CURRENCY_OPTIONS } from '@/lib/money';
 
@@ -43,7 +44,7 @@ const FORM_TABS: SettingsTab[] = ['business', 'documents', 'payment'];
 const tabOfField = (name: string): SettingsTab =>
   /^(defaultCurrency|defaultDocLocale|numbering|legalMentions|footer)/.test(name) ? 'documents' : /^(paymentTermsDays|bankAccounts|paymentLinks|latePenalty)/.test(name) ? 'payment' : 'business';
 
-export default function ProfileForm({ initial, isNew, defaultCountry }: { initial: ProfileValues; isNew: boolean; defaultCountry: string }) {
+export default function ProfileForm({ initial, isNew, defaultCountry, countries }: { initial: ProfileValues; isNew: boolean; defaultCountry: string; countries: CountryOption[] }) {
   const t = useTranslations('settings');
   const tc = useTranslations('catalog');
   const locale = useLocale();
@@ -63,9 +64,12 @@ export default function ProfileForm({ initial, isNew, defaultCountry }: { initia
   const [currency, setCurrency] = useState(initial.defaultCurrency ?? countryRules(country).currency);
   const [rates, setRates] = useState(initial.taxRates?.length ? initial.taxRates.map((r) => ({ name: r.name ?? '', rate: rateText(r.rate, locale) })) : ratesFor(country, locale));
   const rules = countryRules(country);
+  const numbering = defaultNumbering(locale);
   const idValue = (scheme: string) => initial.ids?.find((i) => i.scheme === scheme)?.value ?? '';
   const bank = initial.bankAccounts?.[0] ?? {};
-  const links = [...(initial.paymentLinks ?? []), {}, {}, {}].slice(0, 3);
+  const saved = initial.paymentLinks ?? [];
+  const links = [...saved, {}, {}, {}].slice(0, 3);
+  const [linkRows, setLinkRows] = useState(Math.min(3, Math.max(1, saved.length)));
 
   function changeCountry(code: string) {
     setCountry(code);
@@ -75,7 +79,9 @@ export default function ProfileForm({ initial, isNew, defaultCountry }: { initia
     }
   }
 
-  const rows = [...rates, ...Array.from({ length: RATE_ROWS }, () => ({ name: '', rate: '' }))].slice(0, RATE_ROWS);
+  const [rateRows, setRateRows] = useState(0);
+  const shownRates = Math.min(RATE_ROWS, Math.max(rates.length, rateRows, 1));
+  const rows = [...rates, ...Array.from({ length: RATE_ROWS }, () => ({ name: '', rate: '' }))].slice(0, shownRates);
 
   return (
     <form onSubmit={keepValues(action)} className="flex flex-col gap-6" noValidate>
@@ -89,7 +95,7 @@ export default function ProfileForm({ initial, isNew, defaultCountry }: { initia
       </Section>
 
       <Section title={t('address')}>
-        <AddressFields prefix="address" value={initial.address} errors={errors} country={country} onCountryChange={changeCountry} />
+        <AddressFields prefix="address" value={initial.address} errors={errors} country={country} countries={countries} onCountryChange={changeCountry} />
       </Section>
 
       <Section title={t('ids')} description={t('idsHint')}>
@@ -136,6 +142,11 @@ export default function ProfileForm({ initial, isNew, defaultCountry }: { initia
                 </div>
               ))}
             </div>
+            {shownRates < RATE_ROWS && (
+              <button type="button" onClick={() => setRateRows(shownRates + 1)} className="self-start text-sm font-semibold text-primary-ink hover:underline">
+                {t('addRate')}
+              </button>
+            )}
           </div>
         )}
       </Section>
@@ -156,12 +167,17 @@ export default function ProfileForm({ initial, isNew, defaultCountry }: { initia
           <p className="text-sm font-medium">{t('paymentLinks')}</p>
           <p className="text-xs text-muted">{t('paymentLinksHint')}</p>
         </div>
-        {links.map((l, i) => (
+        {links.slice(0, linkRows).map((l, i) => (
           <div key={i} className="grid gap-3 sm:col-span-2 sm:grid-cols-[200px_1fr]">
             <Input name={`paymentLinks.${i}.label`} label={t('linkLabel')} defaultValue={l.label} placeholder="Wise" errors={errors} maxLength={60} />
             <Input name={`paymentLinks.${i}.url`} type="url" label={t('linkUrl')} defaultValue={l.url} placeholder="https://" errors={errors} />
           </div>
         ))}
+        {linkRows < 3 && (
+          <button type="button" onClick={() => setLinkRows((n) => n + 1)} className="justify-self-start text-sm font-semibold text-primary-ink hover:underline sm:col-span-2">
+            {t('addLink')}
+          </button>
+        )}
         <Textarea name="latePenaltyText" label={t('latePenalty')} hint={t('latePenaltyHint')} defaultValue={initial.latePenaltyText} errors={errors} maxLength={500} optional wrapperClass="sm:col-span-2" />
         <Textarea name="latePenaltyTextEn" label={t('latePenaltyEn')} hint={t('latePenaltyEnHint')} defaultValue={initial.latePenaltyTextEn} errors={errors} maxLength={500} optional wrapperClass="sm:col-span-2" />
       </Section>
@@ -176,9 +192,9 @@ export default function ProfileForm({ initial, isNew, defaultCountry }: { initia
           <p className="text-sm font-medium">{t('numbering')}</p>
           <p className="text-xs text-muted">{t('numberingHint')}</p>
         </div>
-        <Input name="numbering.invoice" label={t('numInvoice')} defaultValue={initial.numbering?.invoice ?? 'INV-{YYYY}-{SEQ:3}'} errors={errors} maxLength={40} />
-        <Input name="numbering.quote" label={t('numQuote')} defaultValue={initial.numbering?.quote ?? 'QUO-{YYYY}-{SEQ:3}'} errors={errors} maxLength={40} />
-        <Input name="numbering.credit_note" label={t('numCredit')} defaultValue={initial.numbering?.credit_note ?? 'CN-{YYYY}-{SEQ:3}'} errors={errors} maxLength={40} />
+        <Input name="numbering.invoice" label={t('numInvoice')} defaultValue={initial.numbering?.invoice ?? numbering.invoice} errors={errors} maxLength={40} />
+        <Input name="numbering.quote" label={t('numQuote')} defaultValue={initial.numbering?.quote ?? numbering.quote} errors={errors} maxLength={40} />
+        <Input name="numbering.credit_note" label={t('numCredit')} defaultValue={initial.numbering?.credit_note ?? numbering.credit_note} errors={errors} maxLength={40} />
         <div className="hidden sm:block" />
         <Textarea name="legalMentions" label={t('legalMentions')} hint={t('legalMentionsHint')} defaultValue={initial.legalMentions} errors={errors} maxLength={2000} optional wrapperClass="sm:col-span-2" />
         <Input name="footer" label={t('footer')} defaultValue={initial.footer} errors={errors} maxLength={500} optional wrapperClass="sm:col-span-2" />

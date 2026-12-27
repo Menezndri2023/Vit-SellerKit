@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, type Page } from '@playwright/test';
 import { MongoClient } from 'mongodb';
-import { E2E_DB } from '../playwright.config';
+import { E2E_DB, E2E_URL } from '../playwright.config';
 
 /** Creates a verified account through the real sign-up API, then logs in through the UI. */
 export async function signUpAndLogin(page: Page, name = 'Salma Test') {
@@ -9,7 +9,7 @@ export async function signUpAndLogin(page: Page, name = 'Salma Test') {
   const password = 'correct-horse-9';
   const res = await page.request.post('/api/auth/sign-up/email', {
     data: { name, email, password, uiLocale: 'fr' },
-    headers: { Origin: 'http://localhost:3100' },
+    headers: { Origin: E2E_URL },
   });
   expect(res.ok(), await res.text()).toBeTruthy();
   const client = await MongoClient.connect(E2E_DB);

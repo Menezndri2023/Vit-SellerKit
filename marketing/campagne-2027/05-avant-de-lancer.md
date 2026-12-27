@@ -11,7 +11,7 @@ Préparation : du 21 au 27 décembre. Coche au fur et à mesure.
   - `https://margokit.gumroad.com/l/pro-monthly?offer_code=BONNEANNEE` → prix inchangé (5 $).
   Si un prix est faux, ne publie pas N7 ni E4 et préviens Claude.
 - [x] **Produits du tarif standard créés** le 7 décembre : Pro mensuel **9 $** (`pro-monthly-std`) et Pro annuel **79 $** (`pro-annual-std`), clé de licence activée, vérifiés par le script.
-- [ ] **Le 27 décembre au soir** (après la fin de la campagne Pro de décembre, qui annonce 5 $) : dans le Terminal, `cd ~/Desktop/Vit-SellerKit/app && bash scripts/gumroad-standard-setup.sh`, réponds **y**, puis dis à Claude « déploie ». Vérification : un visiteur de France voit 9 $, un visiteur du Maroc 5 $.
+- [x] **Fait le 27 décembre** (les 4 variables enregistrées, site déployé ; vu des États-Unis : 79 $, vu du Maroc : 49 $). Consigne d’origine : **le 27 décembre au soir** (après la fin de la campagne Pro de décembre, qui annonce 5 $) : dans le Terminal, `cd ~/Desktop/Vit-SellerKit/app && bash scripts/gumroad-standard-setup.sh`, réponds **y**, puis dis à Claude « déploie ». Vérification : un visiteur de France voit 9 $, un visiteur du Maroc 5 $.
 
 ## 2. Le site
 
@@ -24,7 +24,8 @@ Préparation : du 21 au 27 décembre. Coche au fur et à mesure.
 - [ ] Lien en bio Instagram et TikTok : `https://margokit.com/fr?utm_source=instagram&utm_medium=social&utm_campaign=vrais-chiffres-2027&utm_content=bio` (TikTok : remplace `instagram` par `tiktok`).
 - [ ] Bannière LinkedIn de la page VIT GLOBAL : `03-Visuels/banniere-linkedin-1584x396.png`.
 - [ ] Retirer ou archiver les posts épinglés de la campagne précédente (« Facture. Encaisse. Respire. ») le 27 au soir.
-- [ ] Programmer la semaine 1 dans Meta Business Suite (Facebook + Instagram) et dans LinkedIn ; TikTok se publie à la main.
+- [x] Facebook, semaine 1 : N1 (28 déc.), N2 (31 déc.), N9 (1er janv.) et N8 (2 janv.) programmés le 27 décembre. Le carrousel K1 du 30 décembre reste à programmer à la main.
+- [ ] Programmer le reste de la semaine 1 dans Meta Business Suite (Facebook + Instagram) et dans LinkedIn ; TikTok se publie à la main.
 
 ## 4. Contenu à préparer toi-même
 

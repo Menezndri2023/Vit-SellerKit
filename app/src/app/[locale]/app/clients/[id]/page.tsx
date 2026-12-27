@@ -3,14 +3,16 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import ClientForm, { type ClientValues } from '@/components/clients/ClientForm';
 import { PageHeader } from '@/components/form/fields';
+import { countryOptions } from '@/lib/countries';
 import { connectDb } from '@/lib/db';
 import { plain } from '@/lib/serialize';
 import { requireUser } from '@/lib/session';
 import { Client } from '@/models/Client';
 
-export default async function EditClientPage({ params }: PageProps<'/[locale]/app/clients/[id]'>) {
+export default async function EditClientPage({ params, searchParams }: PageProps<'/[locale]/app/clients/[id]'>) {
   const { locale, id } = await params;
   setRequestLocale(locale);
+  const { for: returnTo } = await searchParams;
   const user = await requireUser(locale);
   if (!isValidObjectId(id)) notFound();
   await connectDb();
@@ -22,7 +24,7 @@ export default async function EditClientPage({ params }: PageProps<'/[locale]/ap
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
       <PageHeader title={t('editTitle')} subtitle={values.name} />
-      <ClientForm initial={values} defaultCountry={values.address?.country ?? 'FR'} />
+      <ClientForm initial={values} defaultCountry={values.address?.country ?? 'FR'} countries={countryOptions(locale)} returnTo={typeof returnTo === 'string' ? returnTo : undefined} />
     </div>
   );
 }

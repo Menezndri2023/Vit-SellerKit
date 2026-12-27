@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import ReviewModeration from '@/components/admin/ReviewModeration';
 import Stars from '@/components/reviews/Stars';
 import { Link } from '@/i18n/navigation';
+import { Title } from '@/components/admin/ui';
 import { connectDb } from '@/lib/db';
 import { fmtLocale } from '@/lib/intl';
 import { REVIEW_STATUSES, type ReviewStatus } from '@/lib/reviews-shared';
@@ -24,6 +25,7 @@ export default async function AdminReviews({ params, searchParams }: PageProps<'
 
   return (
     <div className="flex flex-col gap-6">
+      <Title title="Avis" subtitle="Rien n’est publié sans ton accord." />
       <nav className="flex flex-wrap gap-2" aria-label={t('filter')}>
         {(['pending', 'approved', 'rejected', 'unconfirmed'] as const).map((s) => (
           <Link

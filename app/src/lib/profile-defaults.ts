@@ -16,6 +16,7 @@ export async function documentDefaults(userId: string, fallbackCountry: string) 
     taxRate: charges ? rates[0] ?? 0 : 0,
     // Franchise / not registered: "outside scope" (O); exempt activity: E
     vatCategory: charges ? 'S' : profile?.vatRegime === 'exempt' ? 'E' : 'O',
-    docLocale: profile?.defaultDocLocale ?? 'en',
+    /** Undefined until the profile is filled in: the page then follows the interface language */
+    docLocale: profile?.defaultDocLocale ?? undefined,
   };
 }

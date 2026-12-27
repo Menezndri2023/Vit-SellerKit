@@ -105,7 +105,8 @@
     "menu": "Menu principal",
     "newInvoice": "+ Nouvelle facture",
     "groupSell": "Vendre",
-    "groupMoney": "Argent"
+    "groupMoney": "Argent",
+    "packs": "Packs vendeurs"
   },
   "landing": {
     "calcTitle": "Ton vrai bénéfice, en 10 secondes",
@@ -253,7 +254,14 @@
     "checklistProgress": "{done} sur {total}",
     "step4Title": "Paiement en ligne",
     "step4Text": "Ton e-mail PayPal : tes clients paient depuis la facture, elle passe « payée » toute seule.",
-    "step4Cta": "Activer"
+    "step4Cta": "Activer",
+    "resumeTitle": "Ta facture pour {client} t’attend",
+    "resumeTitleNoName": "Ta facture t’attend",
+    "resumeText": "On reprend tes coordonnées, ton client et tes lignes du générateur : il te reste à vérifier et à émettre.",
+    "resumeCta": "Reprendre ma facture",
+    "resumeDismiss": "Non merci",
+    "resumeError": "Impossible de reprendre cette facture. Tu peux en créer une nouvelle.",
+    "nextStep": "Prochaine étape"
   },
   "footer": {
     "tagline": "Sache ce que tu gardes vraiment.",
@@ -264,7 +272,9 @@
     "about": "À propos",
     "guides": "Guides",
     "cookies": "Cookies",
-    "invoiceGenerator": "Générateur de facture gratuit"
+    "invoiceGenerator": "Générateur de facture gratuit",
+    "packs": "Packs vendeurs",
+    "calculator": "Calculateur de bénéfice"
   },
   "calcCta": {
     "packTitle": "Suis ça sur chaque commande, automatiquement",
@@ -422,7 +432,10 @@
     "tabDocuments": "Documents",
     "tabPayment": "Paiement",
     "tabReminders": "Relances",
-    "tabAccount": "Compte"
+    "tabAccount": "Compte",
+    "backToDraft": "Une fois enregistré, revenir à ton brouillon",
+    "addLink": "+ Ajouter un lien de paiement",
+    "addRate": "+ Ajouter un taux"
   },
   "clients": {
     "title": "Clients",
@@ -450,7 +463,11 @@
     "notes": "Notes privées",
     "notesHint": "Visibles par toi seul.",
     "countLabel": "{count, plural, one {# client} other {# clients}}",
-    "noResults": "Aucun client ne correspond à ta recherche."
+    "noResults": "Aucun client ne correspond à ta recherche.",
+    "search": "Rechercher un client",
+    "who": "Le client",
+    "more": "Plus de détails",
+    "moreHint": "Téléphone, langue, devise, adresse de livraison… facultatif."
   },
   "products": {
     "title": "Produits & services",
@@ -472,7 +489,8 @@
     "perUnit": "par {unit}",
     "unitCost": "Coût d’achat HT",
     "unitCostHint": "Ce que te coûte une unité (achat, fabrication). Toi seul le vois : jamais sur tes documents. Sert à calculer ce que tu gardes.",
-    "unitMargin": "Marge {pct} %"
+    "unitMargin": "Marge {pct} %",
+    "search": "Rechercher un article"
   },
   "documents": {
     "title": "Documents",
@@ -578,7 +596,8 @@
       "warningsTitle": "À vérifier",
       "convertedFrom": "Créée à partir d’un devis",
       "creditFor": "Avoir sur {number}",
-      "issueAnyway": "Émettre quand même"
+      "issueAnyway": "Émettre quand même",
+      "fix": "Corriger"
     },
     "compliance": {
       "noProfile": "Renseigne d’abord les informations de ton entreprise dans Paramètres.",
@@ -624,7 +643,8 @@
         "other": "Autre",
         "paypal": "PayPal (en ligne)"
       }
-    }
+    },
+    "search": "Rechercher un numéro ou un client"
   },
   "doc": {
     "quote": "Devis",
@@ -715,7 +735,8 @@
     "facturx": "Factur-X (PDF)",
     "ubl": "UBL / Peppol (XML)",
     "einvoiceHint": "Formats de facture électronique structurée (EN 16931) : dépose-les sur ta plateforme agréée ou envoie-les via Peppol.",
-    "einvoiceError": "Ce document ne peut pas encore être exporté :"
+    "einvoiceError": "Ce document ne peut pas encore être exporté :",
+    "einvoiceFormats": "Formats de facture électronique"
   },
   "share": {
     "button": "Partager mon résultat",
@@ -1295,7 +1316,7 @@
     "opServices": "Prestations de services",
     "opGoods": "Livraison de biens",
     "opMixed": "Biens et services",
-    "remembered": "Tes coordonnées restent sur cet appareil pour gagner du temps la prochaine fois.",
+    "remembered": "Tes coordonnées et ta dernière facture restent sur cet appareil, pour gagner du temps la prochaine fois.",
     "kindBusiness": "Une entreprise",
     "kindIndividual": "Un particulier",
     "items": "Lignes",
@@ -1448,5 +1469,28 @@
     "cardText": "Nouvelles fonctions, conseils et offres : 1 à 2 e-mails par mois, désinscription en un clic.",
     "cardYes": "Oui, m’abonner",
     "cardNo": "Non merci"
+  },
+  "packs": {
+    "metaTitle": "Google Sheets pour vendeurs en ligne : Tracker et Pack Vendeur — Margokit",
+    "metaDescription": "Suis tes commandes, ton stock, ta pub et ton vrai bénéfice dans Google Sheets. Versions France, Maroc et anglais, paiement unique.",
+    "title": "Les outils Google Sheets des vendeurs en ligne",
+    "subtitle": "Tu vends sur Instagram, TikTok, WhatsApp ou en paiement à la livraison ? Vois ce que tu gardes vraiment, commande par commande.",
+    "discover": "Découvrir : {name}",
+    "notSure": "Pas encore sûr ?",
+    "tryCalculator": "Calcule d’abord ta marge, gratuitement",
+    "breadcrumb": "Packs vendeurs",
+    "buy": "Acheter · {price}",
+    "payLocal": "Carte refusée ? Payer autrement",
+    "reassure": "Paiement unique · Remboursé sous 14 jours · Compte Google gratuit",
+    "sample": "Aperçu du fichier avec ses données d’exemple.",
+    "included": "Ce que tu reçois",
+    "how": "Comment ça marche",
+    "how1": "Tu paies sur Gumroad et tu reçois le lien tout de suite.",
+    "how2": "Tu cliques sur « Créer une copie » : le fichier arrive dans ton Google Drive.",
+    "how3": "Tu remplaces les données d’exemple par les tiennes.",
+    "reviews": "Ce qu’en disent les vendeurs",
+    "faq": "Questions fréquentes",
+    "final": "{tabs} onglets reliés, 3 versions, paiement unique.",
+    "guideCta": "Voir les outils Google Sheets"
   }
 }

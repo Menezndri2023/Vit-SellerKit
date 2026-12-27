@@ -1,99 +1,112 @@
-import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { connectDb, mongoClient } from '@/lib/db';
-import { Document } from '@/models/Document';
-import { Subscription } from '@/models/Subscription';
+import { setRequestLocale } from 'next-intl/server';
+import { TaskButtons, TaskForm } from '@/components/admin/forms';
+import { Card, Stat, Title, dateFr, moneyFr } from '@/components/admin/ui';
+import { Link } from '@/i18n/navigation';
+import { funnel, loadPeople } from '@/lib/admin/people';
+import { todayTodos } from '@/lib/admin/todo';
+import { connectDb } from '@/lib/db';
+import { AdminTask } from '@/models/AdminTask';
 import { BillingEvent } from '@/models/BillingEvent';
-import { fmtLocale } from '@/lib/intl';
 
-function Table({ head, rows, empty }: { head: string[]; rows: (string | number)[][]; empty: string }) {
-  if (!rows.length) return <p className="text-sm text-muted">{empty}</p>;
-  return (
-    <table className="tabular w-full text-sm">
-      <thead>
-        <tr className="border-b border-line text-start text-xs uppercase text-muted">
-          {head.map((h, i) => (
-            <th key={h} className={`py-2 font-semibold ${i ? 'text-end' : 'text-start'}`}>
-              {h}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r) => (
-          <tr key={r.join('|')} className="border-b border-line last:border-0">
-            {r.map((c, i) => (
-              <td key={i} className={`py-2 ${i ? 'text-end' : ''}`}>
-                {c}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
+const pct = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)} %` : '—');
 
-export default async function AdminStats({ params }: PageProps<'/[locale]/admin'>) {
+export default async function AdminToday({ params }: PageProps<'/[locale]/admin'>) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations('admin.stats');
   await connectDb();
-  const users = mongoClient().db().collection('user');
   const now = new Date();
-  const sixMonths = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5, 1));
-  const ninetyDays = new Date(now.getTime() - 90 * 86_400_000);
-
-  const [total, verified, proUsers, signups, revenue, countries, activeUsers] = await Promise.all([
-    users.countDocuments(),
-    users.countDocuments({ emailVerified: true }),
-    Subscription.distinct('userId', { status: { $in: ['active', 'cancelled'] }, $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }] }),
-    users.aggregate<{ _id: string; n: number }>([{ $match: { createdAt: { $gte: sixMonths } } }, { $group: { _id: { $dateToString: { format: '%Y-%m', date: '$createdAt' } }, n: { $sum: 1 } } }, { $sort: { _id: -1 } }]).toArray(),
-    BillingEvent.aggregate<{ _id: { m: string; c: string }; total: number; n: number }>([
-      { $match: { type: 'sale', isTest: { $ne: true }, receivedAt: { $gte: sixMonths }, amount: { $gt: 0 } } },
-      { $group: { _id: { m: { $dateToString: { format: '%Y-%m', date: '$receivedAt' } }, c: '$currency' }, total: { $sum: '$amount' }, n: { $sum: 1 } } },
-      { $sort: { '_id.m': -1 } },
+  const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  const lastMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+  const people = await loadPeople();
+  const users = people.filter((p) => !p.isAdmin);
+  const [todos, tasks, sales] = await Promise.all([
+    todayTodos(people, now),
+    AdminTask.find({ kind: 'task', doneAt: { $exists: false }, userId: { $exists: false } }).sort({ dueAt: 1, createdAt: 1 }).limit(30).lean(),
+    BillingEvent.aggregate<{ _id: string; total: number; n: number }>([
+      { $match: { type: 'sale', isTest: { $ne: true }, receivedAt: { $gte: monthStart }, amount: { $gt: 0 } } },
+      { $group: { _id: '$currency', total: { $sum: '$amount' }, n: { $sum: 1 } } },
     ]),
-    BillingEvent.aggregate<{ _id: string; n: number }>([{ $match: { type: 'sale', isTest: { $ne: true }, receivedAt: { $gte: ninetyDays } } }, { $group: { _id: '$country', n: { $sum: 1 } } }, { $sort: { n: -1 } }, { $limit: 15 }]),
-    // Activation: users who issued at least one document
-    Document.distinct('userId', { status: { $ne: 'draft' } }),
   ]);
-
-  // Gumroad sends prices in cents
-  const money = (cents: number, currency: string) => new Intl.NumberFormat(fmtLocale(locale), { style: 'currency', currency: currency || 'USD' }).format(cents / 100);
-  const conversion = verified ? proUsers.length / verified : 0;
-  const tiles = [
-    { label: t('users'), value: String(total), hint: `${verified} ${t('verified')}` },
-    { label: t('pro'), value: String(proUsers.length) },
-    { label: t('conversion'), value: new Intl.NumberFormat(fmtLocale(locale), { style: 'percent', maximumFractionDigits: 1 }).format(conversion) },
-    { label: t('activation'), value: new Intl.NumberFormat(fmtLocale(locale), { style: 'percent', maximumFractionDigits: 1 }).format(verified ? activeUsers.length / verified : 0), hint: `${activeUsers.length} / ${verified}` },
-  ];
+  const steps = funnel(people);
+  const signups = { now: users.filter((u) => u.createdAt >= monthStart).length, before: users.filter((u) => u.createdAt >= lastMonth && u.createdAt < monthStart).length };
+  const issued = users.filter((u) => u.issued > 0).length;
+  const paid = users.filter((u) => u.access === 'paid').length;
+  const trial = users.filter((u) => u.access === 'trial').length;
+  const offered = users.filter((u) => u.access === 'offered').length;
+  // The step that loses the most people is where the work pays off
+  const losses = steps.slice(1).map((s, i) => ({ from: steps[i], to: s, lost: steps[i].n - s.n }));
+  const worst = losses.reduce((a, b) => (b.lost > a.lost ? b : a), losses[0]);
 
   return (
-    <div className="flex flex-col gap-6">
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {tiles.map((x) => (
-          <div key={x.label} className="rounded-2xl border border-line bg-surface p-5">
-            <p className="text-sm text-muted">{x.label}</p>
-            <p className="tabular mt-1 font-display text-3xl font-extrabold">{x.value}</p>
-            {x.hint && <p className="text-xs text-muted">{x.hint}</p>}
-          </div>
-        ))}
+    <>
+      <Title title="Aujourd’hui" subtitle={new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full', timeZone: 'Africa/Casablanca' }).format(now)} />
+
+      <Card title="À faire" hint={todos.length ? undefined : 'Rien d’urgent : tout est à jour.'}>
+        {todos.length > 0 && (
+          <ul className="divide-y divide-line">
+            {todos.map((x) => (
+              <li key={x.key}>
+                <Link href={x.href} className="flex items-center gap-3 py-3 hover:text-primary-ink">
+                  <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${x.tone === 'alert' ? 'bg-loss' : 'bg-primary'}`} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{x.title}</span>
+                    <span className="block text-sm text-muted">{x.detail}</span>
+                  </span>
+                  <span aria-hidden className="inline-block text-muted rtl:-scale-x-100">›</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <Stat label="Inscrits ce mois" value={String(signups.now)} hint={`${signups.before} le mois dernier`} />
+        <Stat label="Ont facturé" value={pct(issued, users.length)} hint={`${issued} sur ${users.length}`} />
+        <Stat label="Clients Pro payants" value={String(paid)} hint={`${trial} en essai · ${offered} offert${offered > 1 ? 's' : ''}`} />
+        <Stat label="Ventes du mois" value={sales.length ? sales.map((s) => moneyFr(s.total, s._id)).join(' + ') : '0'} hint={`${sales.reduce((n, s) => n + s.n, 0)} vente(s) Gumroad, packs compris`} />
       </section>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-2xl border border-line bg-surface p-5">
-          <h2 className="mb-3 font-display text-lg font-bold">{t('signups')}</h2>
-          <Table head={[t('month'), t('count')]} rows={signups.map((s) => [s._id, s.n])} empty={t('none')} />
-        </section>
-        <section className="rounded-2xl border border-line bg-surface p-5">
-          <h2 className="mb-3 font-display text-lg font-bold">{t('revenue')}</h2>
-          <Table head={[t('month'), t('sales'), t('amount')]} rows={revenue.map((r) => [r._id.m, r.n, money(r.total, r._id.c)])} empty={t('none')} />
-          <p className="mt-2 text-xs text-muted">{t('testExcluded')}</p>
-        </section>
-        <section className="rounded-2xl border border-line bg-surface p-5">
-          <h2 className="mb-3 font-display text-lg font-bold">{t('countries')}</h2>
-          <Table head={[t('country'), t('sales')]} rows={countries.map((c) => [c._id || '—', c.n])} empty={t('none')} />
-        </section>
-      </div>
-    </div>
+
+      <Card title="De l’inscription au paiement" hint="Sans les comptes administrateurs.">
+        <ol className="flex flex-col gap-3">
+          {steps.map((s) => (
+            <li key={s.label} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 sm:grid-cols-[200px_1fr_90px]">
+              <span className="text-sm font-medium">{s.label}</span>
+              <span className="tabular text-end text-sm sm:order-3">
+                <strong>{s.n}</strong> <span className="text-muted">{pct(s.n, steps[0].n)}</span>
+              </span>
+              <span aria-hidden className="col-span-2 h-3 overflow-hidden rounded-full bg-line/60 sm:col-span-1">
+                <span className="block h-full rounded-full bg-primary" style={{ width: `${steps[0].n ? (s.n / steps[0].n) * 100 : 0}%` }} />
+              </span>
+            </li>
+          ))}
+        </ol>
+        {worst && worst.lost > 0 && (
+          <p className="mt-5 rounded-xl bg-primary-soft px-4 py-3 text-sm text-primary-ink">
+            Le plus gros blocage : <strong>{worst.lost}</strong> {worst.lost > 1 ? 'personnes s’arrêtent' : 'personne s’arrête'} entre « {worst.from.label} » et « {worst.to.label} ».{' '}
+            <Link href="/admin/users" className="font-semibold underline">
+              Voir qui
+            </Link>
+          </p>
+        )}
+      </Card>
+
+      <Card title="Mes tâches">
+        <TaskForm placeholder="Ajouter une tâche" />
+        {tasks.length > 0 && (
+          <ul className="mt-4 divide-y divide-line">
+            {tasks.map((x) => (
+              <li key={String(x._id)} className="flex items-center justify-between gap-4 py-3">
+                <span>
+                  {x.text}
+                  {x.dueAt && <span className={`block text-sm ${x.dueAt <= now ? 'font-semibold text-warn' : 'text-muted'}`}>Pour le {dateFr(x.dueAt)}</span>}
+                </span>
+                <TaskButtons id={String(x._id)} isTask />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+    </>
   );
 }

@@ -1,6 +1,7 @@
 import 'server-only';
 import { publisherLine } from './brand';
 import { env } from './env';
+import { logSystemEvent } from '@/models/SystemEvent';
 
 type Email = { to: string; subject: string; html: string; text: string; replyTo?: string; attachments?: { filename: string; content: Buffer }[]; headers?: Record<string, string> };
 
@@ -25,7 +26,13 @@ export async function sendEmail({ to, subject, html, text, replyTo, attachments,
       headers,
     }),
   });
-  if (!res.ok) throw new Error(`Resend error ${res.status}: ${await res.text()}`);
+  if (!res.ok) {
+    const error = `Resend error ${res.status}: ${await res.text()}`;
+    // Shown in Admin → Santé (the provider's message can quote an address: it is masked)
+    await logSystemEvent({ kind: 'email', ok: false, error: error.replace(/[^\s"'<>@]+@[^\s"'<>]+/g, '•••') });
+    throw new Error(error);
+  }
+  await logSystemEvent({ kind: 'email', ok: true });
 }
 
 
@@ -139,6 +146,24 @@ export function reviewConfirmEmail(locale: string | null | undefined, to: string
   const c = reviewCopy[langOf(locale)];
   const body = c.body.replace('{kit}', kitName);
   return { to, subject: c.subject, html: layout(c.title, body, { label: c.button, url }, c.footer, langOf(locale)), text: `${c.title}\n\n${body}\n\n${url}\n\n${c.footer}` };
+}
+
+/** Personal message written by the admin to one user: plain paragraphs, no button, replies go to the admin. */
+export function personalEmail({ to, lang, subject, body, replyTo, unsubscribe }: { to: string; lang: 'fr' | 'en' | 'ar'; subject: string; body: string; replyTo: string; unsubscribe: string }): Email {
+  const dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const stop = { fr: 'Ne plus recevoir nos messages', en: 'Stop receiving our messages', ar: 'إيقاف رسائلنا' }[lang];
+  const html = body
+    .split(/\n{2,}/)
+    .map((p) => `<p style="margin:0 0 16px">${escapeHtml(p).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" style="color:#4d7c0f">${u}</a>`).replace(/\n/g, '<br>')}</p>`)
+    .join('');
+  return {
+    to,
+    subject,
+    replyTo,
+    html: `<!doctype html><html lang="${lang}" dir="${dir}"><body dir="${dir}" style="margin:0;padding:24px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#0f172a"><div style="max-width:560px">${html}<p style="font-size:12px;color:#64748b;margin:28px 0 0">${escapeHtml(publisherLine(lang))} · <a href="${escapeHtml(unsubscribe)}" style="color:#64748b">${stop}</a></p></div></body></html>`,
+    text: `${body}\n\n${publisherLine(lang)}\n${stop}: ${unsubscribe}`,
+    headers: { 'List-Unsubscribe': `<${unsubscribe}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+  };
 }
 
 // ── Onboarding series (sent by the daily cron; one-click unsubscribe) ──────────────────────

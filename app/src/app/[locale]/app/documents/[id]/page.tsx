@@ -58,6 +58,8 @@ export default async function DocumentPage({ params }: PageProps<'/[locale]/app/
   const payable = doc.type === 'invoice' || doc.type === 'deposit_invoice';
   const platform = einvoicingProvider();
 
+  const actions = <DocumentActions id={id} type={doc.type} status={doc.status} typeLabel={typeLabel} clientId={doc.clientId ?? undefined} />;
+
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
       <Link href="/app/documents" className="text-sm text-muted hover:text-ink">
@@ -72,7 +74,8 @@ export default async function DocumentPage({ params }: PageProps<'/[locale]/app/
       {doc.precedingInvoice?.number && <p className="text-sm text-muted">{t('view.creditFor', { number: doc.precedingInvoice.number })}</p>}
       {doc.convertedFromId && <p className="text-sm text-muted">{t('view.convertedFrom')}</p>}
 
-      <DocumentActions id={id} type={doc.type} status={doc.status} typeLabel={typeLabel} />
+      {/* A draft is there to be issued, an issued document to be sent */}
+      {isDraft && actions}
       <SharePanel
         id={id}
         isDraft={isDraft}
@@ -83,6 +86,7 @@ export default async function DocumentPage({ params }: PageProps<'/[locale]/app/
         emailMessage={fillTemplate(tDoc.raw('emailBody') as string)}
         whatsappTemplate={fillTemplate(tDoc.raw('whatsapp') as string)}
       />
+      {!isDraft && actions}
 
       {isDraft ? (
         <>
@@ -92,22 +96,21 @@ export default async function DocumentPage({ params }: PageProps<'/[locale]/app/
         </>
       ) : (
         <>
-          <p className="text-sm text-muted">{t('view.locked')}</p>
+          {payable && (
+            <PaymentsPanel
+              id={id}
+              currency={doc.currency}
+              payments={plain(doc.payments)}
+              amountDue={doc.amountDue ?? 0}
+              canAdd={['issued', 'sent'].includes(doc.status)}
+              today={isoDay(today)}
+            />
+          )}
           <MarginPanel type={doc.type} currency={doc.currency} lines={doc.lines.map((l) => ({ qty: l.qty, net: l.net, unitCost: l.unitCost ?? undefined }))} />
           {platform && ['invoice', 'credit_note', 'deposit_invoice'].includes(doc.type) && (
             <EInvoicePanel id={id} provider={platform.name} lifecycle={plain(doc.einvoice?.lifecycle ?? [])} />
           )}
-          {payable && (
-            <RecurringPanel
-              id={id}
-              isPro={await hasActivePro(user.id)}
-              active={await Recurrence.findOne({ userId: user.id, sourceId: id, active: true })
-                .lean()
-                .then((r) => (r ? { id: String(r._id), frequency: r.frequency, nextDate: new Date(r.nextDate).toISOString(), createdCount: r.createdCount ?? 0 } : null))}
-              defaultStart={isoDay(nextOccurrence(doc.issueDate > today ? doc.issueDate : today, 'monthly'))}
-            />
-          )}
-          {payable && (
+          {payable && doc.status !== 'paid' && doc.status !== 'cancelled' && (
             <RemindersPanel
               id={id}
               isPro={await hasActivePro(user.id)}
@@ -119,17 +122,18 @@ export default async function DocumentPage({ params }: PageProps<'/[locale]/app/
               next={upcomingReminder(doc.dueDate, (doc.reminders?.sent ?? []).map((s) => s.step ?? 0))?.toISOString() ?? null}
             />
           )}
+          <DocumentView doc={view} />
           {payable && (
-            <PaymentsPanel
+            <RecurringPanel
               id={id}
-              currency={doc.currency}
-              payments={plain(doc.payments)}
-              amountDue={doc.amountDue ?? 0}
-              canAdd={['issued', 'sent'].includes(doc.status)}
-              today={isoDay(today)}
+              isPro={await hasActivePro(user.id)}
+              active={await Recurrence.findOne({ userId: user.id, sourceId: id, active: true })
+                .lean()
+                .then((r) => (r ? { id: String(r._id), frequency: r.frequency, nextDate: new Date(r.nextDate).toISOString(), createdCount: r.createdCount ?? 0 } : null))}
+              defaultStart={isoDay(nextOccurrence(doc.issueDate > today ? doc.issueDate : today, 'monthly'))}
             />
           )}
-          <DocumentView doc={view} />
+          <p className="text-center text-sm text-muted">{t('view.locked')}</p>
         </>
       )}
     </div>

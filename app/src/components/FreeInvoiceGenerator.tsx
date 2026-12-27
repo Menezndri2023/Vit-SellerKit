@@ -1,12 +1,12 @@
 'use client';
 
-import { cloneElement, useEffect, useId, useMemo, useState } from 'react';
+import { cloneElement, useEffect, useId, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { track } from '@vercel/analytics';
 import { Link } from '@/i18n/navigation';
-import { countryOptions, countryRules, localized } from '@/lib/countries';
+import { countryRules, localized, type CountryOption } from '@/lib/countries';
+import { FREE_INVOICE_KEY as STORAGE_KEY } from '@/lib/documents/free-invoice-import';
 import { computeTotals } from '@/lib/documents/totals';
-import { fmtLocale } from '@/lib/intl';
 import { CURRENCY_OPTIONS, formatMinor, parseAmount } from '@/lib/money';
 
 type Party = { name: string; line1: string; postalCode: string; city: string; country: string; email: string; phone: string; ids: Record<string, string> };
@@ -26,7 +26,6 @@ type State = {
   operation: 'goods' | 'services' | 'mixed';
 };
 
-const STORAGE_KEY = 'margokit-free-invoice';
 const MAX_LINES = 30;
 const control =
   'h-12 w-full rounded-xl border border-line bg-surface px-4 text-base text-ink outline-none transition focus:border-primary-ink focus:ring-2 focus:ring-primary/40';
@@ -62,16 +61,16 @@ function nextNumber(n: string): string {
   return `${m[1]}${String(Number(m[2]) + 1).padStart(m[2].length, '0')}${m[3]}`;
 }
 
-export default function FreeInvoiceGenerator({ country }: { country: string }) {
+export default function FreeInvoiceGenerator({ country, countries }: { country: string; countries: CountryOption[] }) {
   const t = useTranslations('freeInvoice');
   const locale = useLocale();
   const [s, setS] = useState<State>(() => initialState(locale, country));
   const [status, setStatus] = useState<'idle' | 'busy' | 'done' | 'error' | 'limited'>('idle');
   const [badLine, setBadLine] = useState<number | null>(null);
-  const countries = useMemo(() => countryOptions(fmtLocale(locale)), [locale]);
   const uid = useId();
 
-  // The seller's details, document settings and last number are remembered on this device only
+  // The seller's details, document settings and last number are remembered on this device only.
+  // `last` (the whole invoice) is there to continue it after signing up (components/app/ResumeInvoice)
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
@@ -137,7 +136,7 @@ export default function FreeInvoiceGenerator({ country }: { country: string }) {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ seller: s.seller, currency: s.currency, lang: s.lang, number: s.number }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ seller: s.seller, currency: s.currency, lang: s.lang, number: s.number, last: s }));
     } catch {}
     track('free_invoice_download', { type: s.type, lang: s.lang, country: s.seller.country });
     setStatus('done');

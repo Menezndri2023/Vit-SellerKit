@@ -17,6 +17,7 @@ test('recurring invoice: Pro only, scheduled from an issued invoice, the daily j
   const sourceId = invoiceUrl.split('/').pop()!;
   await page.getByRole('button', { name: /Émettre/ }).click();
   const panel = page.locator('section', { has: page.getByRole('heading', { name: 'Facture récurrente' }) });
+  await panel.getByRole('heading', { name: 'Facture récurrente' }).click();
   await expect(panel.getByText('Fonction Pro.')).toBeVisible();
 
   // Pro
@@ -24,6 +25,7 @@ test('recurring invoice: Pro only, scheduled from an issued invoice, the daily j
   const user = await db.db().collection('user').findOne({ email });
   await db.db().collection('subscriptions').insertOne({ userId: String(user!._id), plan: 'manual', provider: 'manual', status: 'active', expiresAt: null, startsAt: new Date(), remindersSent: [] });
   await page.reload();
+  await panel.getByRole('heading', { name: 'Facture récurrente' }).click();
   await panel.getByLabel('Fréquence').selectOption('monthly');
   await panel.getByRole('button', { name: 'Programmer' }).click();
   await expect(panel.getByText(/Chaque mois · prochain brouillon le .* · aucun brouillon créé/)).toBeVisible();

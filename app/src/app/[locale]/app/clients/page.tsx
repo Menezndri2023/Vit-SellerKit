@@ -49,7 +49,7 @@ export default async function ClientsPage({ params, searchParams }: PageProps<'/
         </>
       ) : (
         <>
-          <SearchBox placeholder={t('title')} defaultValue={query} />
+          <SearchBox placeholder={t('search')} defaultValue={query} />
           {clients.length === 0 ? (
             <p className="text-muted">{t('noResults')}</p>
           ) : (

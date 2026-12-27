@@ -105,7 +105,8 @@
     "menu": "Main menu",
     "newInvoice": "+ New invoice",
     "groupSell": "Sell",
-    "groupMoney": "Money"
+    "groupMoney": "Money",
+    "packs": "Seller packs"
   },
   "landing": {
     "calcTitle": "Your real profit, in 10 seconds",
@@ -253,7 +254,14 @@
     "checklistProgress": "{done} of {total}",
     "step4Title": "Online payment",
     "step4Text": "Your PayPal email: clients pay from the invoice, and it’s marked paid on its own.",
-    "step4Cta": "Turn on"
+    "step4Cta": "Turn on",
+    "resumeTitle": "Your invoice for {client} is waiting",
+    "resumeTitleNoName": "Your invoice is waiting",
+    "resumeText": "We bring in your details, your client and your lines from the generator: just check it and issue it.",
+    "resumeCta": "Continue my invoice",
+    "resumeDismiss": "No thanks",
+    "resumeError": "This invoice could not be brought in. You can create a new one.",
+    "nextStep": "Next step"
   },
   "footer": {
     "tagline": "Know what you really keep.",
@@ -264,7 +272,9 @@
     "about": "About",
     "guides": "Guides",
     "cookies": "Cookies",
-    "invoiceGenerator": "Free invoice generator"
+    "invoiceGenerator": "Free invoice generator",
+    "packs": "Seller packs",
+    "calculator": "Profit calculator"
   },
   "calcCta": {
     "packTitle": "Track this on every order, automatically",
@@ -422,7 +432,10 @@
     "tabDocuments": "Documents",
     "tabPayment": "Payment",
     "tabReminders": "Reminders",
-    "tabAccount": "Account"
+    "tabAccount": "Account",
+    "backToDraft": "Once saved, go back to your draft",
+    "addLink": "+ Add a payment link",
+    "addRate": "+ Add a rate"
   },
   "clients": {
     "title": "Clients",
@@ -450,7 +463,11 @@
     "notes": "Private notes",
     "notesHint": "Only you can see them.",
     "countLabel": "{count, plural, one {# client} other {# clients}}",
-    "noResults": "No client matches your search."
+    "noResults": "No client matches your search.",
+    "search": "Search clients",
+    "who": "The client",
+    "more": "More details",
+    "moreHint": "Phone, language, currency, delivery address… optional."
   },
   "products": {
     "title": "Products & services",
@@ -472,7 +489,8 @@
     "perUnit": "per {unit}",
     "unitCost": "Cost price (excl. tax)",
     "unitCostHint": "What one unit costs you (purchase, production). Only you see it: never on your documents. Used to show what you keep.",
-    "unitMargin": "Margin {pct} %"
+    "unitMargin": "Margin {pct} %",
+    "search": "Search items"
   },
   "documents": {
     "title": "Documents",
@@ -578,7 +596,8 @@
       "warningsTitle": "Worth checking",
       "convertedFrom": "Created from a quote",
       "creditFor": "Credit note for {number}",
-      "issueAnyway": "Issue anyway"
+      "issueAnyway": "Issue anyway",
+      "fix": "Fix"
     },
     "compliance": {
       "noProfile": "Fill in your business details in Settings first.",
@@ -624,7 +643,8 @@
         "other": "Other",
         "paypal": "PayPal (online)"
       }
-    }
+    },
+    "search": "Search a number or a client"
   },
   "doc": {
     "quote": "Quote",
@@ -715,7 +735,8 @@
     "facturx": "Factur-X (PDF)",
     "ubl": "UBL / Peppol (XML)",
     "einvoiceHint": "Structured e-invoice formats (EN 16931): upload them to your approved e-invoicing platform or send them through Peppol.",
-    "einvoiceError": "This document can’t be exported yet:"
+    "einvoiceError": "This document can’t be exported yet:",
+    "einvoiceFormats": "E-invoice formats"
   },
   "share": {
     "button": "Share my result",
@@ -1295,7 +1316,7 @@
     "opServices": "Services",
     "opGoods": "Goods",
     "opMixed": "Goods and services",
-    "remembered": "Your details stay on this device to save time next time.",
+    "remembered": "Your details and last invoice stay on this device, to save time next time.",
     "kindBusiness": "A business",
     "kindIndividual": "An individual",
     "items": "Items",
@@ -1448,5 +1469,28 @@
     "cardText": "New features, tips and offers: 1 to 2 emails per month, one-click unsubscribe.",
     "cardYes": "Yes, subscribe",
     "cardNo": "No thanks"
+  },
+  "packs": {
+    "metaTitle": "Google Sheets for online sellers: Tracker and Seller Pack — Margokit",
+    "metaDescription": "Track your orders, stock, ads and real profit in Google Sheets. English, French and Morocco versions, one-time payment.",
+    "title": "Google Sheets tools for online sellers",
+    "subtitle": "Selling on Instagram, TikTok, WhatsApp or cash on delivery? See what you really keep, order by order.",
+    "discover": "Discover: {name}",
+    "notSure": "Not sure yet?",
+    "tryCalculator": "Work out your margin first, for free",
+    "breadcrumb": "Seller packs",
+    "buy": "Buy · {price}",
+    "payLocal": "Card declined? Pay another way",
+    "reassure": "One-time payment · 14-day refund · Free Google account",
+    "sample": "Preview of the file with its sample data.",
+    "included": "What you get",
+    "how": "How it works",
+    "how1": "You pay on Gumroad and get the link right away.",
+    "how2": "You click “Make a copy”: the file lands in your Google Drive.",
+    "how3": "You replace the sample data with yours.",
+    "reviews": "What sellers say",
+    "faq": "Frequently asked questions",
+    "final": "{tabs} connected tabs, 3 versions, one-time payment.",
+    "guideCta": "See the Google Sheets tools"
   }
 }

@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import StatusBadge from '@/components/documents/StatusBadge';
 import { NewsletterCard } from '@/components/newsletter/NewsletterChoice';
 import ReferralCard from '@/components/referral/ReferralCard';
+import ResumeInvoice from '@/components/app/ResumeInvoice';
 import { Link } from '@/i18n/navigation';
 import { connectDb } from '@/lib/db';
 import { todayIn } from '@/lib/documents/service';
@@ -50,6 +51,9 @@ export default async function Dashboard({ params }: PageProps<'/[locale]/app'>) 
     newsletterOf(user.id),
   ]);
 
+  // A draft has no buyer snapshot yet: its name comes from the client record
+  const names = new Map((await Client.find({ userId: user.id, _id: { $in: recent.map((d) => d.clientId).filter(Boolean) } }).select('name').lean()).map((c) => [String(c._id), c.name]));
+  const buyerOf = (d: (typeof recent)[number]) => d.buyer?.name ?? names.get(d.clientId ?? '');
   const onlinePayments = paypalConfigured();
   const hasPaypal = Boolean(profile?.onlinePayments?.paypalEmail);
   const steps = [
@@ -75,23 +79,26 @@ export default async function Dashboard({ params }: PageProps<'/[locale]/app'>) 
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-3xl font-bold">{t('welcome', { name: user.name.split(' ')[0] })}</h1>
           <p className="mt-1 text-muted">{t('dashboardSubtitle')}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/app/expenses/new" className="grid h-11 place-items-center rounded-xl border border-line bg-surface px-4 font-semibold hover:bg-bg">
-            {t('newExpense')}
+        {/* Phones: the main action first and full width */}
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-row-reverse">
+          <Link href="/app/documents/new?type=invoice" className="col-span-2 grid h-12 place-items-center rounded-xl bg-primary px-5 font-semibold text-on-primary hover:brightness-95 sm:h-11">
+            {tDocs('newInvoice')}
           </Link>
           <Link href="/app/documents/new?type=quote" className="grid h-11 place-items-center rounded-xl border border-line bg-surface px-4 font-semibold hover:bg-bg">
             {tDocs('newQuote')}
           </Link>
-          <Link href="/app/documents/new?type=invoice" className="grid h-11 place-items-center rounded-xl bg-primary px-4 font-semibold text-on-primary hover:brightness-95">
-            {tDocs('newInvoice')}
+          <Link href="/app/expenses/new" className="grid h-11 place-items-center rounded-xl border border-line bg-surface px-4 font-semibold hover:bg-bg">
+            {t('newExpense')}
           </Link>
         </div>
       </div>
+
+      {issuedCount === 0 && <ResumeInvoice />}
 
       {showChecklist && (
         // Getting started, ticked from real data
@@ -101,7 +108,7 @@ export default async function Dashboard({ params }: PageProps<'/[locale]/app'>) 
               <h2 id="getting-started" className="font-display text-xl font-bold">
                 {t('checklistTitle')}
               </h2>
-              <p className="mt-1 max-w-xl text-sm text-muted">{t('checklistText')}</p>
+              {doneCount === 0 && <p className="mt-1 max-w-xl text-sm text-muted">{t('checklistText')}</p>}
             </div>
             <div className="flex items-center gap-3 text-sm font-semibold">
               <span>{t('checklistProgress', { done: doneCount, total: steps.length })}</span>
@@ -110,22 +117,25 @@ export default async function Dashboard({ params }: PageProps<'/[locale]/app'>) 
               </span>
             </div>
           </div>
-          <ol className={`mt-5 grid gap-3 sm:grid-cols-2 ${steps.length > 3 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+          {/* Done steps shrink to one line: only the next one asks for attention */}
+          <ol className="mt-4 flex flex-col divide-y divide-line">
             {steps.map((step, i) => {
               const next = !step.done && steps.findIndex((x) => !x.done) === i;
               return (
-                <li key={step.key} className={`flex flex-col rounded-xl p-4 ${step.done ? 'bg-primary-soft' : next ? 'border-2 border-ink' : 'border border-line'}`}>
-                  <span className="flex items-center gap-2 text-sm font-semibold">
-                    <span aria-hidden className={`grid size-6 shrink-0 place-items-center rounded-full text-xs ${step.done ? 'bg-primary-ink text-surface' : next ? 'bg-primary text-on-primary' : 'bg-line text-ink'}`}>
-                      {step.done ? '✓' : i + 1}
-                    </span>
-                    <span className={step.done ? 'text-primary-ink' : ''}>{t(`${step.key}Title`)}</span>
-                    {step.done && <span className="sr-only"> — {t('stepDone')}</span>}
+                <li key={step.key} className="flex items-center gap-3 py-3">
+                  <span aria-hidden className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold ${step.done ? 'bg-primary-soft text-primary-ink' : next ? 'bg-primary text-on-primary' : 'bg-line text-ink'}`}>
+                    {step.done ? '✓' : i + 1}
                   </span>
-                  <span className="mt-1 flex-1 text-sm text-muted">{t(`${step.key}Text`)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className={`block font-semibold ${step.done ? 'text-muted' : ''}`}>
+                      {t(`${step.key}Title`)}
+                      {step.done && <span className="sr-only"> — {t('stepDone')}</span>}
+                    </span>
+                    {next && <span className="mt-0.5 block text-sm text-muted">{t(`${step.key}Text`)}</span>}
+                  </span>
                   {!step.done && (
-                    <Link href={step.href} className="mt-3 text-sm font-semibold text-primary-ink hover:underline">
-                      {t(`${step.key}Cta`)} <span className="inline-block rtl:-scale-x-100">→</span>
+                    <Link href={step.href} className={`shrink-0 text-sm font-semibold ${next ? 'rounded-xl bg-primary px-4 py-2.5 text-on-primary hover:brightness-95' : 'text-primary-ink hover:underline'}`}>
+                      {t(`${step.key}Cta`)}
                     </Link>
                   )}
                 </li>
@@ -135,29 +145,32 @@ export default async function Dashboard({ params }: PageProps<'/[locale]/app'>) 
         </section>
       )}
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Four zeros teach nothing: the figures appear with the first document */}
+      {issuedCount > 0 && (
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {tiles.map((tile) => (
-          <Link key={tile.label} href={tile.href} className="flex flex-col rounded-2xl border border-line bg-surface p-5 hover:border-primary-ink">
+          <Link key={tile.label} href={tile.href} className="flex flex-col rounded-2xl border border-line bg-surface p-4 hover:border-primary-ink sm:p-5">
             <p className="text-sm text-muted">{tile.label}</p>
             {tile.value.length ? (
               tile.value.map((v) => (
-                <p key={v} className={`tabular mt-1 font-display text-2xl font-extrabold ${tile.alert ? 'text-loss' : ''}`}>
+                <p key={v} className={`tabular mt-1 font-display text-xl sm:text-2xl font-extrabold ${tile.alert ? 'text-loss' : ''}`}>
                   {v}
                 </p>
               ))
             ) : (
-              <p className="tabular mt-1 font-display text-2xl font-extrabold text-muted/60">0</p>
+              <p className="tabular mt-1 font-display text-xl sm:text-2xl font-extrabold text-muted/60">0</p>
             )}
             {tile.hint && <p className="mt-1 text-xs text-muted">{tile.hint}</p>}
           </Link>
         ))}
         {/* What the seller keeps: invoiced − costs − expenses (revenue page) */}
-        <Link href="/app/revenue" className="flex flex-col rounded-2xl bg-slate-900 p-5 text-white hover:ring-2 hover:ring-primary">
+        <Link href="/app/revenue" className="flex flex-col rounded-2xl bg-slate-900 p-4 text-white sm:p-5 hover:ring-2 hover:ring-primary">
           <p className="text-sm text-slate-300">{td('profitYear', { year: today.getUTCFullYear() })}</p>
-          <p className="tabular mt-1 font-display text-2xl font-extrabold text-primary">{profit ?? '—'}</p>
+          <p className="tabular mt-1 font-display text-xl sm:text-2xl font-extrabold text-primary">{profit ?? '—'}</p>
           <p className="mt-1 text-xs text-slate-300">{profit ? td('profitHint') : td('profitEmpty')}</p>
         </Link>
       </section>
+      )}
 
       {onlinePayments && !hasPaypal && !showChecklist && (
         <aside className="flex flex-col gap-3 rounded-2xl border border-primary/50 bg-primary-soft p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -167,9 +180,6 @@ export default async function Dashboard({ params }: PageProps<'/[locale]/app'>) 
           </Link>
         </aside>
       )}
-
-      {/* Asked once to accounts that never chose (sign-up box came later, or Google sign-up) */}
-      {!newsletter && <NewsletterCard />}
 
       {issuedCount > 0 && (
         <Link href="/app/revenue" className="-mt-2 self-end text-sm font-semibold text-primary-ink hover:underline">
@@ -189,11 +199,11 @@ export default async function Dashboard({ params }: PageProps<'/[locale]/app'>) 
             {recent.map((d) => (
               <li key={String(d._id)}>
                 <Link href={`/app/documents/${d._id}`} className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-bg">
-                  <span className="min-w-0 truncate">
-                    <span className="text-xs font-medium uppercase text-muted">{tDocs(`types.${d.type}`)}</span> <strong>{d.number ?? tDocs('draftLabel')}</strong>
-                    {d.buyer?.name ? <span className="text-muted"> · {d.buyer.name}</span> : null}
+                  <span className="min-w-0">
+                    <strong className="block truncate">{buyerOf(d) ?? tDocs(`types.${d.type}`)}</strong>
+                    <span className="block truncate text-sm text-muted">{[buyerOf(d) && tDocs(`types.${d.type}`), d.number].filter(Boolean).join(' ')}</span>
                   </span>
-                  <span className="flex items-center gap-3">
+                  <span className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-3">
                     <span className="tabular font-semibold">{formatMinor(d.totals?.totalInclTax ?? 0, d.currency, locale)}</span>
                     <StatusBadge status={displayStatus(d, today)} />
                   </span>
@@ -204,7 +214,8 @@ export default async function Dashboard({ params }: PageProps<'/[locale]/app'>) 
         </section>
       )}
 
-      {issuedCount > 0 && <ReferralCard userId={user.id} />}
+      {/* One request at a time: the newsletter question (once), then the referral */}
+      {!newsletter ? <NewsletterCard /> : issuedCount > 0 && <ReferralCard userId={user.id} />}
 
       {/* Asked once the user has really used it */}
       {issuedCount >= 3 && (

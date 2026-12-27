@@ -9,6 +9,7 @@ export function SearchBox({ placeholder, defaultValue }: { placeholder: string; 
         name="q"
         defaultValue={defaultValue}
         placeholder={placeholder}
+        aria-label={placeholder}
         maxLength={100}
         className="h-11 w-full rounded-xl border border-line bg-surface px-4 text-base outline-none focus:border-primary-ink focus:ring-2 focus:ring-primary/40"
       />

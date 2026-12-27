@@ -4,6 +4,7 @@ import { ObjectId } from 'mongodb';
 import { redirect } from '@/i18n/navigation';
 import { connectDb, mongoClient } from '@/lib/db';
 import { actionUser } from '@/lib/session';
+import { AdminTask } from '@/models/AdminTask';
 import { AuditLog } from '@/models/AuditLog';
 import { BusinessProfile } from '@/models/BusinessProfile';
 import { Client } from '@/models/Client';
@@ -36,6 +37,7 @@ export async function deleteAccount(_prev: DeleteState, form: FormData): Promise
     Document.deleteMany({ userId }),
     Subscription.deleteMany({ userId }),
     AuditLog.deleteMany({ userId }),
+    AdminTask.deleteMany({ userId }),
     Review.deleteMany({ $or: [{ userId }, { email: user.email.toLowerCase() }] }),
   ]);
   const db = mongoClient().db();

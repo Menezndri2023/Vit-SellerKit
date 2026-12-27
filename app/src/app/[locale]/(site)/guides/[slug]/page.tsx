@@ -35,7 +35,7 @@ export default async function GuidePage({ params }: PageProps<'/[locale]/guides/
     redirect({ href: `/guides/${other.text[lang].slug}`, locale: lang });
   }
   setRequestLocale(locale);
-  const t = await getTranslations('guides');
+  const [t, tPacks] = await Promise.all([getTranslations('guides'), getTranslations('packs')]);
   const tx = g!.text[lang];
   const site = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/$/, '');
   const url = `${site}/${lang}/guides/${tx.slug}`;
@@ -100,6 +100,11 @@ export default async function GuidePage({ params }: PageProps<'/[locale]/guides/
         <Link href={tx.cta.href} className="mt-4 inline-grid h-12 place-items-center rounded-xl bg-primary px-6 font-semibold text-on-primary hover:brightness-95">
           {tx.cta.label}
         </Link>
+        {g!.id === 'profit-margin' && (
+          <Link href="/packs" className="ms-4 mt-4 inline-block font-semibold underline">
+            {tPacks('guideCta')}
+          </Link>
+        )}
       </div>
     </article>
   );

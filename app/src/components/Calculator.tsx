@@ -39,9 +39,18 @@ export default function Calculator({ initial }: { initial: CalculatorState }) {
   const sym = currencySymbol(s.cur, locale);
 
   // Keep the URL in sync so any result can be shared as a link
+  // (only once something changed: writing it on load could cancel a click on a link or a language)
+  const first = useRef(s);
   useEffect(() => {
+    if (s === first.current) return;
     const id = setTimeout(() => window.history.replaceState(null, '', `?${toQuery(s)}`), 300);
-    return () => clearTimeout(id);
+    // Leaving through a link right after a change: writing the URL then would cancel that navigation
+    const leave = (e: MouseEvent) => (e.target as Element | null)?.closest?.('a') && clearTimeout(id);
+    document.addEventListener('click', leave, true);
+    return () => {
+      clearTimeout(id);
+      document.removeEventListener('click', leave, true);
+    };
   }, [s]);
 
   const set = (field: NumberField) => (value: number) =>
@@ -52,6 +61,8 @@ export default function Calculator({ initial }: { initial: CalculatorState }) {
     setS((prev) => (preset ? { ...prev, pl, pf: preset.platformPct, ff: preset.platformFixed, pay: preset.paymentPct } : { ...prev, pl }));
   };
 
+  const shareUrl = () => `${window.location.origin}${window.location.pathname}?${toQuery(s)}`;
+
   async function share() {
     setShareState('working');
     track('share_result', { status: results?.status ?? 'invalid' });
@@ -60,7 +71,7 @@ export default function Calculator({ initial }: { initial: CalculatorState }) {
       if (!res.ok) throw new Error(String(res.status));
       const file = new File([await res.blob()], 'margokit-profit.png', { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], text: window.location.href }).catch(() => undefined);
+        await navigator.share({ files: [file], text: shareUrl() }).catch(() => undefined);
       } else {
         const url = URL.createObjectURL(file);
         const a = Object.assign(document.createElement('a'), { href: url, download: file.name });
@@ -74,7 +85,7 @@ export default function Calculator({ initial }: { initial: CalculatorState }) {
   }
 
   async function copyLink() {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(shareUrl());
     track('copy_link');
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);

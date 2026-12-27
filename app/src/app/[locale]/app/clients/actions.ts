@@ -9,6 +9,13 @@ import { actionUser } from '@/lib/session';
 import { clientSchema } from '@/lib/validation';
 import { Client } from '@/models/Client';
 
+/** Where a client created from the document editor goes back to. Only known values: never a free URL. */
+function editorPath(returnTo: string, clientId: string): string | null {
+  const back = `client=${clientId}&restore=1`;
+  if (['invoice', 'quote', 'deposit_invoice'].includes(returnTo)) return `/app/documents/new?type=${returnTo}&${back}`;
+  return /^[0-9a-f]{24}$/.test(returnTo) ? `/app/documents/${returnTo}?${back}` : null;
+}
+
 export async function saveClient(_prev: FormState, form: FormData): Promise<FormState> {
   const user = await actionUser();
   const id = String(form.get('id') ?? '');
@@ -22,8 +29,13 @@ export async function saveClient(_prev: FormState, form: FormData): Promise<Form
     // userId in the filter: a user can only ever update their own clients
     const res = await Client.updateOne({ _id: id, userId: user.id }, { $set: parsed.data, ...(parsed.data.deliveryAddress ? {} : { $unset: { deliveryAddress: 1 } }) }, { runValidators: true });
     if (res.matchedCount === 0) return { errors: { _form: 'notFound' } };
+    // Opened from a draft to complete a missing detail: back to that draft
+    const returnTo = String(form.get('returnTo') ?? '');
+    if (/^[0-9a-f]{24}$/.test(returnTo)) redirect({ href: `/app/documents/${returnTo}`, locale });
   } else {
-    await Client.create({ ...parsed.data, userId: user.id });
+    const created = await Client.create({ ...parsed.data, userId: user.id });
+    const back = editorPath(String(form.get('returnTo') ?? ''), String(created._id));
+    if (back) redirect({ href: back, locale });
   }
   redirect({ href: '/app/clients', locale });
   return { ok: true };

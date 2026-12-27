@@ -29,13 +29,14 @@ export default async function NewDocumentPage({ params, searchParams }: PageProp
     dueDate: type === 'quote' ? undefined : isoDay(addDays(today, data.defaults.paymentTermsDays)),
     validUntil: type === 'quote' ? isoDay(addDays(today, 30)) : undefined,
     currency: data.defaults.currency,
-    docLocale: (data.defaults.docLocale ?? locale) as DocLocale,
+    // Same fallback as the settings form (documents exist in French, English and Spanish only)
+    docLocale: (data.defaults.docLocale ?? (locale === 'en' ? 'en' : 'fr')) as DocLocale,
     lines: [{ description: '', kind: 'service', qty: '1', unitCode: 'C62', unitPrice: '', discountPct: '0', vatCategory: data.defaults.vatCategory, taxRate: String(data.defaults.taxRate) }],
   };
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
-      <PageHeader title={t('editor.newTitle', { type: t(`types.${type}`).toLowerCase() })} />
+      <PageHeader title={type === 'invoice' ? t('newInvoice') : type === 'quote' ? t('newQuote') : t('editor.newTitle', { type: t(`types.${type}`).toLowerCase() })} />
       <DocumentEditor initial={initial} clients={data.clients} products={data.products} defaults={data.defaults} />
     </div>
   );

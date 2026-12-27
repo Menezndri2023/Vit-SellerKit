@@ -8,7 +8,7 @@ import type { FormState } from '@/lib/forms';
 
 type Props = { id: string; isDraft: boolean; exportable?: boolean; docLang: 'en' | 'fr'; buyerEmail?: string; buyerPhone?: string; emailMessage: string; whatsappTemplate: string };
 
-const btnBase = 'inline-flex h-11 items-center justify-center rounded-xl border px-4 font-medium disabled:opacity-60';
+const btnBase = 'inline-flex h-11 items-center justify-center rounded-xl border px-3 text-center text-sm font-semibold sm:px-4 disabled:opacity-60';
 const btn = `${btnBase} border-line bg-surface hover:bg-bg`;
 const control = 'w-full rounded-xl border border-line bg-surface px-3 text-base outline-none focus:border-primary-ink focus:ring-2 focus:ring-primary/40';
 
@@ -58,7 +58,7 @@ export default function SharePanel({ id, isDraft, exportable, docLang, buyerEmai
   return (
     <section className="rounded-2xl border border-line bg-surface p-5">
       <h2 className="font-display text-lg font-bold">{t('title')}</h2>
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         <a href={`/api/documents/${id}/pdf?download`} className={`${btnBase} border-transparent bg-ink text-bg hover:opacity-90`}>
           {t('pdf')}
         </a>
@@ -83,8 +83,9 @@ export default function SharePanel({ id, isDraft, exportable, docLang, buyerEmai
         </button>
       </div>
       {exportable && (
-        <div className="mt-4 border-t border-line pt-4">
-          <div className="flex flex-wrap gap-2">
+        <details className="mt-4 border-t border-line pt-4">
+          <summary className="cursor-pointer text-sm font-semibold text-primary-ink hover:underline">{t('einvoiceFormats')}</summary>
+          <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" className={btn} onClick={() => void download('facturx')}>
               {t('facturx')}
             </button>
@@ -103,7 +104,7 @@ export default function SharePanel({ id, isDraft, exportable, docLang, buyerEmai
               </ul>
             </div>
           )}
-        </div>
+        </details>
       )}
       <p className="mt-3 text-xs text-muted">
         {t('linkHint')}{' '}

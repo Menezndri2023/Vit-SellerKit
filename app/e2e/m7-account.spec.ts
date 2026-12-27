@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { E2E_URL } from '../playwright.config';
 import { setupBusiness, signUpAndLogin } from './helpers';
 
 test('legal pages, data export and account deletion', async ({ page }) => {
@@ -28,6 +29,6 @@ test('legal pages, data export and account deletion', async ({ page }) => {
 
   // The account is gone
   expect((await page.request.get('/api/account/export')).status()).toBe(401);
-  const login = await page.request.post('/api/auth/sign-in/email', { data: { email, password }, headers: { Origin: 'http://localhost:3100' } });
+  const login = await page.request.post('/api/auth/sign-in/email', { data: { email, password }, headers: { Origin: E2E_URL } });
   expect(login.ok()).toBe(false);
 });

@@ -82,7 +82,7 @@ test('PDF, public link, regenerate, email', async ({ page, browser, context }) =
   // Email with the PDF attached marks the invoice as sent
   await page.getByRole('button', { name: 'Envoyer par e-mail' }).click();
   await expect(page.getByLabel('E-mail du client')).toHaveValue('compta@example.com');
-  await expect(page.getByLabel('Message')).toHaveValue(/Please find attached invoice INV-/);
+  await expect(page.getByLabel('Message')).toHaveValue(/Please find attached invoice FAC-/);
   await page.getByRole('button', { name: 'Envoyer', exact: true }).click();
   await expect(page.getByText('E-mail envoyé ✓')).toBeVisible();
   await expect(page.getByText('Envoyé', { exact: true })).toBeVisible();

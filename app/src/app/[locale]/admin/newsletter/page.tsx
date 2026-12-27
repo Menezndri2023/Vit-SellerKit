@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import NewsletterForm from '@/components/admin/NewsletterForm';
 import { NEWSLETTER_PRESETS } from '@/content/newsletters';
+import { Title } from '@/components/admin/ui';
 import { connectDb, mongoClient } from '@/lib/db';
 import { countAudience } from '@/lib/newsletter';
 import { requireAdmin } from '@/lib/session';
@@ -45,6 +46,7 @@ export default async function AdminNewsletter({ params }: PageProps<'/[locale]/a
 
   return (
     <div className="flex flex-col gap-6">
+      <Title title="Newsletter" subtitle="Seulement à ceux qui ont dit oui." />
       <section className="grid gap-4 sm:grid-cols-3">
         {[
           { label: t('subscribers'), value: all, hint: t('byLang', { fr, en, ar }) },

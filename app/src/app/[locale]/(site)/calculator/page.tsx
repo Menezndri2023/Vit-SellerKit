@@ -4,7 +4,6 @@ import Calculator from '@/components/Calculator';
 import { routing } from '@/i18n/routing';
 import { parseState } from '@/lib/calculator-state';
 import { Link } from '@/i18n/navigation';
-import { links } from '@/lib/links';
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/calculator'>): Promise<Metadata> {
   const { locale } = await params;
@@ -23,7 +22,6 @@ export default async function CalculatorPage({ params, searchParams }: PageProps
   setRequestLocale(locale);
   const t = await getTranslations();
   const initial = parseState(await searchParams, locale);
-  const pack = links.pack();
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 pb-28 pt-4 sm:px-6 lg:pb-12">
@@ -38,15 +36,13 @@ export default async function CalculatorPage({ params, searchParams }: PageProps
           {t('reviews.calcLink')}
         </Link>
       </p>
-      {pack && (
-        <section className="rounded-2xl bg-ink p-6 text-bg sm:p-8">
+      <section className="rounded-2xl bg-ink p-6 text-bg sm:p-8">
           <h2 className="font-display text-2xl font-bold">{t('calcCta.packTitle')}</h2>
           <p className="mt-2 max-w-2xl opacity-80">{t('calcCta.packText')}</p>
-          <a href={pack} target="_blank" rel="noopener" className="mt-6 inline-grid h-12 place-items-center rounded-xl bg-primary px-6 font-semibold text-on-primary hover:brightness-95">
+          <Link href="/packs/seller-pack" className="mt-6 inline-grid h-12 place-items-center rounded-xl bg-primary px-6 font-semibold text-on-primary hover:brightness-95">
             {t('calcCta.packButton')}
-          </a>
+          </Link>
         </section>
-      )}
     </div>
   );
 }

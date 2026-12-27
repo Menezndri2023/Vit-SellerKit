@@ -27,7 +27,7 @@ export default async function ProductsPage({ params, searchParams }: PageProps<'
         <EmptyState title={t('emptyTitle')} text={t('emptyText')} cta={t('new')} href="/app/products/new" />
       ) : (
         <>
-          <SearchBox placeholder={t('title')} defaultValue={query} />
+          <SearchBox placeholder={t('search')} defaultValue={query} />
           {products.length === 0 ? (
             <p className="text-muted">{t('noResults')}</p>
           ) : (

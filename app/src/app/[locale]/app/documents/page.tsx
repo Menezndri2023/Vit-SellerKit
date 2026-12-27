@@ -87,7 +87,7 @@ export default async function DocumentsPage({ params, searchParams }: PageProps<
             </Link>
           ))}
         </div>
-        <SearchBox placeholder={t('title')} defaultValue={q} />
+        <SearchBox placeholder={t('search')} defaultValue={q} />
       </div>
       {docs.length === 0 ? (
         <p className="text-muted">{t('noResults')}</p>
@@ -95,7 +95,7 @@ export default async function DocumentsPage({ params, searchParams }: PageProps<
         <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
           {docs.map((d) => (
             <li key={String(d._id)}>
-              <Link href={`/app/documents/${d._id}`} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-4 hover:bg-bg sm:grid-cols-[160px_1fr_auto_auto]">
+              <Link href={`/app/documents/${d._id}`} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-4 hover:bg-bg sm:grid-cols-[230px_1fr_auto_auto]">
                 <p className="font-semibold">
                   <span className="me-2 text-xs font-medium uppercase text-muted">{t(`types.${d.type}`)}</span>
                   <span className="block whitespace-nowrap sm:inline">{d.number ?? t('draftLabel')}</span>

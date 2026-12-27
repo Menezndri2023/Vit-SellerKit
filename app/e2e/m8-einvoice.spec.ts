@@ -1,5 +1,6 @@
 import { extractXml, Profile, validateXsd } from '@stackforge-eu/factur-x';
 import { expect, test } from '@playwright/test';
+import { E2E_URL } from '../playwright.config';
 import { PDFArray, PDFDict, PDFDocument, PDFName } from 'pdf-lib';
 import { createAndIssueQuote, setupBusiness, signUpAndLogin } from './helpers';
 
@@ -39,6 +40,7 @@ test('Factur-X and UBL exports of an issued invoice', async ({ page, playwright 
 
   await page.getByRole('button', { name: /Émettre/ }).click();
   await expect(page.getByText('Émis', { exact: true })).toBeVisible();
+  await page.getByText('Formats de facture électronique', { exact: true }).click();
   await expect(page.getByRole('button', { name: 'Factur-X (PDF)' })).toBeVisible();
 
   // Factur-X: PDF with embedded, schema-valid CII XML
@@ -53,7 +55,7 @@ test('Factur-X and UBL exports of an issued invoice', async ({ page, playwright 
   expect(baseFonts.some((f) => f.includes('IBMPlexSansArabic'))).toBe(true);
   const { xml, filename } = await extractXml(pdf);
   expect(filename).toBe('factur-x.xml');
-  expect(xml).toMatch(/<ram:ID>INV-\d{4}-001<\/ram:ID>/);
+  expect(xml).toMatch(/<ram:ID>FAC-\d{4}-001<\/ram:ID>/);
   expect(xml).toContain('<ram:GrandTotalAmount>1620.00</ram:GrandTotalAmount>');
   expect(xml).toContain('404833048'); // client SIREN
   expect((await validateXsd(xml, Profile.EN16931)).errors).toEqual([]);
@@ -73,7 +75,7 @@ test('Factur-X and UBL exports of an issued invoice', async ({ page, playwright 
   await expect(page.getByRole('button', { name: 'Factur-X (PDF)' })).toHaveCount(0);
 
   // Without a session, nothing is exported
-  const anon = await playwright.request.newContext({ baseURL: 'http://localhost:3100' });
+  const anon = await playwright.request.newContext({ baseURL: E2E_URL });
   expect((await anon.get(`/api/documents/${id}/ubl`)).status()).toBe(401);
   expect((await anon.get(`/api/documents/${id}/facturx`)).status()).toBe(401);
   await anon.dispose();

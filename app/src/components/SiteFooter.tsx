@@ -30,6 +30,12 @@ export default async function SiteFooter() {
         <Link href="/invoice-generator" className="hover:text-ink">
           {t('invoiceGenerator')}
         </Link>
+        <Link href="/packs" className="hover:text-ink">
+          {t('packs')}
+        </Link>
+        <Link href="/calculator" className="hover:text-ink">
+          {t('calculator')}
+        </Link>
         <Link href="/about" className="hover:text-ink">
           {t('about')}
         </Link>

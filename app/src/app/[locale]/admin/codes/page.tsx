@@ -2,6 +2,7 @@ import { ObjectId } from 'mongodb';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import CodesForm from '@/components/admin/CodesForm';
 import RevokeCodeButton from '@/components/admin/RevokeCodeButton';
+import { Title } from '@/components/admin/ui';
 import { connectDb, mongoClient } from '@/lib/db';
 import { ActivationCode } from '@/models/ActivationCode';
 import { fmtLocale } from '@/lib/intl';
@@ -18,6 +19,7 @@ export default async function AdminCodes({ params }: PageProps<'/[locale]/admin/
 
   return (
     <div className="flex flex-col gap-6">
+      <Title title="Codes d’accès" subtitle="Pour donner Pro à quelqu’un qui a payé autrement que par Gumroad." />
       <CodesForm />
       <section className="overflow-x-auto rounded-2xl border border-line bg-surface">
         <table className="w-full min-w-[640px] text-sm">

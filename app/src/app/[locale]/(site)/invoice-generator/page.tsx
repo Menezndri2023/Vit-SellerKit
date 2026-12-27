@@ -4,6 +4,7 @@ import FreeInvoiceGenerator from '@/components/FreeInvoiceGenerator';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { countryOptions } from '@/lib/countries';
+import { fmtLocale } from '@/lib/intl';
 import { visitorCountry } from '@/lib/offer';
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/invoice-generator'>): Promise<Metadata> {
@@ -44,7 +45,7 @@ export default async function InvoiceGeneratorPage({ params, searchParams }: Pag
         <p className="mt-4 text-lg text-muted">{t('subtitle')}</p>
       </section>
 
-      <FreeInvoiceGenerator country={country} />
+      <FreeInvoiceGenerator country={country} countries={countryOptions(fmtLocale(locale))} />
 
       <section className="rounded-2xl bg-ink p-6 text-bg sm:p-8">
         <h2 className="font-display text-2xl font-bold">{t('upsellTitle')}</h2>

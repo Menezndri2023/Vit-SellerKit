@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useTransition } from 'react';
+import { useActionState, useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { createRecurrence, stopRecurrence, type RecurrenceState } from '@/app/[locale]/app/documents/actions';
 import { Link } from '@/i18n/navigation';
@@ -15,17 +15,21 @@ export default function RecurringPanel({ id, isPro, active, defaultStart }: { id
   const locale = useLocale();
   const [state, action, pending] = useActionState<RecurrenceState, FormData>(createRecurrence.bind(null, id), {});
   const [stopping, start] = useTransition();
+  // Fixed for the visit: stopping the recurrence must not fold the panel under the user's cursor
+  const [openAtStart] = useState(Boolean(active));
   const date = (iso: string) => new Intl.DateTimeFormat(fmtLocale(locale), { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(iso));
   const control = 'h-11 rounded-xl border border-line bg-surface px-3 text-base outline-none focus:border-primary-ink focus:ring-2 focus:ring-primary/40';
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6" aria-labelledby="recurring-title">
-      <div className="flex flex-wrap items-center gap-2">
+    <section className="rounded-2xl border border-line bg-surface" aria-labelledby="recurring-title">
+      <details open={openAtStart} className="group p-5 sm:px-6">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 [&::-webkit-details-marker]:hidden">
         <h2 id="recurring-title" className="font-display text-lg font-bold">
           {t('title')}
         </h2>
         <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-on-primary">Pro</span>
-      </div>
-      <p className="mt-1 text-sm text-muted">{t('intro')}</p>
+        <span aria-hidden className="ms-auto text-xl text-muted transition group-open:rotate-90 rtl:-scale-x-100">›</span>
+      </summary>
+      <p className="mt-2 text-sm text-muted">{t('intro')}</p>
       {active ? (
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <p className="text-sm">
@@ -68,6 +72,7 @@ export default function RecurringPanel({ id, isPro, active, defaultStart }: { id
           )}
         </form>
       )}
+      </details>
     </section>
   );
 }

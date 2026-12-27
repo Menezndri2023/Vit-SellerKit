@@ -7,17 +7,31 @@ import { runRecurring } from '@/lib/recurring';
 import { runReminders } from '@/lib/reminders';
 import { siteUrl } from '@/lib/site-url';
 import { Subscription } from '@/models/Subscription';
+import { logSystemEvent } from '@/models/SystemEvent';
 import { ObjectId } from 'mongodb';
 
 const DAY = 86_400_000;
 
-/** Daily job (Vercel Cron): re-verify monthly subscriptions, expire ended ones, send reminders. */
+/** Runs the daily job and records the outcome (Admin → Santé). */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   const auth = req.headers.get('authorization') ?? '';
   if (!secret || !safeEqual(auth, `Bearer ${secret}`)) return new Response('Unauthorized', { status: 401 });
 
   await connectDb();
+  try {
+    const { report, failed } = await runDaily();
+    await logSystemEvent({ kind: 'cron', ok: failed.length === 0, error: failed.join(' · ') || undefined, details: report });
+    return Response.json(report);
+  } catch (e) {
+    await logSystemEvent({ kind: 'cron', ok: false, error: (e as Error).message });
+    throw e;
+  }
+}
+
+/** Daily job (Vercel Cron): re-verify monthly subscriptions, expire ended ones, send reminders. */
+async function runDaily() {
+  const failed: string[] = [];
   const now = new Date();
   const report = { rechecked: 0, expired: 0, reminders: 0, reminders_sent: 0, recurring_drafts: 0, onboarding: 0 };
 
@@ -66,20 +80,23 @@ export async function GET(req: Request) {
   // Overdue invoice reminders to the users' clients (Pro, opt-in)
   report.reminders_sent = await runReminders(now).catch((e) => {
     console.error('[cron] reminders failed:', (e as Error).message);
+    failed.push(`reminders: ${(e as Error).message}`);
     return 0;
   });
 
   // Recurring invoices: drafts ready for the user (Pro)
   report.recurring_drafts = await runRecurring(await siteUrl(), now).catch((e) => {
     console.error('[cron] recurring failed:', (e as Error).message);
+    failed.push(`recurring: ${(e as Error).message}`);
     return 0;
   });
 
   // Getting-started emails (day 1, 4, 8 after sign-up); never blocks the billing work above
   report.onboarding = await runOnboarding(await siteUrl()).catch((e) => {
     console.error('[cron] onboarding failed:', (e as Error).message);
+    failed.push(`onboarding: ${(e as Error).message}`);
     return 0;
   });
 
-  return Response.json(report);
+  return { report, failed };
 }

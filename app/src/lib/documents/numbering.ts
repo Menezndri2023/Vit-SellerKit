@@ -21,3 +21,9 @@ export function formatNumber(pattern: string, date: Date, seq: number): string {
     .replaceAll('{MM}', String(date.getUTCMonth() + 1).padStart(2, '0'))
     .replace(/\{SEQ(?::(\d))?\}/g, (_, width: string | undefined) => String(seq).padStart(Number(width ?? 1), '0'));
 }
+
+/** Suggested patterns for a new account, in the language of its documents (existing accounts keep theirs). */
+export const defaultNumbering = (locale: string) =>
+  locale === 'en'
+    ? { invoice: 'INV-{YYYY}-{SEQ:3}', quote: 'QUO-{YYYY}-{SEQ:3}', credit_note: 'CN-{YYYY}-{SEQ:3}' }
+    : { invoice: 'FAC-{YYYY}-{SEQ:3}', quote: 'DEV-{YYYY}-{SEQ:3}', credit_note: 'AV-{YYYY}-{SEQ:3}' };

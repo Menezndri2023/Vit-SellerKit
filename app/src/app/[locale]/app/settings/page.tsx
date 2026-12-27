@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { Link } from '@/i18n/navigation';
 import { PageHeader } from '@/components/form/fields';
 import AccountSection from '@/components/settings/AccountSection';
 import { NewsletterSection } from '@/components/newsletter/NewsletterChoice';
@@ -14,6 +15,7 @@ import LogoForm from '@/components/settings/LogoForm';
 import ProfileForm, { type ProfileValues } from '@/components/settings/ProfileForm';
 import { ObjectId } from 'mongodb';
 import { connectDb, mongoClient } from '@/lib/db';
+import { countryOptions } from '@/lib/countries';
 import { guessCountry } from '@/lib/geo';
 import { plain } from '@/lib/serialize';
 import { requireUser } from '@/lib/session';
@@ -21,7 +23,7 @@ import { BusinessProfile } from '@/models/BusinessProfile';
 
 export default async function SettingsPage({ params, searchParams }: PageProps<'/[locale]/app/settings'>) {
   const { locale } = await params;
-  const { twofa, tab } = await searchParams;
+  const { twofa, tab, doc } = await searchParams;
   setRequestLocale(locale);
   const user = await requireUser(locale);
   const t = await getTranslations('settings');
@@ -39,6 +41,12 @@ export default async function SettingsPage({ params, searchParams }: PageProps<'
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
+      {typeof doc === 'string' && /^[0-9a-f]{24}$/.test(doc) && (
+        // Came from a draft to complete a missing detail
+        <Link href={`/app/documents/${doc}`} className="flex items-center justify-between gap-4 rounded-2xl bg-primary-soft px-5 py-4 text-sm font-semibold text-primary-ink hover:underline">
+          {t('backToDraft')} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
+        </Link>
+      )}
       <SettingsTabs initial={initialTab} label={t('title')} labels={{ business: t('tabBusiness'), documents: t('tabDocuments'), payment: t('tabPayment'), reminders: t('tabReminders'), account: t('tabAccount') }}>
         <TabPanel id="business">
           <LogoForm logoKey={values.logo?.key} disabled={!profile} />
@@ -48,7 +56,7 @@ export default async function SettingsPage({ params, searchParams }: PageProps<'
             <OnlinePaymentsSection paypalEmail={profile?.onlinePayments?.paypalEmail ?? undefined} isPro={isPro} />
           </TabPanel>
         )}
-        <ProfileForm initial={values} isNew={!profile} defaultCountry={await guessCountry(locale)} />
+        <ProfileForm initial={values} isNew={!profile} defaultCountry={await guessCountry(locale)} countries={countryOptions(locale)} />
         <TabPanel id="reminders">
           <RemindersSection enabled={Boolean(profile?.reminders?.enabled)} isPro={isPro} />
         </TabPanel>

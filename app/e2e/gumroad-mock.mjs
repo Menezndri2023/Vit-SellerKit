@@ -4,6 +4,7 @@
 // /v2/checkout/orders/:id/capture. GET /__paypal/orders lists created orders.
 import { createServer } from 'node:http';
 
+const port = Number(process.argv[2] ?? 3999);
 const licenses = new Map();
 const orders = new Map();
 const json = (res, status, body) => res.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(body));
@@ -29,13 +30,13 @@ createServer(async (req, res) => {
     return;
   }
   // ── PayPal ──
-  const url = new URL(req.url, 'http://localhost:3999');
+  const url = new URL(req.url, `http://localhost:${port}`);
   if (req.method === 'POST' && url.pathname === '/v1/oauth2/token') return json(res, 200, { access_token: 'mock-token', expires_in: 3600 });
   if (req.method === 'POST' && url.pathname === '/v2/checkout/orders') {
     const o = JSON.parse(body);
     const id = `ORDER${orders.size + 1}${Date.now().toString(36).toUpperCase()}`;
     orders.set(id, { ...o, id, approved: false, captured: false });
-    return json(res, 201, { id, status: 'PAYER_ACTION_REQUIRED', links: [{ rel: 'payer-action', href: `http://localhost:3999/checkoutnow?token=${id}` }] });
+    return json(res, 201, { id, status: 'PAYER_ACTION_REQUIRED', links: [{ rel: 'payer-action', href: `http://localhost:${port}/checkoutnow?token=${id}` }] });
   }
   if (req.method === 'GET' && url.pathname === '/checkoutnow') {
     const o = orders.get(url.searchParams.get('token'));
@@ -56,4 +57,4 @@ createServer(async (req, res) => {
   }
   if (req.method === 'GET' && url.pathname === '/__paypal/orders') return json(res, 200, [...orders.values()]);
   res.writeHead(404).end();
-}).listen(3999);
+}).listen(port);

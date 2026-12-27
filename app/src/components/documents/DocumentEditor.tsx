@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useMemo, useState } from 'react';
+import { useActionState, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { saveDraft } from '@/app/[locale]/app/documents/actions';
 import { keepValues } from '@/components/form/fields';
@@ -53,6 +53,8 @@ type Props = {
 
 const control = 'h-11 w-full rounded-xl border border-line bg-surface px-3 text-base outline-none focus:border-primary-ink focus:ring-2 focus:ring-primary/40';
 const addDays = (iso: string, days: number) => new Date(new Date(`${iso}T00:00:00Z`).getTime() + days * 86_400_000).toISOString().slice(0, 10);
+/** What was typed, kept in this tab while a new client is created (see leaveForNewClient). */
+const STASH_KEY = 'margokit-editor';
 const num = (s: string) => Number(String(s).replace(',', '.'));
 
 function Label({ children, htmlFor }: { children: React.ReactNode; htmlFor?: string }) {
@@ -104,6 +106,35 @@ export default function DocumentEditor({ initial, clients, products, defaults }:
     }));
   }
 
+  /** Keeps the document in progress; `restore=1` also covers coming back with the browser's Back button. */
+  function leaveForNewClient() {
+    try {
+      sessionStorage.setItem(STASH_KEY, JSON.stringify({ v, dueTouched }));
+      const url = new URL(window.location.href);
+      url.searchParams.set('restore', '1');
+      window.history.replaceState(window.history.state, '', url);
+    } catch {}
+  }
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('restore') !== '1') return;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(STASH_KEY) ?? 'null') as { v: EditorValues; dueTouched: boolean } | null;
+      if (saved?.v && saved.v.type === initial.type && saved.v.id === initial.id && Array.isArray(saved.v.lines)) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring browser-only storage after hydration
+        setV(saved.v);
+        setDueTouched(Boolean(saved.dueTouched));
+      }
+      sessionStorage.removeItem(STASH_KEY);
+    } catch {}
+    const client = url.searchParams.get('client');
+    if (client && clients.some((c) => c.id === client)) chooseClient(client);
+    url.searchParams.delete('restore');
+    window.history.replaceState(window.history.state, '', url);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the editor opens
+  }, []);
+
   function addProduct(id: string) {
     const p = products.find((x) => x.id === id);
     if (!p) return;
@@ -141,7 +172,7 @@ export default function DocumentEditor({ initial, clients, products, defaults }:
         <div className="sm:col-span-2">
           <div className="flex items-baseline justify-between">
             <Label htmlFor="client">{t('client')}</Label>
-            <Link href="/app/clients/new" className="text-xs font-medium text-primary-ink hover:underline">
+            <Link href={`/app/clients/new?for=${v.id ?? v.type}`} onClick={leaveForNewClient} className="text-xs font-medium text-primary-ink hover:underline">
               {t('newClient')}
             </Link>
           </div>

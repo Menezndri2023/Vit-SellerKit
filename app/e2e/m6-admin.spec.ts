@@ -41,11 +41,12 @@ test('admin area is server-protected, requires two-factor authentication, then u
   await page.getByRole('button', { name: 'J’ai enregistré mes codes' }).click();
   await expect(page.getByText('✓ Activée')).toBeVisible();
   await page.goto('/fr/admin');
-  await expect(page.getByText('Conversion gratuit → Pro')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'De l’inscription au paiement' })).toBeVisible();
 
   // Grant 30 days to the other user
   await page.goto(`/fr/admin/users?q=${encodeURIComponent(userEmail)}`);
   await expect(page.getByText(userEmail)).toBeVisible();
+  await page.getByRole('link', { name: new RegExp(userEmail.replace(/[.+]/g, '\\$&')) }).click();
   await page.getByRole('button', { name: '+30 jours' }).click();
   await expect(page.getByText(/manual\/manual · Jusqu’au/)).toBeVisible();
   await userPage.goto('/fr/activate');
@@ -73,7 +74,7 @@ test('admin area is server-protected, requires two-factor authentication, then u
 
   // Sales journal and stats render
   await page.goto('/fr/admin/sales');
-  await expect(page.getByRole('link', { name: 'Ventes' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ventes', exact: true })).toBeVisible();
   await other.close();
 
   // Signing in now asks the code: a wrong one is refused, the app code works
@@ -97,7 +98,7 @@ test('admin area is server-protected, requires two-factor authentication, then u
   await a.p.getByRole('button', { name: 'Vérifier' }).click();
   await expect(a.p).toHaveURL(/\/fr\/app$/);
   await a.p.goto('/fr/admin');
-  await expect(a.p.getByText('Conversion gratuit → Pro')).toBeVisible();
+  await expect(a.p.getByRole('heading', { name: 'De l’inscription au paiement' })).toBeVisible();
   await a.ctx.close();
 
   // Lost phone: a backup code works once

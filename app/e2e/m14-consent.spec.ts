@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { MongoClient } from 'mongodb';
-import { E2E_DB } from '../playwright.config';
+import { E2E_DB, E2E_URL } from '../playwright.config';
 
 test('sign-up form records both agreements: no consent screen afterwards; an unticked box records nothing', async ({ page }) => {
   const email = `e2e-signup-consent-${randomUUID()}@example.com`;
@@ -35,7 +35,7 @@ test('sign-up form records both agreements: no consent screen afterwards; an unt
   const other = `e2e-signup-noconsent-${randomUUID()}@example.com`;
   const res = await page.request.post('/api/auth/sign-up/email', {
     data: { name: 'X', email: other, password, uiLocale: 'fr', consentVersion: consent.version, acceptTerms: true, acceptTransfer: 'yes' },
-    headers: { Origin: 'http://localhost:3100' },
+    headers: { Origin: E2E_URL },
   });
   expect(res.ok()).toBeTruthy();
   expect((await users.findOne({ email: other }))?.consent).toBeUndefined();
@@ -45,7 +45,7 @@ test('sign-up form records both agreements: no consent screen afterwards; an unt
 test('terms + transfer consent: required once, recorded with proof, no open redirect', async ({ page }) => {
   const email = `e2e-consent-${randomUUID()}@example.com`;
   const password = 'correct-horse-9';
-  const res = await page.request.post('/api/auth/sign-up/email', { data: { name: 'Nour', email, password, uiLocale: 'fr' }, headers: { Origin: 'http://localhost:3100' } });
+  const res = await page.request.post('/api/auth/sign-up/email', { data: { name: 'Nour', email, password, uiLocale: 'fr' }, headers: { Origin: E2E_URL } });
   expect(res.ok()).toBeTruthy();
   const db = await MongoClient.connect(E2E_DB);
   const users = db.db().collection('user');

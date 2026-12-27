@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { MongoClient } from 'mongodb';
-import { E2E_DB } from '../playwright.config';
+import { E2E_DB, E2E_MOCK_URL } from '../playwright.config';
 import { setupBusiness, signUpAndLogin } from './helpers';
 
 test('online payment: Pro seller adds PayPal, client pays from the link, invoice marked paid once', async ({ page, browser, context }) => {
@@ -44,7 +44,7 @@ test('online payment: Pro seller adds PayPal, client pays from the link, invoice
   await expect(client.getByRole('button', { name: 'Payer avec PayPal' })).toHaveCount(0);
 
   // The order paid the seller's PayPal account the amount due
-  const orders = await (await page.request.get('http://localhost:3999/__paypal/orders')).json();
+  const orders = await (await page.request.get(`${E2E_MOCK_URL}/__paypal/orders`)).json();
   const order = orders.at(-1);
   expect(order.purchase_units[0].payee.email_address).toBe('atlas@studio.example');
   expect(order.purchase_units[0].amount).toEqual({ currency_code: 'EUR', value: '1200.00' });

@@ -102,6 +102,22 @@ export function Section({ title, description, children }: { title: string; descr
   );
 }
 
+/** Less used fields, folded so that a form stays short. Pass `open` when one of them is filled or has an error. */
+export function MoreFields({ title, hint, open, children }: { title: string; hint?: string; open?: boolean; children: React.ReactNode }) {
+  return (
+    <details open={open} className="group rounded-2xl border border-line bg-surface">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 sm:px-6 [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="block font-display text-lg font-bold">{title}</span>
+          {hint && <span className="mt-0.5 block text-sm text-muted">{hint}</span>}
+        </span>
+        <span aria-hidden className="text-xl text-muted transition group-open:rotate-90 rtl:-scale-x-100">›</span>
+      </summary>
+      <div className="grid gap-4 border-t border-line p-5 sm:grid-cols-2 sm:p-6">{children}</div>
+    </details>
+  );
+}
+
 /** Sticky save bar with status. */
 export function SaveBar({ pending, saved, hasErrors, extra }: { pending: boolean; saved?: boolean; hasErrors?: boolean; extra?: React.ReactNode }) {
   const t = useTranslations('common');

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import {
   convertToInvoice,
   createCreditNote,
@@ -16,9 +17,17 @@ import {
 const primary = 'h-11 rounded-xl bg-primary px-5 font-semibold text-on-primary hover:brightness-95 disabled:opacity-60';
 const secondary = 'h-11 rounded-xl border border-line bg-surface px-4 font-medium hover:bg-bg disabled:opacity-60';
 
-type Props = { id: string; type: string; status: string; typeLabel: string };
+/** Where each blocking point is fixed: Settings (right tab), the client's page, or the form below. */
+function fixHref(code: string, docId: string, clientId?: string): string | null {
+  if (code === 'latePenalty') return `/app/settings?tab=payment&doc=${docId}`;
+  if (code === 'noProfile' || code.startsWith('seller') || code === 'noVatRegime') return `/app/settings?tab=business&doc=${docId}`;
+  if (code.startsWith('buyer') && clientId) return `/app/clients/${clientId}?for=${docId}`;
+  return null;
+}
 
-export default function DocumentActions({ id, type, status, typeLabel }: Props) {
+type Props = { id: string; type: string; status: string; typeLabel: string; clientId?: string };
+
+export default function DocumentActions({ id, type, status, typeLabel, clientId }: Props) {
   const t = useTranslations('documents.view');
   const tc = useTranslations('documents.compliance');
   const te = useTranslations('errors');
@@ -30,6 +39,24 @@ export default function DocumentActions({ id, type, status, typeLabel }: Props) 
 
   const errors = result?.issues?.filter((i) => i.severity === 'error') ?? [];
   const warnings = result?.issues?.filter((i) => i.severity === 'warning') ?? [];
+
+  const issueList = (list: NonNullable<IssueResult['issues']>, tone: string) => (
+    <ul className={`mt-2 flex flex-col gap-2 text-sm ${tone}`}>
+      {list.map((i) => {
+        const href = fixHref(i.code, id, clientId);
+        return (
+          <li key={i.code} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <span>{tc(i.code as 'noLines')}</span>
+            {href && (
+              <Link href={href} className="font-semibold underline underline-offset-2">
+                {t('fix')}
+              </Link>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
 
   return (
     <div className="flex flex-col gap-3">
@@ -87,21 +114,13 @@ export default function DocumentActions({ id, type, status, typeLabel }: Props) 
       {errors.length > 0 && (
         <div role="alert" className="rounded-xl border border-loss/30 bg-loss/10 p-4">
           <p className="font-semibold text-loss">{t('checksTitle')}</p>
-          <ul className="mt-2 list-disc ps-5 text-sm text-loss">
-            {errors.map((i) => (
-              <li key={i.code}>{tc(i.code as 'noLines')}</li>
-            ))}
-          </ul>
+          {issueList(errors, 'text-loss')}
         </div>
       )}
       {warnings.length > 0 && (
         <div className="rounded-xl border border-warn/30 bg-warn/10 p-4">
           <p className="font-semibold text-warn">{t('warningsTitle')}</p>
-          <ul className="mt-2 list-disc ps-5 text-sm text-warn">
-            {warnings.map((i) => (
-              <li key={i.code}>{tc(i.code as 'noLines')}</li>
-            ))}
-          </ul>
+          {issueList(warnings, 'text-warn')}
           {result?.confirm && status === 'draft' && (
             <button type="button" disabled={pending} className={`${secondary} mt-3`} onClick={() => start(async () => setResult(await issueDocument(id, locale, true)))}>
               {t('issueAnyway')}

@@ -1,58 +1,68 @@
-import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { escapeRegex } from '@/components/app/ListPage';
-import UserActions from '@/components/admin/UserActions';
-import { connectDb, mongoClient } from '@/lib/db';
-import { grantsAccess } from '@/lib/plan';
-import { Subscription } from '@/models/Subscription';
-import { fmtLocale } from '@/lib/intl';
+import { setRequestLocale } from 'next-intl/server';
+import { SearchBox } from '@/components/app/ListPage';
+import { Chip, Filters, Title, dateFr } from '@/components/admin/ui';
+import { Link } from '@/i18n/navigation';
+import { loadPeople, type Access } from '@/lib/admin/people';
+import { USER_STAGES, USER_STAGE_LABEL, type UserStage } from '@/lib/admin/stages';
+import { connectDb } from '@/lib/db';
+
+const PAGE = 50;
+export const STAGE_TONE: Record<UserStage, 'muted' | 'good' | 'warn'> = { unverified: 'warn', empty: 'warn', ready: 'muted', invoicing: 'good', paying: 'good' };
+const ACCESS: Record<Access, string> = { free: 'Gratuit', trial: 'Essai Pro', offered: 'Pro offert', paid: 'Pro' };
 
 export default async function AdminUsers({ params, searchParams }: PageProps<'/[locale]/admin/users'>) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations('admin.users');
-  const { q } = await searchParams;
-  const query = typeof q === 'string' ? q.trim().slice(0, 100) : '';
+  const sp = await searchParams;
+  const q = typeof sp.q === 'string' ? sp.q.trim().slice(0, 100) : '';
+  const stage = USER_STAGES.find((s) => s === sp.stage);
+  const page = Math.max(1, Number(sp.page) || 1);
   await connectDb();
-  const filter = query ? { $or: [{ email: { $regex: escapeRegex(query), $options: 'i' } }, { name: { $regex: escapeRegex(query), $options: 'i' } }] } : {};
-  const users = await mongoClient().db().collection('user').find(filter).sort({ createdAt: -1 }).limit(100).toArray();
-  const subs = await Subscription.find({ userId: { $in: users.map((u) => String(u._id)) } }).lean();
-  const date = (d: Date) => new Intl.DateTimeFormat(fmtLocale(locale), { dateStyle: 'medium' }).format(d);
+  const all = await loadPeople();
+  const needle = q.toLowerCase();
+  const found = all.filter((p) => !needle || p.email.toLowerCase().includes(needle) || p.name.toLowerCase().includes(needle));
+  const list = found.filter((p) => !stage || p.stage === stage);
+  const pages = Math.max(1, Math.ceil(list.length / PAGE));
+  const href = (key: string, n = 1) => `/admin/users?${new URLSearchParams({ ...(q ? { q } : {}), ...(key !== 'all' ? { stage: key } : {}), ...(n > 1 ? { page: String(n) } : {}) })}`;
 
   return (
-    <div className="flex flex-col gap-4">
-      <form role="search">
-        <input type="search" name="q" defaultValue={query} placeholder={t('search')} className="h-11 w-full max-w-md rounded-xl border border-line bg-surface px-4 text-base outline-none focus:border-primary-ink" />
-      </form>
-      <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
-        {users.map((u) => {
-          const id = String(u._id);
-          const active = subs.filter((s) => s.userId === id && grantsAccess(s));
-          const best = active.sort((a, b) => (b.expiresAt ? +new Date(b.expiresAt) : Infinity) - (a.expiresAt ? +new Date(a.expiresAt) : Infinity))[0];
-          return (
-            <li key={id} className="flex flex-col gap-3 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
-              <div className="min-w-0">
-                <p className="truncate font-semibold">
-                  {u.email as string} {u.role === 'admin' && <span className="ms-1 rounded bg-ink px-1.5 py-0.5 text-[10px] text-bg">{t('admin')}</span>}
-                </p>
-                <p className="text-sm text-muted">
-                  {u.name as string} · {t('created')} {date(u.createdAt as Date)}
-                  {!u.emailVerified && <span className="text-warn"> · {t('unverified')}</span>}
-                </p>
-                <p className="text-sm">
-                  <strong>{best ? 'Pro' : t('free')}</strong>
-                  {best && (
-                    <span className="text-muted">
-                      {' '}
-                      · {best.provider}/{best.plan} · {best.expiresAt ? `${t('until')} ${date(new Date(best.expiresAt))}` : best.plan === 'monthly' || best.plan === 'annual' ? t('renews') : t('lifetime')}
-                    </span>
-                  )}
-                </p>
-              </div>
-              <UserActions userId={id} isPro={Boolean(best)} />
+    <>
+      <Title title="Utilisateurs" subtitle="Où en est chacun, de l’inscription au paiement.">
+        <SearchBox placeholder="Rechercher par e-mail ou nom" defaultValue={q} />
+      </Title>
+      <Filters label="Étape" current={stage ?? 'all'} href={href} items={[{ key: 'all', label: 'Tous', n: found.length }, ...USER_STAGES.map((s) => ({ key: s, label: USER_STAGE_LABEL[s], n: found.filter((p) => p.stage === s).length }))]} />
+      {list.length === 0 ? (
+        <p className="text-muted">Personne ici.</p>
+      ) : (
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+          {list.slice((page - 1) * PAGE, page * PAGE).map((p) => (
+            <li key={p.id}>
+              <Link href={`/admin/users/${p.id}`} className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-bg">
+                <span className="min-w-0">
+                  <strong className="block truncate">{p.name || p.email}</strong>
+                  <span className="block truncate text-sm text-muted">{p.email}</span>
+                  <span className="block text-xs text-muted">
+                    Inscrit le {dateFr(p.createdAt)} · {p.issued} facture{p.issued > 1 ? 's' : ''} ou devis {p.lastSeenAt ? ` · vu le ${dateFr(p.lastSeenAt)}` : ''}
+                  </span>
+                </span>
+                <span className="flex shrink-0 flex-col items-end gap-1.5">
+                  <Chip tone={STAGE_TONE[p.stage]}>{USER_STAGE_LABEL[p.stage]}</Chip>
+                  <span className="text-xs font-medium text-muted">{p.isAdmin ? 'Admin' : ACCESS[p.access]}</span>
+                </span>
+              </Link>
             </li>
-          );
-        })}
-      </ul>
-    </div>
+          ))}
+        </ul>
+      )}
+      {pages > 1 && (
+        <nav aria-label="Pages" className="flex items-center justify-between text-sm font-semibold">
+          {page > 1 ? <Link href={href(stage ?? 'all', page - 1)}>← Précédent</Link> : <span />}
+          <span className="text-muted">
+            {page} / {pages}
+          </span>
+          {page < pages ? <Link href={href(stage ?? 'all', page + 1)}>Suivant →</Link> : <span />}
+        </nav>
+      )}
+    </>
   );
 }

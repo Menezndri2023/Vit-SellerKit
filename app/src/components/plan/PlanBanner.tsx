@@ -9,12 +9,12 @@ export default async function PlanBanner({ plan, locale }: { plan: PlanInfo; loc
   if (plan.plan === 'free') {
     const reached = plan.used >= (plan.limit ?? 0);
     return (
-      <div className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm sm:px-6 ${reached ? 'bg-warn/15 text-warn' : 'bg-primary-soft text-primary-ink'}`}>
+      <div className={`flex items-center justify-between gap-3 px-4 py-2 text-xs sm:px-6 sm:text-sm ${reached ? 'bg-warn/15 text-warn' : 'bg-primary-soft text-primary-ink'}`}>
         <span>{reached ? t('limitReached', { limit: plan.limit ?? 0 }) : t('freeUsage', { used: plan.used, limit: plan.limit ?? 0 })}</span>
         {plan.trialAvailable ? (
-          <TrialButton label={t('trialStart')} className="font-semibold underline-offset-2 hover:underline" />
+          <TrialButton label={t('trialStart')} className="shrink-0 font-semibold underline-offset-2 hover:underline" />
         ) : (
-          <Link href="/activate" className="font-semibold underline-offset-2 hover:underline">
+          <Link href="/activate" className="shrink-0 font-semibold underline-offset-2 hover:underline">
             {t('upgrade')} <span className="inline-block rtl:-scale-x-100">→</span>
           </Link>
         )}
@@ -23,9 +23,9 @@ export default async function PlanBanner({ plan, locale }: { plan: PlanInfo; loc
   }
   if (plan.trial && plan.expiresAt) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-primary-soft px-4 py-2 text-sm text-primary-ink sm:px-6">
+      <div className="flex items-center justify-between gap-3 bg-primary-soft px-4 py-2 text-xs text-primary-ink sm:px-6 sm:text-sm">
         <span>{t('trialBanner', { date: new Intl.DateTimeFormat(fmtLocale(locale), { dateStyle: 'long' }).format(plan.expiresAt) })}</span>
-        <Link href="/activate" className="font-semibold hover:underline">
+        <Link href="/activate" className="shrink-0 font-semibold hover:underline">
           {t('trialChoose')} <span className="inline-block rtl:-scale-x-100">→</span>
         </Link>
       </div>
@@ -33,9 +33,9 @@ export default async function PlanBanner({ plan, locale }: { plan: PlanInfo; loc
   }
   if (plan.expiringSoon && plan.expiresAt) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-warn/15 px-4 py-2 text-sm text-warn sm:px-6">
+      <div className="flex items-center justify-between gap-3 bg-warn/15 px-4 py-2 text-xs text-warn sm:px-6 sm:text-sm">
         <span>{t('expiring', { date: new Intl.DateTimeFormat(fmtLocale(locale), { dateStyle: 'long' }).format(plan.expiresAt) })}</span>
-        <Link href="/activate" className="font-semibold hover:underline">
+        <Link href="/activate" className="shrink-0 font-semibold hover:underline">
           {t('renew')} <span className="inline-block rtl:-scale-x-100">→</span>
         </Link>
       </div>
