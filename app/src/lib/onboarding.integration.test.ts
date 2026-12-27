@@ -7,6 +7,8 @@ import { startTestDb, stopTestDb } from '@/test/db';
 import { mongoClient } from './db';
 import { dueOnboarding, runOnboarding, unsubscribeToken } from './onboarding';
 import { GET, POST } from '@/app/api/email/unsubscribe/route';
+import { AuditLog } from '@/models/AuditLog';
+import { Setting } from '@/models/Setting';
 import { Document } from '@/models/Document';
 import { Subscription } from '@/models/Subscription';
 
@@ -25,11 +27,16 @@ beforeEach(async () => {
 describe('dueOnboarding', () => {
   const u = (age: number, extra = {}) => ({ _id: 'x', email: 'a@b.c', emailVerified: true, createdAt: daysAgo(age), ...extra });
   const free = { issued: false, pro: false };
-  it('follows the day-1 / day-4 / day-8 schedule', () => {
+  it('follows the schedule, whether the first invoice is made or not', () => {
     expect(dueOnboarding(u(0.5), free, NOW)).toBeNull();
     expect(dueOnboarding(u(1.2), free, NOW)).toBe('first');
-    expect(dueOnboarding(u(4.1, { onboardingSent: ['first'] }), free, NOW)).toBe('share');
-    expect(dueOnboarding(u(8.5, { onboardingSent: ['first', 'share'] }), free, NOW)).toBe('pro');
+    expect(dueOnboarding(u(4.1, { onboardingSent: ['first'] }), free, NOW)).toBe('help');
+    expect(dueOnboarding(u(8.5, { onboardingSent: ['first', 'help'] }), free, NOW)).toBeNull();
+    expect(dueOnboarding(u(14.5, { onboardingSent: ['first', 'help'] }), free, NOW)).toBe('last');
+    const active = { issued: true, pro: false };
+    expect(dueOnboarding(u(4.1), active, NOW)).toBe('share');
+    expect(dueOnboarding(u(8.5, { onboardingSent: ['share'] }), active, NOW)).toBe('pro');
+    expect(dueOnboarding(u(14.5, { onboardingSent: ['share', 'pro'] }), active, NOW)).toBe('feedback');
   });
   it('skips what no longer applies, opt-outs, unverified and old accounts', () => {
     expect(dueOnboarding(u(1.2), { issued: true, pro: false }, NOW)).toBeNull(); // already issued
@@ -52,6 +59,20 @@ describe('runOnboarding + unsubscribe', () => {
     expect(sent[0].html).toContain('https://margokit.com/fr/app?utm_source=email');
     expect(sent[0].headers?.['List-Unsubscribe']).toContain(`u=${insertedId}&t=${unsubscribeToken(String(insertedId))}`);
     expect((await users().findOne({ _id: insertedId }))?.onboardingSent).toEqual(['first']);
+  });
+
+  it('sends a personal message to someone stuck, unless the owner just wrote or paused it', async () => {
+    const { insertedId } = await users().insertOne({ name: 'Awa Diop', email: 'awa@example.com', emailVerified: true, createdAt: daysAgo(4.5), uiLocale: 'fr', onboardingSent: ['first'] });
+    const id = String(insertedId);
+    await AuditLog.create({ userId: id, actorId: 'x', action: 'admin.email', targetType: 'user', targetId: id, at: daysAgo(1) });
+    expect(await runOnboarding('https://margokit.com', NOW)).toBe(0);
+    await AuditLog.deleteMany({ userId: id });
+    await Setting.create({ key: 'userEmails', on: false });
+    expect(await runOnboarding('https://margokit.com', NOW)).toBe(0);
+    await Setting.deleteMany({});
+    expect(await runOnboarding('https://margokit.com', NOW)).toBe(1);
+    expect(sent[0]).toMatchObject({ to: 'awa@example.com', subject: 'Un coup de main pour ta première facture ?' });
+    expect(await AuditLog.countDocuments({ userId: id, action: 'auto.email' })).toBe(1);
   });
 
   it('unsubscribe: GET only asks, POST with a valid token opts out, a forged token does nothing', async () => {

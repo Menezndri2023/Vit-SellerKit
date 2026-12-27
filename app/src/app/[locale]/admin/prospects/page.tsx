@@ -62,8 +62,7 @@ export default async function AdminProspects({ params, searchParams }: PageProps
           <ProspectForm initial={{}} />
         </div>
       </details>
-      
-      <p className="text-xs text-muted">Margokit n’envoie rien à ces personnes : tu ouvres la conversation et tu envoies toi-même. Garde seulement des contacts publiés par l’entreprise, et supprime quiconque te le demande.</p>
+      <p className="text-xs text-muted">Rien ne part d’ici : tu ouvres la conversation et tu envoies toi-même. Seule une campagne lancée dans « Envois automatiques » écrit à ta place. Garde seulement des contacts publiés par l’entreprise, et supprime quiconque te le demande.</p>
     </>
   );
 }

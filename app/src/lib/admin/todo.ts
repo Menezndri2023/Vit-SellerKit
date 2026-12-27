@@ -39,6 +39,6 @@ export async function todayTodos(people: Person[], now = new Date()): Promise<To
   }
   for (const p of people.filter((x) => !x.isAdmin && needsHelp(x, now)).slice(0, 6))
     todos.push({ key: `help-${p.id}`, tone: 'normal', title: `Aider ${p.name || p.email}`, detail: `${USER_STAGE_LABEL[p.stage]} · un message est prêt`, href: `/admin/users/${p.id}` });
-  for (const p of prospects) todos.push({ key: String(p._id), tone: 'normal', title: p.stage === 'new' ? `Contacter ${p.name}` : `Relancer ${p.name}`, detail: `Prospect · ${STAGE_LABEL[p.stage as ProspectStage]}`, href: `/admin/prospects/${p._id}` });
+  for (const p of prospects) todos.push({ key: String(p._id), tone: 'normal', title: p.stage === 'new' ? `Contacter ${p.name}` : p.stage === 'replied' ? `Répondre à ${p.name}` : `Relancer ${p.name}`, detail: `Prospect · ${STAGE_LABEL[p.stage as ProspectStage]}`, href: `/admin/prospects/${p._id}` });
   return todos;
 }

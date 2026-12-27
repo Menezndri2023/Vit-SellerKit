@@ -8,7 +8,7 @@ const GROUPS = [
   { label: null, items: [{ label: 'Aujourd’hui', href: '/admin' }] },
   { label: 'Clients', items: [{ label: 'Utilisateurs', href: '/admin/users' }, { label: 'Prospects', href: '/admin/prospects' }, { label: 'Avis', href: '/admin/reviews' }] },
   { label: 'Argent', items: [{ label: 'Ventes', href: '/admin/sales' }, { label: 'Codes d’accès', href: '/admin/codes' }] },
-  { label: 'Communication', items: [{ label: 'Newsletter', href: '/admin/newsletter' }] },
+  { label: 'Communication', items: [{ label: 'Envois automatiques', href: '/admin/campaigns' }, { label: 'Newsletter', href: '/admin/newsletter' }] },
   { label: 'Technique', items: [{ label: 'Santé du service', href: '/admin/health' }, { label: 'Journal', href: '/admin/activity' }] },
 ] as const;
 

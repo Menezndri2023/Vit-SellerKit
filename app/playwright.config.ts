@@ -41,6 +41,11 @@ export default defineConfig({
       GUMROAD_URL_ANNUAL_STANDARD: 'https://margokit.gumroad.com/l/pro-annual-std',
       GUMROAD_PING_SECRET: E2E_PING_SECRET,
       CRON_SECRET: E2E_CRON_SECRET,
+      // Local address: no message can leave the machine
+      OUTREACH_USER: 'prospection@example.com',
+      OUTREACH_PASSWORD: 'e2e',
+      OUTREACH_SMTP_HOST: '127.0.0.1',
+      OUTREACH_IMAP_HOST: '127.0.0.1',
       PAYPAL_API_URL: E2E_MOCK_URL,
       PAYPAL_CLIENT_ID: 'e2e-paypal-client',
       PAYPAL_CLIENT_SECRET: 'e2e-paypal-secret',

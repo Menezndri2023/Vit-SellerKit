@@ -1,3 +1,4 @@
+import { purgeProspects } from '@/lib/admin/outreach';
 import { connectDb, mongoClient } from '@/lib/db';
 import { recheckSubscription } from '@/lib/billing/activate';
 import { safeEqual } from '@/lib/crypto';
@@ -98,5 +99,6 @@ async function runDaily() {
     return 0;
   });
 
+  await purgeProspects(now).catch((e) => void failed.push(`prospects: ${(e as Error).message}`));
   return { report, failed };
 }

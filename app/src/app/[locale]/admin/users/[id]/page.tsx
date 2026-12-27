@@ -30,7 +30,7 @@ export default async function AdminUser({ params }: PageProps<'/[locale]/admin/u
     BillingEvent.find({ $or: [{ linkedUserId: id }, { email: p.email }] }).sort({ receivedAt: -1 }).limit(20).select('type productName amount currency receivedAt isTest').lean(),
     AuditLog.find({ userId: id }).sort({ at: -1 }).limit(20).lean(),
     AdminTask.find({ userId: id, doneAt: { $exists: false } }).sort({ dueAt: 1, createdAt: -1 }).lean(),
-    AuditLog.find({ userId: id, action: { $in: ['admin.email', 'admin.verification'] } }).sort({ at: -1 }).limit(20).lean(),
+    AuditLog.find({ userId: id, action: { $in: ['admin.email', 'admin.verification', 'auto.email'] } }).sort({ at: -1 }).limit(20).lean(),
     siteUrl(),
   ]);
   const message = messageFor(p.stage, p.lang, p.name, site);
@@ -98,7 +98,7 @@ export default async function AdminUser({ params }: PageProps<'/[locale]/admin/u
           <ul className="mb-5 flex flex-col gap-2" aria-label="Messages envoyés">
             {sent.map((m) => (
               <li key={String(m._id)} className="rounded-xl bg-primary-soft px-4 py-3 text-sm">
-                <p className="font-semibold text-primary-ink">✓ Envoyé le {dateFr(m.at, true)}</p>
+                <p className="font-semibold text-primary-ink">✓ Envoyé {m.action === 'auto.email' ? 'automatiquement ' : ''}le {dateFr(m.at, true)}</p>
                 <p dir="auto">{m.action === 'admin.verification' ? 'E-mail de confirmation' : String(m.details?.subject ?? '')}</p>
                 {typeof m.details?.body === 'string' && (
                   <details className="mt-1">

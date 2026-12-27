@@ -54,7 +54,7 @@ export async function loadPeople(ids?: string[]): Promise<Person[]> {
     ]),
     Subscription.find({ ...only, status: { $in: ['active', 'cancelled'] } }).select('userId provider status expiresAt').lean(),
     db.collection('session').aggregate<{ _id: unknown; at: Date }>([{ $group: { _id: '$userId', at: { $max: '$updatedAt' } } }]).toArray(),
-    AuditLog.aggregate<{ _id: string; at: Date }>([{ $match: { ...only, action: { $in: ['admin.email', 'admin.verification'] } } }, { $group: { _id: '$userId', at: { $max: '$at' } } }]),
+    AuditLog.aggregate<{ _id: string; at: Date }>([{ $match: { ...only, action: { $in: ['admin.email', 'admin.verification', 'auto.email'] } } }, { $group: { _id: '$userId', at: { $max: '$at' } } }]),
   ]);
   const byId = <T extends { _id: unknown }>(rows: T[]) => new Map(rows.map((r) => [String(r._id), r]));
   const profile = new Map(profiles.map((p) => [p.userId, p.address?.country ?? null]));

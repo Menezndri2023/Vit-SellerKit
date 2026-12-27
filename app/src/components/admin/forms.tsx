@@ -7,7 +7,7 @@ import { keepValues } from '@/components/form/fields';
 import { CHANNELS, CHANNEL_LABEL, IMPORT_ERROR, KIND_LABEL, PROSPECT_KINDS, PROSPECT_STAGES, PROSPECT_TARGETS, STAGE_LABEL, TARGET_LABEL, parseProspects } from '@/lib/admin/prospects';
 import { control, primaryBtn, secondaryBtn } from './ui';
 
-function Result({ state }: { state: AdminState }) {
+export function Result({ state }: { state: AdminState }) {
   return (
     <p role="status" className={`text-sm font-medium ${state.error ? 'text-loss' : 'text-profit'}`}>
       {state.error ?? state.ok ?? ''}
@@ -15,7 +15,7 @@ function Result({ state }: { state: AdminState }) {
   );
 }
 
-function Field({ label, children, wide }: { label: string; children: React.ReactNode; wide?: boolean }) {
+export function Field({ label, children, wide }: { label: string; children: React.ReactNode; wide?: boolean }) {
   return (
     <label className={`flex flex-col gap-1.5 text-sm font-medium ${wide ? 'sm:col-span-2' : ''}`}>
       {label}

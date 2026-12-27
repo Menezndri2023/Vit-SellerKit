@@ -1,5 +1,6 @@
 import { setRequestLocale } from 'next-intl/server';
 import { Card, Chip, Title, dateFr } from '@/components/admin/ui';
+import { mailboxConfigured } from '@/lib/admin/mailbox';
 import { productionConfigProblems } from '@/lib/config-check';
 import { connectDb } from '@/lib/db';
 import { paypalConfigured } from '@/lib/payments/paypal';
@@ -15,12 +16,13 @@ export default async function AdminHealth({ params }: PageProps<'/[locale]/admin
   await connectDb();
   const now = new Date();
   const week = new Date(now.getTime() - 7 * 86_400_000);
-  const [crons, sent, failed, lastFailure, lastSale] = await Promise.all([
+  const [crons, sent, failed, lastFailure, lastSale, outreach] = await Promise.all([
     SystemEvent.find({ kind: 'cron' }).sort({ at: -1 }).limit(10).lean(),
     SystemEvent.countDocuments({ kind: 'email', ok: true, at: { $gte: week } }),
     SystemEvent.countDocuments({ kind: 'email', ok: false, at: { $gte: week } }),
     SystemEvent.findOne({ kind: 'email', ok: false, at: { $gte: week } }).sort({ at: -1 }).lean(),
     BillingEvent.findOne().sort({ receivedAt: -1 }).select('receivedAt').lean(),
+    SystemEvent.findOne({ kind: 'outreach' }).sort({ at: -1 }).lean(),
   ]);
   const cron = crons[0];
   const late = cron && now.getTime() - cron.at.getTime() > 26 * 3_600_000;
@@ -29,6 +31,7 @@ export default async function AdminHealth({ params }: PageProps<'/[locale]/admin
   const rows: Row[] = [
     { label: 'Tâche quotidienne', state: !cron ? 'muted' : !cron.ok || late ? 'bad' : 'good', text: cron ? `Dernier passage le ${dateFr(cron.at, true)}` : 'Pas encore de passage enregistré : le prochain est à 8 h (heure de Paris en hiver).', detail: cron?.error ?? undefined },
     { label: 'E-mails', state: failed ? 'bad' : sent ? 'good' : 'muted', text: `${sent} envoyé(s), ${failed} en échec sur 7 jours`, detail: lastFailure?.error ?? undefined },
+    { label: 'Prospection', state: !mailboxConfigured() || !outreach ? 'muted' : outreach.ok ? 'good' : 'bad', text: !mailboxConfigured() ? 'Boîte d’envoi non connectée.' : outreach ? `Dernier passage le ${dateFr(outreach.at, true)} : ${(outreach.details as { sent?: number } | undefined)?.sent ?? 0} envoi(s)` : 'Pas encore de passage.', detail: outreach?.error ?? undefined },
     { label: 'Ventes Gumroad', state: lastSale ? 'good' : 'muted', text: lastSale ? `Dernier signal reçu le ${dateFr(lastSale.receivedAt, true)}` : 'Aucune vente signalée pour l’instant.' },
     { label: 'Paiement PayPal', state: paypalConfigured() ? (paypalLive ? 'good' : 'warn') : 'muted', text: !paypalConfigured() ? 'Non configuré.' : paypalLive ? 'Paiements réels.' : 'Mode test : aucun argent réel.' },
     { label: 'Configuration', state: problems.length ? 'warn' : 'good', text: problems.length ? `${problems.length} point(s) à revoir` : 'Tout est renseigné.', detail: problems.join(' · ') || undefined },

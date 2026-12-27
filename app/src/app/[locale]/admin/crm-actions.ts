@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { redirect } from '@/i18n/navigation';
 import { CHANNELS, PROSPECT_KINDS, PROSPECT_STAGES, PROSPECT_TARGETS, IMPORT_ERROR, STAGE_LABEL, nextFollowUp, parseProspects } from '@/lib/admin/prospects';
+import { suppressed } from '@/lib/admin/outreach';
 import { getAuth } from '@/lib/auth';
 import { connectDb, mongoClient } from '@/lib/db';
 import { personalEmail, sendEmail } from '@/lib/email';
@@ -169,10 +170,12 @@ export async function importProspects(_prev: AdminState, form: FormData): Promis
   if (rows.length > 500) return { error: '500 lignes maximum par import.' };
   await connectDb();
   const existing = await Prospect.find().select('name contact').lean();
+  // Someone who asked not to be contacted never comes back through a file
+  const refused = await suppressed(rows.map((r) => r.contact ?? '').filter(Boolean));
   const seen = new Set(existing.flatMap((p) => [p.name.toLowerCase(), p.contact?.toLowerCase()].filter(Boolean)));
   const fresh = rows.filter((r) => {
     const keys = [r.name.toLowerCase(), r.contact?.toLowerCase()].filter((k): k is string => Boolean(k));
-    if (keys.some((k) => seen.has(k))) return false;
+    if (keys.some((k) => seen.has(k)) || (r.contact && refused.has(r.contact))) return false;
     keys.forEach((k) => seen.add(k));
     return true;
   });
@@ -181,5 +184,5 @@ export async function importProspects(_prev: AdminState, form: FormData): Promis
   await audit({ userId: admin.id, actorId: admin.id, action: 'admin.prospect.import', targetType: 'prospect', targetId: 'import', details: { added: fresh.length } });
   refreshAdmin();
   const known = rows.length - fresh.length;
-  return { ok: `${fresh.length} prospect${fresh.length > 1 ? 's' : ''} ajouté${fresh.length > 1 ? 's' : ''}${known ? `, ${known} déjà dans ta liste` : ''}.` };
+  return { ok: `${fresh.length} prospect${fresh.length > 1 ? 's' : ''} ajouté${fresh.length > 1 ? 's' : ''}${known ? `, ${known} déjà dans ta liste ou à ne plus contacter` : ''}.` };
 }

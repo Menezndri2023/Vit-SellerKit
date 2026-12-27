@@ -69,7 +69,7 @@ test('the admin follows users, prospects and the service from one place', async 
   await page.getByText('Je préfère coller un tableau').click();
   await page.getByLabel('Tableau de prospects').fill(table);
   await page.getByRole('button', { name: 'Importer 1 prospect' }).click();
-  await expect(page.getByText('0 prospect ajouté, 1 déjà dans ta liste.')).toBeVisible();
+  await expect(page.getByText('0 prospect ajouté, 1 déjà dans ta liste ou à ne plus contacter.')).toBeVisible();
   await page.goto(`/fr/admin/prospects?q=${encodeURIComponent(shop)}`);
   await page.getByRole('link', { name: new RegExp(shop) }).click();
   await expect(page.getByRole('link', { name: 'Ouvrir WhatsApp' })).toHaveAttribute('href', 'https://wa.me/212600000001?text=Salam%2C%20une%20question');
@@ -91,7 +91,7 @@ test('the admin follows users, prospects and the service from one place', async 
   await expect(page.getByText('Prospect supprimé').first()).toBeVisible();
 
   // No page is wider than the screen
-  for (const p of ['', '/users', '/prospects', '/sales', '/codes', '/reviews', '/newsletter', '/health', '/activity']) {
+  for (const p of ['', '/users', '/prospects', '/campaigns', '/sales', '/codes', '/reviews', '/newsletter', '/health', '/activity']) {
     await page.goto(`/fr/admin${p}`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), p).toBeLessThanOrEqual(0);
   }

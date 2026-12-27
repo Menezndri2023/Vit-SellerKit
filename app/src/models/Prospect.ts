@@ -16,6 +16,11 @@ const schema = new Schema(
     message: { type: String, maxlength: 3000 },
     history: { type: [{ _id: false, at: Date, text: { type: String, maxlength: 1000 } }], default: [] },
     contactedAt: { type: Date },
+    /** Email campaign: which one, messages sent so far, last one */
+    campaignId: { type: String, index: true },
+    sent: { type: Number, default: 0 },
+    lastSentAt: { type: Date },
+    optedOut: { type: Boolean },
     /** Next follow-up: shows up in "To do" on that day */
     nextAt: { type: Date, index: true },
   },

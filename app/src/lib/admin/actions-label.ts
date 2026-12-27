@@ -4,6 +4,8 @@ const LABELS: Record<string, string> = {
   'admin.revoke': 'Accès Pro retiré',
   'admin.email': 'Message envoyé',
   'admin.verification': 'E-mail de confirmation renvoyé',
+  'auto.email': 'Message automatique envoyé',
+  'admin.campaign': 'Campagne modifiée',
   'admin.newsletter': 'Newsletter envoyée',
   'admin.codes.create': 'Codes créés',
   'admin.codes.revoke': 'Code révoqué',

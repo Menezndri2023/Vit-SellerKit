@@ -42,6 +42,7 @@ export function productionConfigProblems(env: Env): string[] {
     }
     if (env.GUMROAD_URL_ANNUAL_STANDARD?.trim() && !env.GUMROAD_URL_MONTHLY_STANDARD?.trim()) problems.push('Standard-tier annual offer without the standard monthly offer: it is never shown (set GUMROAD_*_MONTHLY_STANDARD first)');
   }
+  if (Boolean(env.OUTREACH_USER?.trim()) !== Boolean(env.OUTREACH_PASSWORD?.trim())) problems.push('Prospecting mailbox: set both OUTREACH_USER and OUTREACH_PASSWORD (or none)');
   // Online invoice payment (PayPal): optional, both credentials or none, and the environment stated explicitly
   const paypal = ['PAYPAL_CLIENT_ID', 'PAYPAL_CLIENT_SECRET'];
   if (paypal.some((k) => env[k]?.trim()) && !paypal.every((k) => env[k]?.trim())) problems.push('Online payment (PayPal): set both PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET (or none)');

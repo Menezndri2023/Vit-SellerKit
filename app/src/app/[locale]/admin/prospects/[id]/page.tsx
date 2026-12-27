@@ -15,6 +15,8 @@ export default async function AdminProspect({ params }: PageProps<'/[locale]/adm
   const p = await Prospect.findById(id).lean();
   if (!p) notFound();
   const v = (x: string | null | undefined) => x ?? undefined;
+  // After a first message by hand, one short follow-up is ready
+  const message = p.stage === 'contacted' ? `Bonjour ${p.name}, je reviens vers vous une seule fois au sujet de mon message. Si ça ne vous intéresse pas, dites-le-moi et je ne vous écris plus.` : v(p.message);
   return (
     <>
       <Link href="/admin/prospects" className="text-sm text-muted hover:text-ink">
@@ -24,12 +26,13 @@ export default async function AdminProspect({ params }: PageProps<'/[locale]/adm
         <Chip tone={p.stage === 'won' ? 'good' : p.stage === 'lost' ? 'bad' : 'muted'}>{STAGE_LABEL[p.stage as ProspectStage]}</Chip>
       </Title>
       <Card title="Prochaine action" hint={p.nextAt ? `Relance prévue le ${dateFr(p.nextAt)}` : 'Aucune relance prévue.'}>
-        {p.message && (
+        {p.campaignId && <p className="mb-4 text-sm font-semibold text-primary-ink"><Link href={`/admin/campaigns/${p.campaignId}`} className="underline">Suivi par une campagne</Link> : {p.sent ?? 0} message(s) envoyé(s).</p>}
+        {message && (
           <p dir="auto" className="mb-4 whitespace-pre-line rounded-xl bg-bg p-4 text-sm leading-relaxed">
-            {p.message}
+            {message}
           </p>
         )}
-        <ProspectActions id={id} stage={p.stage ?? 'new'} link={openLink(p)} message={v(p.message)} channel={CHANNEL_LABEL[p.channel ?? 'other']} />
+        <ProspectActions id={id} stage={p.stage ?? 'new'} link={openLink({ ...p, message })} message={message} channel={CHANNEL_LABEL[p.channel ?? 'other']} />
         {p.url && (
           <a href={p.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-sm font-semibold text-primary-ink underline">
             Voir son site
