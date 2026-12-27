@@ -1,8 +1,9 @@
 import { setRequestLocale } from 'next-intl/server';
 import { TaskButtons, TaskForm } from '@/components/admin/forms';
-import { Card, Stat, Title, dateFr, moneyFr } from '@/components/admin/ui';
+import { Card, Chip, Stat, Title, dateFr, moneyFr } from '@/components/admin/ui';
 import { Link } from '@/i18n/navigation';
 import { funnel, loadPeople } from '@/lib/admin/people';
+import { USER_STAGE_LABEL } from '@/lib/admin/stages';
 import { todayTodos } from '@/lib/admin/todo';
 import { connectDb } from '@/lib/db';
 import { AdminTask } from '@/models/AdminTask';
@@ -33,6 +34,7 @@ export default async function AdminToday({ params }: PageProps<'/[locale]/admin'
   const paid = users.filter((u) => u.access === 'paid').length;
   const trial = users.filter((u) => u.access === 'trial').length;
   const offered = users.filter((u) => u.access === 'offered').length;
+  const written = users.filter((u) => u.lastEmailAt).sort((a, b) => b.lastEmailAt!.getTime() - a.lastEmailAt!.getTime());
   // The step that loses the most people is where the work pays off
   const losses = steps.slice(1).map((s, i) => ({ from: steps[i], to: s, lost: steps[i].n - s.n }));
   const worst = losses.reduce((a, b) => (b.lost > a.lost ? b : a), losses[0]);
@@ -59,6 +61,29 @@ export default async function AdminToday({ params }: PageProps<'/[locale]/admin'
           </ul>
         )}
       </Card>
+
+      {written.length > 0 && (
+        <Card title="Messages envoyés" hint="Où en est chaque personne depuis ton dernier message.">
+          <ul className="divide-y divide-line">
+            {written.slice(0, 6).map((u) => (
+              <li key={u.id}>
+                <Link href={`/admin/users/${u.id}`} className="flex items-center justify-between gap-4 py-3 hover:text-primary-ink">
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold">{u.name || u.email}</span>
+                    <span className="block text-sm text-profit">✓ {dateFr(u.lastEmailAt, true)}</span>
+                  </span>
+                  <Chip tone={u.issued ? 'good' : 'muted'}>{USER_STAGE_LABEL[u.stage]}</Chip>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {written.length > 6 && (
+            <Link href="/admin/users?mail=yes" className="mt-3 inline-block text-sm font-semibold text-primary-ink underline">
+              Voir les {written.length}
+            </Link>
+          )}
+        </Card>
+      )}
 
       <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="Inscrits ce mois" value={String(signups.now)} hint={`${signups.before} le mois dernier`} />

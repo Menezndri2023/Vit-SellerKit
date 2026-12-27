@@ -1,10 +1,10 @@
 'use server';
 
 import { ObjectId } from 'mongodb';
-import { refresh } from 'next/cache';
+import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { redirect } from '@/i18n/navigation';
-import { CHANNELS, PROSPECT_KINDS, PROSPECT_STAGES, PROSPECT_TARGETS, STAGE_LABEL, nextFollowUp, parseProspects } from '@/lib/admin/prospects';
+import { CHANNELS, PROSPECT_KINDS, PROSPECT_STAGES, PROSPECT_TARGETS, IMPORT_ERROR, STAGE_LABEL, nextFollowUp, parseProspects } from '@/lib/admin/prospects';
 import { getAuth } from '@/lib/auth';
 import { connectDb, mongoClient } from '@/lib/db';
 import { personalEmail, sendEmail } from '@/lib/email';
@@ -14,6 +14,9 @@ import { siteUrl } from '@/lib/site-url';
 import { AdminTask } from '@/models/AdminTask';
 import { audit } from '@/models/AuditLog';
 import { Prospect } from '@/models/Prospect';
+
+/** Every admin page is read again, including the ones reached with the Back button. */
+const refreshAdmin = () => revalidatePath('/[locale]/admin', 'layout');
 
 export type AdminState = { ok?: string; error?: string };
 const text = (max: number) => z.string().trim().max(max);
@@ -42,8 +45,8 @@ export async function emailUser(userId: string, _prev: AdminState, form: FormDat
   } catch {
     return { error: 'L’envoi a échoué. Réessaie dans quelques minutes.' };
   }
-  await audit({ userId, actorId: admin.id, action: 'admin.email', targetType: 'user', targetId: userId, details: { subject: d.data.subject } });
-  refresh();
+  await audit({ userId, actorId: admin.id, action: 'admin.email', targetType: 'user', targetId: userId, details: { subject: d.data.subject, body: d.data.body } });
+  refreshAdmin();
   return { ok: 'Message envoyé.' };
 }
 
@@ -59,7 +62,7 @@ export async function resendVerification(userId: string): Promise<AdminState> {
     return { error: 'L’envoi a échoué. Réessaie dans quelques minutes.' };
   }
   await audit({ userId, actorId: admin.id, action: 'admin.verification', targetType: 'user', targetId: userId });
-  refresh();
+  refreshAdmin();
   return { ok: 'E-mail de confirmation renvoyé.' };
 }
 
@@ -72,7 +75,7 @@ export async function addTask(userId: string | null, _prev: AdminState, form: Fo
   if (userId && !(await findUser(userId))) return { error: 'Compte introuvable.' };
   const task = !userId || d.data.dueAt;
   await AdminTask.create({ kind: task ? 'task' : 'note', text: d.data.text, dueAt: d.data.dueAt, userId: userId ?? undefined, createdBy: admin.id });
-  refresh();
+  refreshAdmin();
   return { ok: 'Ajouté.' };
 }
 
@@ -81,7 +84,7 @@ export async function completeTask(id: string): Promise<void> {
   if (!ObjectId.isValid(id)) return;
   await connectDb();
   await AdminTask.updateOne({ _id: id }, { $set: { doneAt: new Date() } });
-  refresh();
+  refreshAdmin();
 }
 
 export async function deleteTask(id: string): Promise<void> {
@@ -89,7 +92,7 @@ export async function deleteTask(id: string): Promise<void> {
   if (!ObjectId.isValid(id)) return;
   await connectDb();
   await AdminTask.deleteOne({ _id: id });
-  refresh();
+  refreshAdmin();
 }
 
 // ── Prospects ────────────────────────────────────────────────────────────────
@@ -116,7 +119,7 @@ export async function saveProspect(id: string | null, _prev: AdminState, form: F
     if (!ObjectId.isValid(id)) return { error: 'Prospect introuvable.' };
     const unset = Object.fromEntries(Object.entries(d.data).filter(([, v]) => v === undefined).map(([k]) => [k, 1]));
     await Prospect.updateOne({ _id: id }, { $set: d.data, ...(Object.keys(unset).length ? { $unset: unset } : {}) }, { runValidators: true });
-    refresh();
+    refreshAdmin();
     return { ok: 'Enregistré.' };
   }
   const created = await Prospect.create({ ...d.data, nextAt: d.data.nextAt ?? new Date() });
@@ -136,7 +139,7 @@ export async function moveProspect(id: string, stage: string): Promise<void> {
     { _id: id },
     { $set: { stage: s, ...(s === 'contacted' ? { contactedAt: now } : {}), ...(next ? { nextAt: next } : {}) }, ...(next ? {} : { $unset: { nextAt: 1 } }), $push: { history: { at: now, text: `Étape : ${STAGE_LABEL[s]}` } } },
   );
-  refresh();
+  refreshAdmin();
 }
 
 export async function noteProspect(id: string, _prev: AdminState, form: FormData): Promise<AdminState> {
@@ -145,7 +148,7 @@ export async function noteProspect(id: string, _prev: AdminState, form: FormData
   if (!note || !ObjectId.isValid(id)) return { error: 'Écris quelques mots.' };
   await connectDb();
   await Prospect.updateOne({ _id: id }, { $push: { history: { at: new Date(), text: note } } });
-  refresh();
+  refreshAdmin();
   return { ok: 'Ajouté.' };
 }
 
@@ -162,7 +165,7 @@ export async function deleteProspect(id: string, locale: string): Promise<void> 
 export async function importProspects(_prev: AdminState, form: FormData): Promise<AdminState> {
   const admin = await actionAdmin();
   const { rows, error } = parseProspects(String(form.get('table') ?? '').slice(0, 500_000));
-  if (error) return { error: error === 'noName' ? 'Il manque une colonne « nom » sur la première ligne.' : 'Colle un tableau avec ses titres de colonnes.' };
+  if (error) return { error: IMPORT_ERROR[error] };
   if (rows.length > 500) return { error: '500 lignes maximum par import.' };
   await connectDb();
   const existing = await Prospect.find().select('name contact').lean();
@@ -176,6 +179,7 @@ export async function importProspects(_prev: AdminState, form: FormData): Promis
   const now = new Date();
   if (fresh.length) await Prospect.insertMany(fresh.map((r) => ({ ...r, nextAt: now })));
   await audit({ userId: admin.id, actorId: admin.id, action: 'admin.prospect.import', targetType: 'prospect', targetId: 'import', details: { added: fresh.length } });
-  refresh();
-  return { ok: `${fresh.length} ajouté(s), ${rows.length - fresh.length} déjà dans la liste.` };
+  refreshAdmin();
+  const known = rows.length - fresh.length;
+  return { ok: `${fresh.length} prospect${fresh.length > 1 ? 's' : ''} ajouté${fresh.length > 1 ? 's' : ''}${known ? `, ${known} déjà dans ta liste` : ''}.` };
 }

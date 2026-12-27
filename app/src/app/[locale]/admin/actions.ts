@@ -1,7 +1,7 @@
 'use server';
 
 import { ObjectId } from 'mongodb';
-import { refresh } from 'next/cache';
+import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { generateCode } from '@/lib/billing/codes';
 import { endTrial } from '@/lib/billing/trial';
@@ -15,6 +15,9 @@ import { ActivationCode } from '@/models/ActivationCode';
 import { audit } from '@/models/AuditLog';
 import { Review } from '@/models/Review';
 import { Subscription } from '@/models/Subscription';
+
+/** Every admin page is read again, including the ones reached with the Back button. */
+const refreshAdmin = () => revalidatePath('/[locale]/admin', 'layout');
 
 const DAY = 86_400_000;
 
@@ -44,7 +47,7 @@ export async function grantPro(userId: string, days: number | null) {
   }
   await endTrial(userId, now);
   await audit({ userId, actorId: admin.id, action: 'admin.grant', targetType: 'user', targetId: userId, details: { days } });
-  refresh();
+  refreshAdmin();
 }
 
 export async function revokePro(userId: string) {
@@ -52,7 +55,7 @@ export async function revokePro(userId: string) {
   await connectDb();
   await Subscription.updateMany({ userId, status: { $in: ['active', 'cancelled'] } }, { $set: { status: 'revoked' } });
   await audit({ userId, actorId: admin.id, action: 'admin.revoke', targetType: 'user', targetId: userId });
-  refresh();
+  refreshAdmin();
 }
 
 const codesSchema = z.object({
@@ -73,7 +76,7 @@ export async function createCodes(_prev: CodesState, form: FormData): Promise<Co
   const codes = Array.from({ length: parsed.data.count }, generateCode);
   await ActivationCode.insertMany(codes.map((c) => ({ codeHash: hmac(c), hint: c.slice(-4), batch, durationDays, note: parsed.data.note || undefined, createdBy: admin.id })));
   await audit({ userId: admin.id, actorId: admin.id, action: 'admin.codes.create', targetType: 'batch', targetId: batch, details: { count: codes.length, durationDays } });
-  refresh();
+  refreshAdmin();
   // Shown once: only hashes are stored
   return { codes };
 }
@@ -84,7 +87,7 @@ export async function revokeCode(id: string) {
   await connectDb();
   await ActivationCode.updateOne({ _id: id, usedBy: { $exists: false } }, { $set: { revokedAt: new Date() } });
   await audit({ userId: admin.id, actorId: admin.id, action: 'admin.codes.revoke', targetType: 'code', targetId: id });
-  refresh();
+  refreshAdmin();
 }
 
 /** Review moderation: only approved reviews are ever shown publicly. */
@@ -99,7 +102,7 @@ export async function moderateReview(id: string, decision: 'approve' | 'reject' 
       { $set: { status: decision === 'approve' ? 'approved' : 'rejected', approvedAt: decision === 'approve' ? new Date() : null, moderatedBy: admin.id } },
     );
   await audit({ userId: admin.id, actorId: admin.id, action: `admin.review.${decision}`, targetType: 'review', targetId: id });
-  refresh();
+  refreshAdmin();
 }
 
 // ── Newsletter ───────────────────────────────────────────────────────────────
@@ -138,7 +141,7 @@ export async function sendNewsletterAction(_prev: NewsletterState, form: FormDat
     if (d.confirm?.trim().toUpperCase() !== 'ENVOYER') return { error: 'confirm' };
     const { sent, left } = await sendNewsletter(content, d.key, d.audience, site, 1000);
     await audit({ userId: admin.id, actorId: admin.id, action: 'admin.newsletter', targetType: 'newsletter', targetId: d.key, details: { audience: d.audience, sent, left } });
-    refresh();
+    refreshAdmin();
     return { ok: 'send', sent, left };
   } catch (e) {
     return { error: 'send', detail: (e as Error).message.slice(0, 300) };

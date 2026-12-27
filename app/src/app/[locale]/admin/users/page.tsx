@@ -16,14 +16,17 @@ export default async function AdminUsers({ params, searchParams }: PageProps<'/[
   const sp = await searchParams;
   const q = typeof sp.q === 'string' ? sp.q.trim().slice(0, 100) : '';
   const stage = USER_STAGES.find((s) => s === sp.stage);
+  const mail = sp.mail === 'yes' || sp.mail === 'no' ? sp.mail : undefined;
   const page = Math.max(1, Number(sp.page) || 1);
   await connectDb();
   const all = await loadPeople();
   const needle = q.toLowerCase();
   const found = all.filter((p) => !needle || p.email.toLowerCase().includes(needle) || p.name.toLowerCase().includes(needle));
-  const list = found.filter((p) => !stage || p.stage === stage);
+  const written = (p: (typeof all)[number]) => Boolean(p.lastEmailAt);
+  const inStage = found.filter((p) => !stage || p.stage === stage);
+  const list = inStage.filter((p) => !mail || written(p) === (mail === 'yes'));
   const pages = Math.max(1, Math.ceil(list.length / PAGE));
-  const href = (key: string, n = 1) => `/admin/users?${new URLSearchParams({ ...(q ? { q } : {}), ...(key !== 'all' ? { stage: key } : {}), ...(n > 1 ? { page: String(n) } : {}) })}`;
+  const href = (key: string, n = 1, m: string | undefined = mail) => `/admin/users?${new URLSearchParams({ ...(q ? { q } : {}), ...(m && m !== 'all' ? { mail: m } : {}), ...(key !== 'all' ? { stage: key } : {}), ...(n > 1 ? { page: String(n) } : {}) })}`;
 
   return (
     <>
@@ -31,6 +34,7 @@ export default async function AdminUsers({ params, searchParams }: PageProps<'/[
         <SearchBox placeholder="Rechercher par e-mail ou nom" defaultValue={q} />
       </Title>
       <Filters label="Étape" current={stage ?? 'all'} href={href} items={[{ key: 'all', label: 'Tous', n: found.length }, ...USER_STAGES.map((s) => ({ key: s, label: USER_STAGE_LABEL[s], n: found.filter((p) => p.stage === s).length }))]} />
+      <Filters label="Messages" current={mail ?? 'all'} href={(m) => href(stage ?? 'all', 1, m)} items={[{ key: 'all', label: 'Écrits ou non', n: inStage.length }, { key: 'no', label: 'Pas encore écrit', n: inStage.filter((p) => !written(p)).length }, { key: 'yes', label: 'Déjà écrit', n: inStage.filter(written).length }]} />
       {list.length === 0 ? (
         <p className="text-muted">Personne ici.</p>
       ) : (
@@ -44,6 +48,7 @@ export default async function AdminUsers({ params, searchParams }: PageProps<'/[
                   <span className="block text-xs text-muted">
                     Inscrit le {dateFr(p.createdAt)} · {p.issued} facture{p.issued > 1 ? 's' : ''} ou devis {p.lastSeenAt ? ` · vu le ${dateFr(p.lastSeenAt)}` : ''}
                   </span>
+                  {p.lastEmailAt && <span className="mt-0.5 block text-xs font-semibold text-profit">✓ Message envoyé le {dateFr(p.lastEmailAt, true)}</span>}
                 </span>
                 <span className="flex shrink-0 flex-col items-end gap-1.5">
                   <Chip tone={STAGE_TONE[p.stage]}>{USER_STAGE_LABEL[p.stage]}</Chip>

@@ -25,11 +25,12 @@ export default async function AdminUser({ params }: PageProps<'/[locale]/admin/u
   await connectDb();
   const [p] = await loadPeople([id]);
   if (!p) notFound();
-  const [subs, sales, log, tasks, site] = await Promise.all([
+  const [subs, sales, log, tasks, sent, site] = await Promise.all([
     Subscription.find({ userId: id }).sort({ createdAt: -1 }).lean(),
     BillingEvent.find({ $or: [{ linkedUserId: id }, { email: p.email }] }).sort({ receivedAt: -1 }).limit(20).select('type productName amount currency receivedAt isTest').lean(),
     AuditLog.find({ userId: id }).sort({ at: -1 }).limit(20).lean(),
     AdminTask.find({ userId: id, doneAt: { $exists: false } }).sort({ dueAt: 1, createdAt: -1 }).lean(),
+    AuditLog.find({ userId: id, action: { $in: ['admin.email', 'admin.verification'] } }).sort({ at: -1 }).limit(20).lean(),
     siteUrl(),
   ]);
   const message = messageFor(p.stage, p.lang, p.name, site);
@@ -92,11 +93,35 @@ export default async function AdminUser({ params }: PageProps<'/[locale]/admin/u
         </Card>
       </div>
 
-      <Card title="Lui écrire" hint={p.stage === 'unverified' ? 'Son e-mail n’est pas confirmé : il ne peut pas encore se connecter.' : p.optOut ? undefined : `Message préparé en ${LANG[p.lang]} selon son étape. Relis-le, adapte-le, puis envoie : sa réponse arrive dans ta boîte.`}>
+      <Card title="Lui écrire" hint={p.stage === 'unverified' ? 'Son e-mail n’est pas confirmé : il ne peut pas encore se connecter.' : p.optOut ? undefined : sent.length ? 'Ses réponses arrivent dans ta boîte e-mail.' : `Message préparé en ${LANG[p.lang]} selon son étape. Relis-le, adapte-le, puis envoie : sa réponse arrive dans ta boîte.`}>
+        {sent.length > 0 && (
+          <ul className="mb-5 flex flex-col gap-2" aria-label="Messages envoyés">
+            {sent.map((m) => (
+              <li key={String(m._id)} className="rounded-xl bg-primary-soft px-4 py-3 text-sm">
+                <p className="font-semibold text-primary-ink">✓ Envoyé le {dateFr(m.at, true)}</p>
+                <p dir="auto">{m.action === 'admin.verification' ? 'E-mail de confirmation' : String(m.details?.subject ?? '')}</p>
+                {typeof m.details?.body === 'string' && (
+                  <details className="mt-1">
+                    <summary className="cursor-pointer text-muted">Relire le message</summary>
+                    <p dir="auto" className="mt-2 whitespace-pre-line">{m.details.body}</p>
+                  </details>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
         {p.stage === 'unverified' ? (
-          <ResendVerification userId={id} />
+          <ResendVerification userId={id} again={sent.length > 0} />
         ) : p.optOut ? (
           <p className="text-sm text-muted">Cette personne a refusé nos e-mails : on ne lui écrit pas.</p>
+        ) : sent.length > 0 ? (
+          // Already written to: a second message is a deliberate choice, and starts empty
+          <details key={sent.length}>
+            <summary className="cursor-pointer text-sm font-semibold text-primary-ink">Écrire un autre message</summary>
+            <div className="mt-4">
+              <EmailUserForm userId={id} subject="" body="" />
+            </div>
+          </details>
         ) : (
           <EmailUserForm userId={id} subject={message?.subject ?? ''} body={message?.body ?? ''} />
         )}

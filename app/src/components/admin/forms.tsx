@@ -1,10 +1,10 @@
 'use client';
 
-import { useActionState, useEffect, useRef, useState, useTransition } from 'react';
+import { useActionState, useState, useTransition } from 'react';
 import { useLocale } from 'next-intl';
 import { addTask, completeTask, deleteProspect, deleteTask, emailUser, importProspects, moveProspect, noteProspect, resendVerification, saveProspect, type AdminState } from '@/app/[locale]/admin/crm-actions';
 import { keepValues } from '@/components/form/fields';
-import { CHANNELS, CHANNEL_LABEL, KIND_LABEL, PROSPECT_KINDS, PROSPECT_STAGES, PROSPECT_TARGETS, STAGE_LABEL, TARGET_LABEL } from '@/lib/admin/prospects';
+import { CHANNELS, CHANNEL_LABEL, IMPORT_ERROR, KIND_LABEL, PROSPECT_KINDS, PROSPECT_STAGES, PROSPECT_TARGETS, STAGE_LABEL, TARGET_LABEL, parseProspects } from '@/lib/admin/prospects';
 import { control, primaryBtn, secondaryBtn } from './ui';
 
 function Result({ state }: { state: AdminState }) {
@@ -45,13 +45,13 @@ export function EmailUserForm({ userId, subject, body }: { userId: string; subje
   );
 }
 
-export function ResendVerification({ userId }: { userId: string }) {
+export function ResendVerification({ userId, again }: { userId: string; again?: boolean }) {
   const [state, setState] = useState<AdminState>({});
   const [pending, start] = useTransition();
   return (
     <div className="flex flex-wrap items-center gap-4">
       <button type="button" disabled={pending} className={primaryBtn} onClick={() => start(async () => setState(await resendVerification(userId)))}>
-        {pending ? 'Envoi…' : 'Renvoyer l’e-mail de confirmation'}
+        {pending ? 'Envoi…' : again ? 'Le renvoyer encore une fois' : 'Renvoyer l’e-mail de confirmation'}
       </button>
       <Result state={state} />
     </div>
@@ -153,25 +153,44 @@ export function ProspectForm({ initial }: { initial: ProspectValues }) {
 export function ProspectActions({ id, stage, link, message, channel }: { id: string; stage: string; link: string | null; message?: string; channel: string }) {
   const [pending, start] = useTransition();
   const [copied, setCopied] = useState(false);
+  // Margokit cannot see what is sent in WhatsApp or Instagram: ask right after opening or copying
+  const [ask, setAsk] = useState(false);
+  const sent = () => start(async () => {
+    await moveProspect(id, 'contacted');
+    setAsk(false);
+  });
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap gap-2">
         {link && (
-          <a href={link} target="_blank" rel="noopener noreferrer" className={`${primaryBtn} inline-grid place-items-center`}>
+          <a href={link} target="_blank" rel="noopener noreferrer" onClick={() => setAsk(true)} className={`${primaryBtn} inline-grid place-items-center`}>
             Ouvrir {channel}
           </a>
         )}
         {message && (
-          <button type="button" className={secondaryBtn} onClick={async () => (await navigator.clipboard.writeText(message), setCopied(true), setTimeout(() => setCopied(false), 2000))}>
+          <button type="button" className={secondaryBtn} onClick={async () => (await navigator.clipboard.writeText(message), setCopied(true), setAsk(true), setTimeout(() => setCopied(false), 2000))}>
             {copied ? 'Copié !' : 'Copier le message'}
           </button>
         )}
-        {stage === 'new' && (
-          <button type="button" disabled={pending} className={secondaryBtn} onClick={() => start(() => moveProspect(id, 'contacted'))}>
+        {stage === 'new' && !ask && (
+          <button type="button" disabled={pending} className={secondaryBtn} onClick={sent}>
             J’ai envoyé le message
           </button>
         )}
       </div>
+      {ask && (
+        <div role="status" className="flex flex-col gap-3 rounded-xl bg-primary-soft p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-semibold text-primary-ink">Tu as envoyé le message ?</p>
+          <span className="flex gap-2">
+            <button type="button" disabled={pending} className={primaryBtn} onClick={sent}>
+              {pending ? '…' : 'Oui, envoyé'}
+            </button>
+            <button type="button" className={secondaryBtn} onClick={() => setAsk(false)}>
+              Pas encore
+            </button>
+          </span>
+        </div>
+      )}
       <div role="group" aria-label="Étape" className="flex flex-wrap gap-2">
         {PROSPECT_STAGES.map((s) => (
           <button key={s} type="button" disabled={pending || s === stage} aria-pressed={s === stage} onClick={() => start(() => moveProspect(id, s))} className={`rounded-full border px-3.5 py-2 text-sm font-medium ${s === stage ? 'border-ink bg-ink text-bg' : 'border-line text-muted hover:text-ink disabled:opacity-60'}`}>
@@ -206,22 +225,84 @@ export function DeleteProspect({ id }: { id: string }) {
   );
 }
 
+/** UTF-8, or Windows-1252 as written by Excel on Windows. */
+async function readText(file: File): Promise<string> {
+  const bytes = await file.arrayBuffer();
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
+/** Choose a file (or drop it), see what it contains, then import. Pasting a table stays possible. */
 export function ImportProspects() {
-  const [state, action, pending] = useActionState<AdminState, FormData>(importProspects, {});
-  const area = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    if (state.ok && area.current) area.current.value = '';
-  }, [state]);
+  const [state, setState] = useState<AdminState>({});
+  const [table, setTable] = useState('');
+  const [fileName, setFileName] = useState('');
+  const [pending, start] = useTransition();
+  const parsed = table.trim() ? parseProspects(table) : null;
+
+  async function choose(file: File | undefined) {
+    setState({});
+    setTable('');
+    setFileName(file?.name ?? '');
+    if (!file) return;
+    if (/\.(xlsx?|ods|numbers)$/i.test(file.name)) return setState({ error: 'Ce fichier est un classeur. Dans Excel ou Google Sheets, enregistre-le ou télécharge-le au format CSV, puis choisis ce fichier CSV.' });
+    if (file.size > 500_000) return setState({ error: 'Fichier trop lourd : 500 Ko maximum.' });
+    const text = await readText(file);
+    if (!text.trim()) return setState({ error: IMPORT_ERROR.empty });
+    setTable(text);
+  }
+
+  const submit = () =>
+    start(async () => {
+      const data = new FormData();
+      data.set('table', table);
+      const result = await importProspects({}, data);
+      setState(result);
+      if (result.ok) {
+        setTable('');
+        setFileName('');
+      }
+    });
+
   return (
-    <form onSubmit={keepValues(action)} className="flex flex-col gap-3">
-      <p className="text-sm text-muted">Copie un tableau depuis Google Sheets ou un fichier CSV, avec les titres sur la première ligne : nom (obligatoire), contact, canal, url, ville, pays, type, cible, message.</p>
-      <textarea ref={area} name="table" required rows={6} aria-label="Tableau de prospects" className={`${control} h-auto py-3 font-mono text-sm`} />
-      <div className="flex flex-wrap items-center gap-4">
-        <button type="submit" disabled={pending} className={secondaryBtn}>
-          {pending ? '…' : 'Importer'}
-        </button>
-        <Result state={state} />
-      </div>
-    </form>
+    <div className="flex flex-col gap-4">
+      <label className="relative flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-dashed border-line bg-bg px-4 py-7 text-center focus-within:border-primary-ink hover:border-primary-ink">
+        <span className="font-semibold">{fileName || 'Choisir un fichier CSV'}</span>
+        <span className="text-sm text-muted">{fileName ? 'Clique pour en choisir un autre' : 'ou dépose-le ici'}</span>
+        {/* Covers the whole area, so that dropping a file works too; emptied to allow choosing the same file again */}
+        <input type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" aria-label="Fichier de prospects" className="absolute inset-0 size-full cursor-pointer opacity-0" onClick={(e) => (e.currentTarget.value = '')} onChange={(e) => choose(e.target.files?.[0])} />
+      </label>
+      <details>
+        <summary className="cursor-pointer text-sm font-medium text-muted">Je préfère coller un tableau</summary>
+        <textarea value={fileName ? '' : table} onChange={(e) => (setFileName(''), setState({}), setTable(e.target.value))} rows={6} aria-label="Tableau de prospects" className={`${control} mt-3 h-auto py-3 font-mono text-sm`} />
+      </details>
+      {parsed?.error && <Result state={{ error: IMPORT_ERROR[parsed.error] }} />}
+      {parsed && !parsed.error && (
+        <div className="rounded-xl border border-line p-4">
+          <p className="font-semibold">
+            {parsed.rows.length} prospect{parsed.rows.length > 1 ? 's' : ''} trouvé{parsed.rows.length > 1 ? 's' : ''}
+            {parsed.skipped > 0 && <span className="font-normal text-muted"> · {parsed.skipped} ligne(s) sans nom ignorée(s)</span>}
+          </p>
+          <ul className="mt-2 flex flex-col gap-1 text-sm text-muted">
+            {parsed.rows.slice(0, 5).map((r, i) => (
+              <li key={i} className="truncate">
+                <strong className="text-ink">{r.name}</strong> · {[CHANNEL_LABEL[r.channel], r.contact, r.message ? 'message prêt' : 'sans message'].filter(Boolean).join(' · ')}
+              </li>
+            ))}
+            {parsed.rows.length > 5 && <li>… et {parsed.rows.length - 5} de plus</li>}
+          </ul>
+          {parsed.rows.length > 0 && (
+            <button type="button" disabled={pending} onClick={submit} className={`${primaryBtn} mt-4`}>
+              {pending ? 'Import…' : `Importer ${parsed.rows.length} prospect${parsed.rows.length > 1 ? 's' : ''}`}
+            </button>
+          )}
+        </div>
+      )}
+      <Result state={state} />
+      <p className="text-xs text-muted">Première ligne : les titres. Seul « nom » est obligatoire ; reconnus aussi : contact, canal, url, ville, pays, type, cible, message. Un prospect déjà dans ta liste n’est pas ajouté deux fois.</p>
+    </div>
   );
 }

@@ -57,7 +57,12 @@ const pick = <T extends string>(value: string, labels: Record<T, string>, fallba
 };
 const guessChannel = (contact: string): Channel => (/@[^\s]+\.[a-z]{2,}$/i.test(contact) ? 'email' : /^@/.test(contact) ? 'instagram' : /^\+?[\d\s().-]{8,}$/.test(contact) ? 'whatsapp' : 'website');
 
-/** Pasted table (Sheets, Excel or CSV, first line = column names) → prospects. Rows without a name are skipped. */
+export const IMPORT_ERROR = {
+  empty: 'Ce fichier est vide, ou n’a pas de titres de colonnes sur la première ligne.',
+  noName: 'Il manque une colonne « nom » sur la première ligne.',
+} as const;
+
+/** File or pasted table (Sheets, Excel or CSV, first line = column names) → prospects. Rows without a name are skipped. */
 export function parseProspects(text: string): { rows: ProspectInput[]; skipped: number; error?: 'empty' | 'noName' } {
   const table = parseCsv(text);
   if (table.length < 2) return { rows: [], skipped: 0, error: 'empty' };

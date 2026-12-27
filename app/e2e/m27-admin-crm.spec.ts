@@ -30,8 +30,13 @@ test('the admin follows users, prospects and the service from one place', async 
   await expect(page.getByText('Compte vide')).toBeVisible();
   await expect(page.getByLabel('Message')).toHaveValue(/^Bonjour Awa,/);
   await page.getByRole('button', { name: 'Envoyer le message' }).click();
-  await expect(page.getByText('Message envoyé.')).toBeVisible();
-  await expect(page.getByText('Message envoyé', { exact: true })).toBeVisible(); // in the history
+  await expect(page.getByText(/^✓ Envoyé le/)).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Envoyer le message' })).toBeHidden(); // no accidental second send
+  // Back to the previous screen: up to date, not the copy kept by the browser
+  await page.goBack();
+  await expect(page.getByRole('link', { name: /Aider Awa Bloquée/ })).toHaveCount(0);
+  await page.getByRole('link', { name: /Awa Bloquée ✓/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Awa Bloquée' })).toBeVisible();
   await page.getByPlaceholder('Une note, avec une date pour un rappel').fill('Rappeler Awa');
   await page.getByLabel('Me le rappeler le (facultatif)').fill(new Date().toISOString().slice(0, 10));
   await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
@@ -39,6 +44,10 @@ test('the admin follows users, prospects and the service from one place', async 
   await page.goto('/fr/admin');
   await expect(page.getByRole('link', { name: /Rappeler Awa/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Aider Awa Bloquée/ })).toHaveCount(0); // just written to
+
+  await page.goto(`/fr/admin/users?mail=yes&q=${encodeURIComponent(stuck)}`);
+  await expect(page.getByText(/✓ Message envoyé le/)).toHaveCount(1);
+  await page.goto('/fr/admin');
 
   // Someone who opted out is never written to
   await users.updateOne({ email: stuck }, { $set: { emailOptOut: true } });
@@ -50,14 +59,24 @@ test('the admin follows users, prospects and the service from one place', async 
   const shop = `Boutique ${Date.now()}`;
   const table = `nom;contact;ville;pays;message\n${shop};+212 600 000 001;Casablanca;MA;Salam, une question`;
   await page.goto('/fr/admin/prospects');
-  await page.getByText('Importer une liste').click();
+  await page.getByLabel('Fichier de prospects').setInputFiles({ name: 'liste.xlsx', mimeType: 'application/octet-stream', buffer: Buffer.from('PK') });
+  await expect(page.getByText(/Ce fichier est un classeur/)).toBeVisible();
+  await page.getByLabel('Fichier de prospects').setInputFiles({ name: 'liste.csv', mimeType: 'text/csv', buffer: Buffer.from(table) });
+  await expect(page.getByText('1 prospect trouvé')).toBeVisible();
+  await page.getByRole('button', { name: 'Importer 1 prospect' }).click();
+  await expect(page.getByText('1 prospect ajouté.')).toBeVisible();
+  // The same list again (pasted this time): nothing twice
+  await page.getByText('Je préfère coller un tableau').click();
   await page.getByLabel('Tableau de prospects').fill(table);
-  await page.getByRole('button', { name: 'Importer', exact: true }).click();
-  await expect(page.getByText(/ajouté\(s\)/)).toBeVisible();
+  await page.getByRole('button', { name: 'Importer 1 prospect' }).click();
+  await expect(page.getByText('0 prospect ajouté, 1 déjà dans ta liste.')).toBeVisible();
   await page.goto(`/fr/admin/prospects?q=${encodeURIComponent(shop)}`);
   await page.getByRole('link', { name: new RegExp(shop) }).click();
   await expect(page.getByRole('link', { name: 'Ouvrir WhatsApp' })).toHaveAttribute('href', 'https://wa.me/212600000001?text=Salam%2C%20une%20question');
-  await page.getByRole('button', { name: 'J’ai envoyé le message' }).click();
+  await page.getByRole('button', { name: 'J’ai envoyé le message' }).waitFor();
+  await page.context().route('https://wa.me/**', (r) => r.fulfill({ body: 'ok' }));
+  await page.getByRole('link', { name: 'Ouvrir WhatsApp' }).click();
+  await page.getByRole('button', { name: 'Oui, envoyé' }).click();
   await expect(page.getByText('Étape : Contacté')).toBeVisible();
   await expect(page.getByRole('button', { name: 'J’ai envoyé le message' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Supprimer ce prospect' }).click();

@@ -1,8 +1,7 @@
 import { setRequestLocale } from 'next-intl/server';
 import { ImportProspects, ProspectForm } from '@/components/admin/forms';
-import { Chip, Filters, Title, dateFr } from '@/components/admin/ui';
+import { Card, Chip, Filters, Title, dateFr } from '@/components/admin/ui';
 import { SearchBox } from '@/components/app/ListPage';
-import { MoreFields } from '@/components/form/fields';
 import { Link } from '@/i18n/navigation';
 import { CHANNEL_LABEL, PROSPECT_STAGES, STAGE_LABEL, TARGET_LABEL, type ProspectStage } from '@/lib/admin/prospects';
 import { connectDb } from '@/lib/db';
@@ -17,7 +16,7 @@ export default async function AdminProspects({ params, searchParams }: PageProps
   const q = typeof sp.q === 'string' ? sp.q.trim().toLowerCase().slice(0, 100) : '';
   const stage = PROSPECT_STAGES.find((s) => s === sp.stage);
   await connectDb();
-  const all = await Prospect.find().select('name stage channel target city country nextAt contact').sort({ nextAt: 1, createdAt: 1 }).limit(5000).lean();
+  const all = await Prospect.find().select('name stage channel target city country nextAt contact contactedAt').sort({ nextAt: 1, createdAt: 1 }).limit(5000).lean();
   const found = all.filter((p) => !q || [p.name, p.contact, p.city].some((v) => v?.toLowerCase().includes(q)));
   const list = found.filter((p) => !stage || p.stage === stage);
   const now = new Date();
@@ -38,6 +37,7 @@ export default async function AdminProspects({ params, searchParams }: PageProps
                   <span className="min-w-0">
                     <strong className="block truncate">{p.name}</strong>
                     <span className="block truncate text-sm text-muted">{[CHANNEL_LABEL[p.channel ?? 'other'], TARGET_LABEL[p.target ?? 'packs'], p.city, p.country].filter(Boolean).join(' · ')}</span>
+                    {p.contactedAt && <span className="block text-xs font-semibold text-profit">✓ Message envoyé le {dateFr(p.contactedAt)}</span>}
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-1.5">
                     <Chip tone={p.stage === 'won' ? 'good' : p.stage === 'lost' ? 'bad' : 'muted'}>{STAGE_LABEL[p.stage as ProspectStage]}</Chip>
@@ -49,21 +49,20 @@ export default async function AdminProspects({ params, searchParams }: PageProps
           })}
         </ul>
       ) : (
-        <p className="rounded-2xl border border-dashed border-line p-6 text-muted">{all.length ? 'Aucun prospect ne correspond.' : 'Ajoute ton premier prospect, ou importe ta liste ci-dessous.'}</p>
+        <p className="rounded-2xl border border-dashed border-line p-6 text-muted">{all.length ? 'Aucun prospect ne correspond.' : 'Ajoute ton premier prospect, ou importe ta liste.'}</p>
       )}
       {list.length > LIMIT && <p className="text-sm text-muted">Les {LIMIT} premiers sont affichés : utilise la recherche ou une étape.</p>}
 
+      <Card title="Importer un fichier" hint="Un fichier CSV : l’export de Google Sheets ou d’Excel.">
+        <ImportProspects />
+      </Card>
       <details className="group rounded-2xl border border-line bg-surface">
         <summary className="cursor-pointer list-none p-5 font-display text-lg font-bold sm:px-6 [&::-webkit-details-marker]:hidden">+ Ajouter un prospect</summary>
         <div className="border-t border-line p-5 sm:p-6">
           <ProspectForm initial={{}} />
         </div>
       </details>
-      <MoreFields title="Importer une liste" hint="Depuis Google Sheets, Excel ou un CSV.">
-        <div className="sm:col-span-2">
-          <ImportProspects />
-        </div>
-      </MoreFields>
+      
       <p className="text-xs text-muted">Margokit n’envoie rien à ces personnes : tu ouvres la conversation et tu envoies toi-même. Garde seulement des contacts publiés par l’entreprise, et supprime quiconque te le demande.</p>
     </>
   );
