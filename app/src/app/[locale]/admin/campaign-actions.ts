@@ -59,6 +59,18 @@ export async function saveCampaign(id: string, _prev: AdminState, form: FormData
   return { ok: 'Enregistré.' };
 }
 
+/** Puts the suggested messages back in a campaign that is not running. Name, date and daily limit stay. */
+export async function resetCampaignTexts(id: string): Promise<AdminState> {
+  const admin = await actionAdmin();
+  if (!ObjectId.isValid(id)) return { error: 'Campagne introuvable.' };
+  await connectDb();
+  const r = await Campaign.updateOne({ _id: id, status: { $ne: 'active' } }, { $set: { steps: OUTREACH_TEMPLATE.steps } });
+  if (!r.matchedCount) return { error: 'Mets la campagne en pause pour la modifier.' };
+  await trace(admin.id, id, { textsReset: true });
+  refreshAdmin();
+  return { ok: 'Textes proposés repris.' };
+}
+
 /** Starts (or resumes) the campaign: from here, messages leave by themselves on weekday mornings. */
 export async function startCampaign(id: string): Promise<AdminState> {
   const admin = await actionAdmin();

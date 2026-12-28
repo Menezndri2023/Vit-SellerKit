@@ -68,7 +68,7 @@ export default async function AdminCampaign({ params }: PageProps<'/[locale]/adm
         </Card>
       )}
       <Card title="Messages">
-        <CampaignForm key={String(c.updatedAt)} id={id} locked={active} initial={{ name: c.name, startAt: c.startAt.toISOString().slice(0, 10), dailyLimit: c.dailyLimit ?? 8, steps }} />
+        <CampaignForm key={+new Date(c.updatedAt)} id={id} locked={active} initial={{ name: c.name, startAt: c.startAt.toISOString().slice(0, 10), dailyLimit: c.dailyLimit ?? 8, steps }} />
       </Card>
       <Card title="Personnes" hint={list.length ? undefined : 'Importe des prospects avec une adresse e-mail professionnelle.'}>
         <ul className="divide-y divide-line">

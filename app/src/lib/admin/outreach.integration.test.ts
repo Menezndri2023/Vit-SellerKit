@@ -39,6 +39,10 @@ describe('who can be written to', () => {
     expect(blockedReason({ ...ok, optedOut: true })).not.toBeNull();
     expect(blockedReason({ ...ok, message: '' })).not.toBeNull();
   });
+  it('campaigns speak for the brand, not for a person', () => {
+    expect(render('{accroche}', { name: 'x', message: 'J’ai vu sur votre site vos projets.' })).toBe('Nous avons vu sur votre site vos projets.');
+    for (const s of OUTREACH_TEMPLATE.steps) expect(s.subject + s.body).not.toMatch(/\bje\b|\bj[’']|Manasse/i);
+  });
   it('the template has no unknown variable and links to a guide that exists', () => {
     for (const s of OUTREACH_TEMPLATE.steps) expect(unknownVariables(s.subject + s.body)).toEqual([]);
     const slug = render('{guide}', { name: 'x' });
@@ -61,7 +65,7 @@ describe('runOutreach', () => {
     expect(sent[0].text).toMatch(/Ne plus recevoir de message : https:\/\/margokit\.com\/api\/outreach\/stop\?p=/);
     // Second message 5 days after the first
     expect((await runOutreach(SITE, box, plus(6))).sent).toBe(2);
-    expect(sent.at(-1)!.subject).toBe('Les mentions à vérifier sur une facture');
+    expect(sent.at(-1)!.subject).toBe(OUTREACH_TEMPLATE.steps[1].subject);
   });
 
   it('stops on an answer or a bounce, and does not send when answers cannot be read', async () => {

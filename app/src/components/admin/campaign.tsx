@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useTransition } from 'react';
 import { useLocale } from 'next-intl';
-import { createCampaign, pauseCampaign, saveCampaign, setUserEmails, startCampaign, testCampaign } from '@/app/[locale]/admin/campaign-actions';
+import { createCampaign, pauseCampaign, resetCampaignTexts, saveCampaign, setUserEmails, startCampaign, testCampaign } from '@/app/[locale]/admin/campaign-actions';
 import type { AdminState } from '@/app/[locale]/admin/crm-actions';
 import { keepValues } from '@/components/form/fields';
 import { Field, Result } from './forms';
@@ -45,6 +45,11 @@ export function CampaignButtons({ id, active, people, first, ready }: { id: stri
       <button type="button" disabled={pending || !ready} onClick={() => run(testCampaign)} className={secondaryBtn}>
         M’envoyer un test
       </button>
+      {!active && (
+        <button type="button" disabled={pending} onClick={() => confirm('Remplacer les messages de cette campagne par les textes proposés ? Tes modifications seront perdues.') && run(resetCampaignTexts)} className={secondaryBtn}>
+          Reprendre les textes proposés
+        </button>
+      )}
       <Result state={state} />
     </div>
   );

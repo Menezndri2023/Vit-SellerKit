@@ -37,6 +37,10 @@ test('the admin prepares, starts and pauses a campaign; automatic user emails ca
   await page.getByRole('button', { name: 'Enregistrer' }).click();
   await expect.poll(async () => (await c('campaigns').findOne({}))?.steps[2].body).toBe('Bonjour, ceci est mon dernier message.');
 
+  await page.getByRole('button', { name: 'Reprendre les textes proposés' }).click();
+  await expect(page.getByText('Textes proposés repris.')).toBeVisible();
+  await expect(page.getByLabel('Texte du message 3')).toHaveValue(/C’est notre dernier message/);
+
   await page.getByRole('button', { name: 'Lancer la campagne' }).click();
   await expect(page.getByText('En cours')).toBeVisible();
   await expect(page.getByLabel('Texte du message 1')).toBeDisabled();

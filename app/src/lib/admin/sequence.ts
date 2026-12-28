@@ -42,8 +42,9 @@ export function dueStep(p: { sent: number; lastSentAt?: Date | null }, steps: St
 export const sendingDay = (startAt: Date, now: Date) => now >= startAt && now.getUTCDay() >= 1 && now.getUTCDay() <= 5;
 
 export const VARIABLES = ['accroche', 'nom', 'ville', 'guide'] as const;
+/** Campaigns speak for Margokit: an opener written in the first person, for a message sent by hand, is adapted. */
 export function render(text: string, p: { name: string; city?: string | null; message?: string | null }): string {
-  const values: Record<string, string> = { accroche: p.message?.trim() ?? '', nom: p.name, ville: p.city ?? '', guide: 'facture-france-mentions-obligatoires' };
+  const values: Record<string, string> = { accroche: (p.message?.trim() ?? '').replace(/^J[’']ai vu\b/, 'Nous avons vu'), nom: p.name, ville: p.city ?? '', guide: 'facture-france-mentions-obligatoires' };
   return text.replace(/\{(\w+)\}/g, (all, k: string) => values[k] ?? all);
 }
 export const unknownVariables = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).filter((k) => !(VARIABLES as readonly string[]).includes(k));

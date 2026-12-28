@@ -32,7 +32,7 @@ const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').rep
 /** Plain message, with who writes, where the address comes from and how to refuse. */
 export function outreachMail(p: { name: string; city?: string | null; message?: string | null; contact: string }, step: { subject?: string | null; body?: string | null }, stop: string, site: string): OutgoingMail {
   const body = render(step.body ?? '', p);
-  const why = `${publisherLine('fr')}. Je vous écris car cette adresse professionnelle est publiée sur votre site. Vos données et vos droits : ${site}/fr/legal/privacy`;
+  const why = `${publisherLine('fr')}. Nous vous écrivons car cette adresse professionnelle est publiée sur votre site. Vos données et vos droits : ${site}/fr/legal/privacy`;
   const html = body
     .split(/\n{2,}/)
     .map((x) => `<p style="margin:0 0 14px">${escape(x).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}">${u}</a>`).replace(/\n/g, '<br>')}</p>`)
