@@ -95,6 +95,16 @@ export default function DocumentEditor({ initial, clients, products, defaults }:
   // Private margin, from the same nets as the totals
   const marginLines = v.lines.map((l, i) => ({ qty: num(l.qty) || 0, net: preview.lines[i] ?? 0, unitCost: l.unitCost?.trim() ? (parseAmount(l.unitCost, v.currency) ?? undefined) : undefined }));
   const margin = showsMargin(v.type, marginLines) ? computeMargin(marginLines) : null;
+  /** Something other than the usual settings was chosen: show it */
+  const hasOptions = (l: EditorLine) => Boolean(l.unitCost?.trim()) || (num(l.discountPct) || 0) > 0 || l.vatCategory !== defaults.vatCategory || (l.unitCode !== 'C62' && !l.productId);
+  const lineSummary = (l: EditorLine) =>
+    [
+      l.vatCategory === 'S' ? t('tax', { rate: l.taxRate || '0' }) : tc(`vat.${l.vatCategory}`),
+      l.unitCode !== 'C62' && tc(`units.${l.unitCode as 'C62'}`),
+      (num(l.discountPct) || 0) > 0 && t('discountValue', { value: l.discountPct }),
+    ]
+      .filter(Boolean)
+      .join(' · ');
   const currencyName = (c: string) => t.has(`currencies.${c}` as 'currency') ? `${c} · ${t(`currencies.${c}` as 'currency')}` : c;
   const money = (minor: number) => formatMinor(minor, v.currency, locale);
 
@@ -286,71 +296,74 @@ export default function DocumentEditor({ initial, clients, products, defaults }:
                 <input id={`d-${i}`} dir="auto" className={control} maxLength={1000} value={l.description} onChange={(e) => setLine(i, { description: e.target.value })} />
                 {err(`lines.${i}.description`)}
               </div>
-              <div className="sm:col-span-2">
+              <div className="sm:col-span-3">
                 <Label htmlFor={`q-${i}`}>{t('qty')}</Label>
                 <input id={`q-${i}`} className={control} inputMode="decimal" value={l.qty} onChange={(e) => setLine(i, { qty: e.target.value })} />
                 {err(`lines.${i}.qty`)}
               </div>
-              <div className="sm:col-span-2">
-                <Label htmlFor={`u-${i}`}>{t('unit')}</Label>
-                <select id={`u-${i}`} className={control} value={l.unitCode} onChange={(e) => setLine(i, { unitCode: e.target.value })}>
-                  {UNIT_CODES.map((u) => (
-                    <option key={u} value={u}>
-                      {tc(`units.${u}`)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="sm:col-span-3">
+              <div className="sm:col-span-4">
                 <Label htmlFor={`p-${i}`}>{t('unitPrice')}</Label>
                 <input id={`p-${i}`} className={control} inputMode="decimal" value={l.unitPrice} onChange={(e) => setLine(i, { unitPrice: e.target.value })} />
                 {err(`lines.${i}.unitPrice`)}
               </div>
-              <div className="sm:col-span-2">
-                <Label htmlFor={`r-${i}`}>{t('discount')}</Label>
-                <input id={`r-${i}`} className={control} inputMode="decimal" value={l.discountPct} onChange={(e) => setLine(i, { discountPct: e.target.value })} />
-              </div>
-              <div className="flex items-end justify-end sm:col-span-3">
+              <div className="col-span-2 flex items-end justify-end sm:col-span-5">
                 <p className="tabular pb-2 text-end font-semibold">
                   <span className="block text-xs font-medium text-muted">{t('lineTotal')}</span>
                   {money(preview.lines[i] ?? 0)}
                 </p>
               </div>
-              <div className="col-span-2 sm:col-span-5">
-                <Label htmlFor={`c-${i}`}>{t('vat')}</Label>
-                <select id={`c-${i}`} className={control} value={l.vatCategory} onChange={(e) => setLine(i, { vatCategory: e.target.value as VatCategory })}>
-                  {VAT_CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {tc(`vat.${c}`)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              {l.vatCategory === 'S' && (
-                <div className="sm:col-span-3">
-                  <Label htmlFor={`t-${i}`}>{t('rate')}</Label>
-                  <select id={`t-${i}`} className={control} value={l.taxRate} onChange={(e) => setLine(i, { taxRate: e.target.value })}>
-                    {Array.from(new Set([num(l.taxRate), ...defaults.rates])).map((r) => (
-                      <option key={r} value={String(r)}>
-                        {r} %
+              {/* What a first invoice rarely needs: folded, with what applies in sight */}
+              <LineOptions key={l.productId ?? 'free'} summary={lineSummary(l)} open={hasOptions(l)} forceOpen={Boolean(errors[`lines.${i}.unitCost`])}>
+                <div className="col-span-2 sm:col-span-5">
+                  <Label htmlFor={`c-${i}`}>{t('vat')}</Label>
+                  <select id={`c-${i}`} className={control} value={l.vatCategory} onChange={(e) => setLine(i, { vatCategory: e.target.value as VatCategory })}>
+                    {VAT_CATEGORIES.map((c) => (
+                      <option key={c} value={c}>
+                        {tc(`vat.${c}`)}
                       </option>
                     ))}
                   </select>
                 </div>
-              )}
-              {l.vatCategory === 'E' && (
-                <div className="col-span-2 sm:col-span-5">
-                  <Label htmlFor={`x-${i}`}>{t('exemptionReason')}</Label>
-                  <input id={`x-${i}`} className={control} maxLength={300} value={l.exemptionReason ?? ''} onChange={(e) => setLine(i, { exemptionReason: e.target.value })} />
+                {l.vatCategory === 'S' && (
+                  <div className="sm:col-span-3">
+                    <Label htmlFor={`t-${i}`}>{t('rate')}</Label>
+                    <select id={`t-${i}`} className={control} value={l.taxRate} onChange={(e) => setLine(i, { taxRate: e.target.value })}>
+                      {Array.from(new Set([num(l.taxRate), ...defaults.rates])).map((r) => (
+                        <option key={r} value={String(r)}>
+                          {r} %
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                {l.vatCategory === 'E' && (
+                  <div className="col-span-2 sm:col-span-5">
+                    <Label htmlFor={`x-${i}`}>{t('exemptionReason')}</Label>
+                    <input id={`x-${i}`} className={control} maxLength={300} value={l.exemptionReason ?? ''} onChange={(e) => setLine(i, { exemptionReason: e.target.value })} />
+                  </div>
+                )}
+                {v.type !== 'credit_note' && (
+                  <div className="col-span-2 sm:col-span-4">
+                    <Label htmlFor={`k-${i}`}>{t('unitCost')}</Label>
+                    <input id={`k-${i}`} className={control} inputMode="decimal" placeholder={t('unitCostPlaceholder')} value={l.unitCost ?? ''} onChange={(e) => setLine(i, { unitCost: e.target.value })} />
+                    {err(`lines.${i}.unitCost`)}
+                  </div>
+                )}
+                <div className="sm:col-span-2">
+                  <Label htmlFor={`u-${i}`}>{t('unit')}</Label>
+                  <select id={`u-${i}`} className={control} value={l.unitCode} onChange={(e) => setLine(i, { unitCode: e.target.value })}>
+                    {UNIT_CODES.map((u) => (
+                      <option key={u} value={u}>
+                        {tc(`units.${u}`)}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              )}
-              {v.type !== 'credit_note' && (
-                <div className="col-span-2 sm:col-span-4">
-                  <Label htmlFor={`k-${i}`}>{t('unitCost')}</Label>
-                  <input id={`k-${i}`} className={control} inputMode="decimal" placeholder={t('unitCostPlaceholder')} value={l.unitCost ?? ''} onChange={(e) => setLine(i, { unitCost: e.target.value })} />
-                  {err(`lines.${i}.unitCost`)}
+                <div className="sm:col-span-2">
+                  <Label htmlFor={`r-${i}`}>{t('discount')}</Label>
+                  <input id={`r-${i}`} className={control} inputMode="decimal" value={l.discountPct} onChange={(e) => setLine(i, { discountPct: e.target.value })} />
                 </div>
-              )}
+              </LineOptions>
               <div className="col-span-2 flex items-end justify-end sm:col-span-12">
                 <button type="button" onClick={() => set('lines', v.lines.filter((_, j) => j !== i))} className="text-sm text-muted hover:text-loss">
                   {t('removeLine')}
@@ -420,6 +433,24 @@ export default function DocumentEditor({ initial, clients, products, defaults }:
         </button>
       </div>
     </form>
+  );
+}
+
+/** Folded settings of a line. Open at first when one is used; then the user decides, so it never closes while typing. */
+function LineOptions({ summary, open: initial, forceOpen, children }: { summary: string; open: boolean; forceOpen: boolean; children: React.ReactNode }) {
+  const t = useTranslations('documents.editor');
+  const [open, setOpen] = useState(initial);
+  return (
+    <details open={open || forceOpen} onToggle={(e) => setOpen(e.currentTarget.open)} className="group col-span-2 sm:col-span-12">
+      <summary className="cursor-pointer list-none text-sm [&::-webkit-details-marker]:hidden">
+        <span className="font-semibold text-primary-ink">
+          <span aria-hidden className="me-1 inline-block transition group-open:rotate-90 rtl:-scale-x-100">›</span>
+          {t('lineOptions')}
+        </span>
+        <span className="ms-2 text-muted">{summary}</span>
+      </summary>
+      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-12">{children}</div>
+    </details>
   );
 }
 

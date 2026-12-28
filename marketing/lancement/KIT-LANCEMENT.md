@@ -27,7 +27,7 @@ Ces dossiers ne sont pas versionnés : relance les deux scripts pour les régén
 1. **Les produits Gumroad à 9 $ et 79 $ existent** (`private/A-FAIRE-tarifs-regionaux.md`). Le visuel de prix et les textes annoncent 9 $/79 $. Sans ces produits, les visiteurs américains et européens voient 5 $/49 $ : ce n'est pas grave en soi, mais c'est incohérent avec la page Product Hunt.
 2. **Un vrai paiement PayPal a été testé** (1 € vers un autre compte, puis remboursé).
 3. **Vercel Pro.** Le projet est encore en offre Hobby, réservée à un usage non commercial. Un jour de lancement attire du trafic : mieux vaut être en règle et sans limite.
-4. **Un code promo de lancement sur Gumroad**, par exemple `PRODUCTHUNT` : −30 % sur l'annuel et le paiement à vie, valable 7 jours.
+4. **Un code promo de lancement sur Gumroad**, `PRODUCTHUNT` : −30 % sur la première année des abonnements annuels, du 12 au 17 janvier (détails dans `PRODUCT-HUNT.md`).
 
 ## Calendrier proposé
 
@@ -39,66 +39,11 @@ Ces dossiers ne sont pas versionnés : relance les deux scripts pour les régén
 | **Mardi 12 janvier 2027** | Lancement Product Hunt. Mardi à jeudi sont les meilleurs jours. On évite les fêtes, où le trafic est faible. |
 | Jeudi 14 janvier | « Show HN » sur Hacker News avec le générateur gratuit (section plus bas). |
 
-Le jour J, la journée Product Hunt commence à **00 h 01, heure du Pacifique, soit 9 h 01 au Maroc**. Programme la publication pour cette heure-là, puis reste disponible toute la journée pour répondre à chaque commentaire.
+Le jour J, la journée Product Hunt commence à **00 h 01, heure du Pacifique, soit 8 h 01 au Maroc et 9 h 01 à Paris**. Programme la publication pour cette heure-là, puis reste disponible toute la journée pour répondre à chaque commentaire.
 
-## Product Hunt : textes à coller
+## Product Hunt
 
-**Name**
-```
-Margokit
-```
-
-**Tagline** (53 caractères sur 60)
-```
-Invoice fast, get paid, and know what you really keep
-```
-
-**Description** (241 caractères sur 260)
-```
-Simple invoicing for freelancers and small businesses, anywhere. Quote to invoice in one click, your country's rules built in, automatic reminders, PayPal payment from the invoice link, and your real margin and profit after costs. Free plan.
-```
-
-**Topics** : Invoicing, Freelance, Productivity, SaaS
-
-**Links** : `https://margokit.com/en` et, en second lien, le générateur gratuit `https://margokit.com/en/invoice-generator`
-
-**Pricing** : Free (avec options payantes)
-
-**Premier commentaire du maker**
-
-Les passages entre crochets sont à toi : je n'invente pas ton histoire.
-
-```
-Hi Product Hunt 👋
-
-I'm [your first name], maker of Margokit.
-
-[One or two sentences, true and personal: why you built it. For example, what you saw freelancers and small sellers around you struggle with: invoices in Word, chasing payments on WhatsApp, not knowing what they actually earn.]
-
-Margokit does four things, simply:
-• Price right: a free profit calculator, and a cost price on any invoice line so you see your real margin (only you see it).
-• Invoice fast: quote → invoice in one click, PDF in English, French or Spanish, with the tax IDs and mandatory details of 16 countries (US, UK, Canada, France, Belgium, Morocco, Senegal…).
-• Get paid: share the invoice by link, your client pays with PayPal, the invoice is marked paid automatically. Late invoices get polite automatic reminders.
-• Know what you keep: yearly profit = invoiced − costs − expenses.
-
-No account needed to try: the free invoice generator makes a PDF in a minute and stores nothing.
-👉 margokit.com/en/invoice-generator
-
-Pricing is fair wherever you are: free plan, Pro at $9/month in Europe and North America, lower prices in Africa and Latin America, or $99 once for life. For Product Hunt: [code PRODUCTHUNT, -30% for 7 days].
-
-I'd love your feedback, especially: what would make you switch from your current invoicing tool?
-```
-
-**Galerie** : `01.png` à `07.png`, dans l'ordre. Vidéo facultative : les vidéos du dossier `brag-output*` sont en français. Une version anglaise peut se faire plus tard avec le skill `/brag`.
-
-**Réponses prêtes pour les questions fréquentes**
-
-| Question | Réponse |
-|---|---|
-| How is it different from FreshBooks / Wave / Zoho Invoice? | Margokit is built for small sellers and freelancers outside the usual US/UK focus too: it knows the invoicing rules of 16 countries, writes documents in English, French or Spanish, and shows your margin per invoice. Pricing adapts to your region. |
-| Is my data safe? | Data is hosted in the EU (Paris). Invoices are locked once issued, and only you see your margins. The free generator stores nothing. |
-| Stripe? | PayPal is live today; card payment through Stripe is coming next. |
-| E-invoicing (France 2026–27, Peppol)? | Margokit exports Factur-X and UBL today. [À compléter selon l'avancement de la transmission par une plateforme agréée.] |
+Textes à coller, règles et étapes : [PRODUCT-HUNT.md](PRODUCT-HUNT.md).
 
 ## Annuaires gratuits (à faire tout de suite)
 

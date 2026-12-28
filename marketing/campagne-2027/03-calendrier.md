@@ -1,6 +1,6 @@
 # Calendrier · « 2027 commence par tes vrais chiffres » (28 déc. 2026 → 24 janv. 2027)
 
-71 publications · heure de Paris (identique au Maroc en hiver) · comptes VIT GLOBAL.
+71 publications · heure de Paris (au Maroc : une heure de moins) · comptes VIT GLOBAL.
 Dans le dossier d'export, chaque jour a son dossier `06-Calendrier/<date>/` (fichiers + texte à copier).
 
 ## Semaine 1 · Ton bilan 2026
@@ -516,7 +516,7 @@ Ce que nous y présentons : une application pour fixer le bon prix, facturer vit
 
 Un choix dont je suis fier : nous ne proposons pas notre générateur de factures gratuit pour la Belgique. Depuis le 1er janvier 2026, les factures entre entreprises y passent par le réseau Peppol, et un simple PDF aurait induit nos utilisateurs en erreur. Nous préférons dire « pas encore » plutôt que promettre ce que l’outil ne fait pas.
 
-Si Margokit vous parle, votre soutien aujourd’hui compte beaucoup : un vote, un commentaire, une question.
+Venez nous dire ce que vous en pensez : une question, une critique, une idée. Nous répondons à tout le monde aujourd’hui.
 
 👉 [lien Product Hunt du jour, à coller le 12 janvier]
 
@@ -531,7 +531,7 @@ Fondateur et CEO, VIT GLOBAL TECHNOLOGIES GROUP
 ```text
 Margokit est lancé aujourd’hui sur Product Hunt, la vitrine internationale des nouveaux produits.
 
-Si Margokit vous est utile, votre soutien (vote ou commentaire) compte beaucoup pour une équipe comme la nôtre.
+Votre avis nous intéresse : ce qui vous plaît, ce qui vous manque. Chaque commentaire nous aide à l’améliorer.
 
 [lien Product Hunt du jour, à coller le 12 janvier]
 ```
@@ -541,7 +541,7 @@ Si Margokit vous est utile, votre soutien (vote ou commentaire) compte beaucoup 
 ```text
 Aujourd’hui, Margokit part à la conquête du monde anglophone 🚀
 
-On est sur Product Hunt. Si Margokit t’aide, un vote ou un commentaire (en anglais ou en français) nous aide énormément.
+On est sur Product Hunt. Dis-nous franchement ce que tu en penses, en anglais ou en français : chaque avis nous aide à l’améliorer.
 
 👉 [lien Product Hunt du jour, à coller le 12 janvier]
 
@@ -553,7 +553,7 @@ On est sur Product Hunt. Si Margokit t’aide, un vote ou un commentaire (en ang
 ```text
 Aujourd’hui, Margokit part à la conquête du monde anglophone 🚀
 
-On est sur Product Hunt. Si Margokit t’aide, un vote ou un commentaire (en anglais ou en français) nous aide énormément.
+On est sur Product Hunt. Dis-nous franchement ce que tu en penses, en anglais ou en français : chaque avis nous aide à l’améliorer.
 
 👉 [lien Product Hunt du jour, à coller le 12 janvier]
 
@@ -565,7 +565,7 @@ On est sur Product Hunt. Si Margokit t’aide, un vote ou un commentaire (en ang
 ```text
 Aujourd’hui, Margokit part à la conquête du monde anglophone 🚀
 
-On est sur Product Hunt. Si Margokit t’aide, un vote ou un commentaire (en anglais ou en français) nous aide énormément.
+On est sur Product Hunt. Dis-nous franchement ce que tu en penses, en anglais ou en français : chaque avis nous aide à l’améliorer.
 
 👉 [lien Product Hunt du jour, à coller le 12 janvier]
 

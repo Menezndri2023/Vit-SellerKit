@@ -607,7 +607,9 @@
         "XAF": "Franc CFA (Afrique centrale)",
         "TND": "Dinar tunisien",
         "DZD": "Dinar algérien"
-      }
+      },
+      "lineOptions": "TVA, remise, ton coût",
+      "discountValue": "Remise {value} %"
     },
     "view": {
       "back": "Tous les documents",

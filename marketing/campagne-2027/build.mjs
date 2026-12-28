@@ -55,7 +55,7 @@ const note = (fmt, id) =>
 // Calendar files
 const sorted = [...SCHEDULE].sort((a, b) => (a[0] + a[1]).localeCompare(b[0] + b[1]));
 const csv = [['date', 'heure', 'reseau', 'contenu', 'format', 'fichiers', 'legende'].join(';')];
-let md = `# Calendrier · « 2027 commence par tes vrais chiffres » (28 déc. 2026 → 24 janv. 2027)\n\n${sorted.length} publications · heure de Paris (identique au Maroc en hiver) · comptes VIT GLOBAL.\nDans le dossier d'export, chaque jour a son dossier \`06-Calendrier/<date>/\` (fichiers + texte à copier).\n`;
+let md = `# Calendrier · « 2027 commence par tes vrais chiffres » (28 déc. 2026 → 24 janv. 2027)\n\n${sorted.length} publications · heure de Paris (au Maroc : une heure de moins) · comptes VIT GLOBAL.\nDans le dossier d'export, chaque jour a son dossier \`06-Calendrier/<date>/\` (fichiers + texte à copier).\n`;
 let lastDay = '';
 let week = -1;
 const WEEKS = ['Semaine 1 · Ton bilan 2026', 'Semaine 2 · Payé plus vite en 2027', 'Semaine 3 · La bonne facture, dans ton pays', 'Semaine 4 · Ta marge sur chaque facture (offre BONNEANNEE)'];
@@ -92,6 +92,10 @@ if (existsSync(V)) cpSync(V, join(DEST, '03-Visuels'), { recursive: true });
 else missing.push(V);
 copy(join(HERE, '04-emails.md'), join(DEST, '04-Emails', 'Emails.md'));
 copy(join(HERE, '05-avant-de-lancer.md'), join(DEST, 'A-FAIRE-avant-le-28-decembre.md'));
+const LAUNCH = join(HERE, '..', 'lancement');
+copy(join(LAUNCH, 'PRODUCT-HUNT.md'), join(DEST, '07-Product-Hunt', 'Product-Hunt-12-janvier.md'));
+if (existsSync(join(LAUNCH, 'rendu', 'product-hunt'))) cpSync(join(LAUNCH, 'rendu', 'product-hunt'), join(DEST, '07-Product-Hunt', 'images'), { recursive: true });
+else missing.push(join(LAUNCH, 'rendu', 'product-hunt'));
 copy(join(HERE, '03-calendrier.md'), join(DEST, '06-Calendrier', 'Calendrier-complet.md'));
 copy(join(HERE, 'calendrier.csv'), join(DEST, '06-Calendrier', 'Calendrier.csv'));
 for (const [date, time, net, id, fmt] of sorted) {
@@ -116,7 +120,8 @@ Slogan : « Sache ce que tu gardes. » · Offre de fin : code BONNEANNEE, −20 
 | 02-Scripts-videos | 6 vidéos courtes à filmer sur ton téléphone (écran + voix) |
 | 03-Visuels | 11 posts, 5 carrousels (PNG + PDF pour LinkedIn), 5 stories, bannière LinkedIn |
 | 04-Emails | Les 4 e-mails de la campagne |
-| 06-Calendrier | Un dossier par jour et par publication : le fichier à publier + le texte à copier |
+| 06-Calendrier | Un dossier par jour et par publication : le fichier à publier + le texte à copier (heures de Paris : une heure de moins au Maroc) |
+| 07-Product-Hunt | Lancement du 12 janvier : étapes, textes en anglais à coller, images |
 
 Toutes les captures viennent de la vraie application Margokit avec un compte de démonstration fictif (« Studio Léa Martin », Paris) : aucun vrai client.
 `,

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signUpAndLogin } from './helpers';
+import { setupBusiness, signUpAndLogin } from './helpers';
 
 test('someone not registered yet invoices a private client in the currency of their choice', async ({ page }) => {
   page.on('dialog', (d) => d.accept());
@@ -66,4 +66,25 @@ test('a company with missing numbers is warned, and can issue anyway', async ({ 
   await expect(page.getByText(/Ton ICE est obligatoire/)).toBeVisible();
   await page.getByRole('button', { name: 'Émettre quand même' }).click();
   await expect(page.getByText('Émis', { exact: true })).toBeVisible();
+});
+
+test('the invoice line stays short: tax, discount and cost are folded, and open again when used', async ({ page }) => {
+  await signUpAndLogin(page, 'Ligne Simple');
+  await setupBusiness(page);
+  await page.goto('/fr/app/documents/new?type=invoice');
+  await expect(page.getByLabel('Remise %')).toBeHidden();
+  const options = page.locator('summary').filter({ hasText: 'TVA, remise, ton coût' });
+  await expect(options).toContainText('TVA 20 %'); // what applies stays in sight
+  await options.click();
+  await page.getByLabel('Remise %').fill('10');
+  await page.getByLabel('Remise %').fill('');
+  await expect(page.getByLabel('Remise %')).toBeVisible(); // never closes while typing
+  await page.getByLabel('Remise %').fill('10');
+  await page.getByLabel('Client', { exact: true }).selectOption({ label: 'Client SAS' });
+  await page.getByLabel('Description', { exact: true }).fill('Conseil');
+  await page.getByLabel('Prix unitaire', { exact: true }).fill('100');
+  await page.getByRole('button', { name: 'Enregistrer le brouillon' }).click();
+  await expect(page).toHaveURL(/\/fr\/app\/documents\/[0-9a-f]{24}$/);
+  await expect(page.getByLabel('Remise %')).toHaveValue('10');
+  await expect(page.getByText(/108,00\s?€/).first()).toBeVisible();
 });
