@@ -49,10 +49,10 @@ export default async function Home({ params, searchParams }: PageProps<'/[locale
               </h1>
               <p className="max-w-xl text-lg text-slate-300">{h('subtitle')}</p>
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Link href="/signup" className="grid h-13 whitespace-nowrap place-items-center rounded-xl bg-primary px-6 text-base font-bold text-on-primary hover:brightness-95">
+                <Link href="/signup" className="grid h-13 text-center leading-tight sm:whitespace-nowrap place-items-center rounded-xl bg-primary px-4 sm:px-6 text-base font-bold text-on-primary hover:brightness-95">
                   {h('ctaSignup')}
                 </Link>
-                <Link href="/invoice-generator" className="grid h-13 whitespace-nowrap place-items-center rounded-xl border border-slate-600 px-6 text-base font-semibold hover:bg-white/5">
+                <Link href="/invoice-generator" className="grid h-13 text-center leading-tight sm:whitespace-nowrap place-items-center rounded-xl border border-slate-600 px-4 sm:px-6 text-base font-semibold hover:bg-white/5">
                   {h('ctaGenerator')}
                 </Link>
               </div>

@@ -16,6 +16,8 @@ test('Arabic interface: RTL, Latin digits, language switch', async ({ page }) =>
   await expect(page.getByText(/تخسر|هامش/).first()).toBeVisible();
 
   // Switch language on the same page
+  const menu = page.getByRole('button', { name: 'القائمة الرئيسية' }); // phones: languages are in the menu
+  if (await menu.isVisible()) await menu.click();
   await page.getByRole('link', { name: 'Français' }).click();
   await expect(page).toHaveURL(/\/fr(\?|$)/); // the home calculator may add its state to the URL
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');

@@ -14,6 +14,8 @@ test('guides: list, article with sources and CTA, language switch keeps the guid
   expect(ld).toContain('"@type":"Article"');
 
   // Language switch: same guide, English slug
+  const menu = page.getByRole('button', { name: 'Menu principal' });
+  if (await menu.isVisible()) await menu.click();
   await page.getByRole('link', { name: 'English' }).first().click();
   await expect(page).toHaveURL(/\/en\/guides\/morocco-invoice-requirements$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Invoicing in Morocco');
