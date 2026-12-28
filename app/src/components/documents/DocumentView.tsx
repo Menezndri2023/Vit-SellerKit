@@ -10,9 +10,9 @@ function Address({ a, countries }: { a?: AddressValue; countries: Intl.DisplayNa
   if (!a) return null;
   return (
     <>
-      <span className="block">{a.line1}</span>
+      {a.line1 && <span className="block">{a.line1}</span>}
       {a.line2 && <span className="block">{a.line2}</span>}
-      <span className="block">{localityLine(a)}</span>
+      {localityLine(a) && <span className="block">{localityLine(a)}</span>}
       {a.country && <span className="block">{countries.of(a.country)}</span>}
     </>
   );

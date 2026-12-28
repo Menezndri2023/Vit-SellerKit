@@ -121,6 +121,7 @@ export default function DocumentActions({ id, type, status, typeLabel, clientId 
         <div className="rounded-xl border border-warn/30 bg-warn/10 p-4">
           <p className="font-semibold text-warn">{t('warningsTitle')}</p>
           {issueList(warnings, 'text-warn')}
+          {result?.confirm && status === 'draft' && <p className="mt-3 text-sm">{t('issueAnywayHint')}</p>}
           {result?.confirm && status === 'draft' && (
             <button type="button" disabled={pending} className={`${secondary} mt-3`} onClick={() => start(async () => setResult(await issueDocument(id, locale, true)))}>
               {t('issueAnyway')}

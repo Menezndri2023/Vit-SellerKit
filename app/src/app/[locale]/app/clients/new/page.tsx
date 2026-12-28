@@ -18,7 +18,7 @@ export default async function NewClientPage({ params, searchParams }: PageProps<
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
       <PageHeader title={t('newTitle')} />
-      <ClientForm initial={{}} defaultCountry={profile?.address?.country ?? (await guessCountry(locale))} countries={countryOptions(locale)} returnTo={typeof returnTo === 'string' ? returnTo : undefined} />
+      <ClientForm initial={{}} sellerCountry={profile?.address?.country} defaultCountry={profile?.address?.country ?? (await guessCountry(locale))} countries={countryOptions(locale)} returnTo={typeof returnTo === 'string' ? returnTo : undefined} />
     </div>
   );
 }

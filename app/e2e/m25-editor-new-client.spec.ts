@@ -12,7 +12,7 @@ test('creating a client from the editor keeps the invoice in progress', async ({
   await signUpAndLogin(page);
   await page.goto('/fr/app/documents/new?type=invoice');
   // No profile yet: the document follows the interface language
-  await expect(page.getByText(/Plus d’options · .* · Français/)).toBeVisible();
+  await expect(page.getByText(/Plus d’options · Français/)).toBeVisible();
   const description = page.getByLabel('Description', { exact: true });
   await description.fill('Création de logo');
   await page.getByLabel('Prix unitaire', { exact: true }).fill('1500');

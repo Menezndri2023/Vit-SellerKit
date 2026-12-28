@@ -389,7 +389,7 @@
     "region": "Région / État",
     "country": "Pays",
     "ids": "Identifiants de l’entreprise",
-    "idsHint": "Affichés sur tes documents. Les identifiants obligatoires dépendent de ton pays.",
+    "idsHint": "Affichés sur tes documents. S’il t’en manque un, tu peux quand même émettre : Margokit te le signale avant.",
     "tax": "Fiscalité",
     "vatRegime": "Ta situation fiscale",
     "vatOnDebits": "J’ai opté pour la TVA sur les débits (France)",
@@ -435,7 +435,25 @@
     "tabAccount": "Compte",
     "backToDraft": "Une fois enregistré, revenir à ton brouillon",
     "addLink": "+ Ajouter un lien de paiement",
-    "addRate": "+ Ajouter un taux"
+    "addRate": "+ Ajouter un taux",
+    "kindTitle": "Tu factures en tant que…",
+    "kindHint": "Margokit te demande seulement ce qui est utile à ta situation. Tu peux changer plus tard.",
+    "kinds": {
+      "company": "Entreprise",
+      "freelance": "Indépendant",
+      "personal": "Pas encore immatriculé"
+    },
+    "kindTexts": {
+      "company": "Société : SARL, SAS, SA…",
+      "freelance": "Auto-entrepreneur, micro-entreprise, profession libérale",
+      "personal": "Tu débutes ou tu factures à titre personnel"
+    },
+    "activity": "Ton activité",
+    "fullName": "Prénom et nom",
+    "fullNameHint": "Le nom qui apparaîtra sur tes documents.",
+    "idRequired": "obligatoire sur tes factures",
+    "idsPersonal": "Numéros d’identification",
+    "idsPersonalHint": "Aucun n’est demandé. Si ton activité devient régulière, pense à t’immatriculer : les règles dépendent de ton pays."
   },
   "clients": {
     "title": "Clients",
@@ -467,7 +485,8 @@
     "search": "Rechercher un client",
     "who": "Le client",
     "more": "Plus de détails",
-    "moreHint": "Téléphone, langue, devise, adresse de livraison… facultatif."
+    "moreHint": "Téléphone, langue, devise, adresse de livraison… facultatif.",
+    "idRequired": "obligatoire entre entreprises"
   },
   "products": {
     "title": "Produits & services",
@@ -575,7 +594,20 @@
       "keptMissing": "{count, plural, one {# ligne n’a} other {# lignes n’ont}} pas de coût d’achat : {count, plural, one {comptée} other {comptées}} à 0.",
       "stepClient": "Client et dates",
       "stepFinish": "Pour finir",
-      "moreOptions": "Plus d’options · {currency} · {language}"
+      "moreOptions": "Plus d’options · {language}",
+      "paypalCurrency": "PayPal n’accepte pas {currency} : ton client n’aura pas le bouton « Payer avec PayPal ». Choisis EUR ou USD pour l’avoir.",
+      "currencies": {
+        "EUR": "Euro",
+        "USD": "Dollar américain",
+        "GBP": "Livre sterling",
+        "CHF": "Franc suisse",
+        "CAD": "Dollar canadien",
+        "MAD": "Dirham marocain",
+        "XOF": "Franc CFA (Afrique de l’Ouest)",
+        "XAF": "Franc CFA (Afrique centrale)",
+        "TND": "Dinar tunisien",
+        "DZD": "Dinar algérien"
+      }
     },
     "view": {
       "back": "Tous les documents",
@@ -597,7 +629,9 @@
       "convertedFrom": "Créée à partir d’un devis",
       "creditFor": "Avoir sur {number}",
       "issueAnyway": "Émettre quand même",
-      "fix": "Corriger"
+      "fix": "Corriger",
+      "issueAnywayHint": "Tu peux émettre sans ces informations, mais un document émis ne se modifie plus : ajoute-les maintenant si tu les as.",
+      "noPaypalButton": "Ton client ne voit pas le bouton « Payer avec PayPal » : PayPal n’accepte pas {currency}. Pour l’avoir, duplique cette facture et choisis une autre devise (EUR, USD…)."
     },
     "compliance": {
       "noProfile": "Renseigne d’abord les informations de ton entreprise dans Paramètres.",
@@ -620,8 +654,8 @@
       "intraEuCountry": "Une livraison intracommunautaire doit aller à un client d’un autre pays de l’UE.",
       "exportInsideEu": "« Export » concerne les clients hors UE.",
       "exemptionReason": "Ajoute le motif d’exonération (l’article de loi) sur les lignes exonérées.",
-      "sellerIf": "Ajoute ton identifiant fiscal (IF) dans Paramètres : l’article 145 du CGI l’exige sur les factures (sauf auto-entrepreneur et contribution professionnelle unique).",
-      "sellerTp": "Ajoute ton numéro de taxe professionnelle (patente) dans Paramètres : l’article 145 du CGI l’exige sur les factures (sauf auto-entrepreneur et contribution professionnelle unique)."
+      "sellerIf": "Ton identifiant fiscal (IF) manque : l’article 145 du CGI l’exige sur les factures des sociétés (Paramètres).",
+      "sellerTp": "Ton numéro de taxe professionnelle (patente) manque : l’article 145 du CGI l’exige sur les factures des sociétés (Paramètres)."
     },
     "payments": {
       "title": "Paiements",

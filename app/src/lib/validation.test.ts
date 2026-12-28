@@ -78,6 +78,12 @@ describe('clientSchema', () => {
     expect(individual.ids).toEqual([]);
   });
 
+  it('asks businesses for an address, private clients only for a name', () => {
+    const bare = { name: 'Awa', 'address.country': 'SN' };
+    expect(clientSchema.safeParse(form({ ...bare, kind: 'individual' })).success).toBe(true);
+    expect(fieldErrors(clientSchema.safeParse(form({ ...bare, kind: 'business' })).error!)).toMatchObject({ 'address.line1': 'required', 'address.city': 'required' });
+  });
+
   it('validates the delivery address only when enabled', () => {
     expect(clientSchema.parse(form({ ...base })).deliveryAddress).toBeUndefined();
     const e = fieldErrors(clientSchema.safeParse(form({ ...base, hasDeliveryAddress: 'on', 'deliveryAddress.line1': '', 'deliveryAddress.city': 'Lyon', 'deliveryAddress.country': 'FR' })).error!);

@@ -6,14 +6,15 @@ import { saveProfile } from '@/app/[locale]/app/settings/actions';
 import AddressFields from '@/components/form/AddressFields';
 import { TabPanel, useSettingsTab } from './SettingsTabs';
 import type { SettingsTab } from './tabs';
-import { Checkbox, Input, SaveBar, Section, Select, Textarea, keepValues } from '@/components/form/fields';
-import { DOC_LOCALES, VAT_REGIMES } from '@/lib/catalog';
+import { Checkbox, Input, MoreFields, SaveBar, Section, Select, Textarea, keepValues } from '@/components/form/fields';
+import { BUSINESS_KINDS, DOC_LOCALES, VAT_REGIMES, type BusinessKind, type VatRegime } from '@/lib/catalog';
 import { defaultNumbering } from '@/lib/documents/numbering';
-import { countryRules, type CountryOption } from '@/lib/countries';
+import { countryRules, requiredSellerIds, type CountryOption } from '@/lib/countries';
 import type { FormState } from '@/lib/forms';
 import { CURRENCY_OPTIONS } from '@/lib/money';
 
 export type ProfileValues = {
+  businessKind?: BusinessKind;
   legalName?: string;
   tradeName?: string;
   address?: { line1?: string; line2?: string; postalCode?: string; city?: string; region?: string; country?: string };
@@ -61,6 +62,7 @@ export default function ProfileForm({ initial, isNew, defaultCountry, countries 
 
   const [country, setCountry] = useState(initial.address?.country ?? defaultCountry);
   const [vatRegime, setVatRegime] = useState(initial.vatRegime ?? 'standard');
+  const [kind, setKind] = useState<BusinessKind>(initial.businessKind ?? 'company');
   const [currency, setCurrency] = useState(initial.defaultCurrency ?? countryRules(country).currency);
   const [rates, setRates] = useState(initial.taxRates?.length ? initial.taxRates.map((r) => ({ name: r.name ?? '', rate: rateText(r.rate, locale) })) : ratesFor(country, locale));
   const rules = countryRules(country);
@@ -71,11 +73,38 @@ export default function ProfileForm({ initial, isNew, defaultCountry, countries 
   const links = [...saved, {}, {}, {}].slice(0, 3);
   const [linkRows, setLinkRows] = useState(Math.min(3, Math.max(1, saved.length)));
 
+  const noVatRegime = (code: string) => (countryRules(code).franchiseMention ? 'franchise' : 'not_registered');
+
+  /** Freelancers usually start without VAT, and someone not registered cannot charge it. */
+  function changeKind(k: BusinessKind) {
+    setKind(k);
+    if (k === 'personal') setVatRegime('not_registered');
+    else if (isNew) setVatRegime(k === 'company' ? 'standard' : noVatRegime(country));
+  }
+
+  const requiredIds = requiredSellerIds(country, kind, vatRegime as VatRegime);
+  const idFields = rules.idSchemes
+    .filter((s) => s.seller)
+    .map((s) => (
+      <Input
+        key={`${country}-${s.scheme}`}
+        name={`ids.${s.scheme}`}
+        label={s.label[lang]}
+        placeholder={s.placeholder}
+        defaultValue={idValue(s.scheme)}
+        errors={errors}
+        maxLength={40}
+        optional
+        tag={requiredIds.includes(s.scheme) ? t('idRequired') : undefined}
+      />
+    ));
+
   function changeCountry(code: string) {
     setCountry(code);
     if (isNew) {
       setCurrency(countryRules(code).currency);
       setRates(ratesFor(code, locale));
+      if (kind === 'freelance') setVatRegime(noVatRegime(code));
     }
   }
 
@@ -86,8 +115,27 @@ export default function ProfileForm({ initial, isNew, defaultCountry, countries 
   return (
     <form onSubmit={keepValues(action)} className="flex flex-col gap-6" noValidate>
       <TabPanel id="business" className="flex flex-col gap-6">
-      <Section title={t('business')}>
-        <Input name="legalName" label={t('legalName')} hint={t('legalNameHint')} defaultValue={initial.legalName} errors={errors} maxLength={150} required wrapperClass="sm:col-span-2" />
+      <Section title={t('kindTitle')} description={t('kindHint')}>
+        <input type="hidden" name="businessKind" value={kind} />
+        <div className="grid gap-3 sm:col-span-2 sm:grid-cols-3" role="radiogroup" aria-label={t('kindTitle')}>
+          {BUSINESS_KINDS.map((k) => (
+            <button
+              key={k}
+              type="button"
+              role="radio"
+              aria-checked={kind === k}
+              onClick={() => changeKind(k)}
+              className={`rounded-xl border p-4 text-start ${kind === k ? 'border-primary-ink bg-primary-soft ring-1 ring-primary-ink' : 'border-line hover:bg-bg'}`}
+            >
+              <span className="block text-sm font-semibold">{t(`kinds.${k}`)}</span>
+              <span className="mt-1 block text-xs text-muted">{t(`kindTexts.${k}`)}</span>
+            </button>
+          ))}
+        </div>
+      </Section>
+
+      <Section title={kind === 'company' ? t('business') : t('activity')}>
+        <Input name="legalName" label={kind === 'company' ? t('legalName') : t('fullName')} hint={kind === 'company' ? t('legalNameHint') : t('fullNameHint')} defaultValue={initial.legalName} errors={errors} maxLength={150} required wrapperClass="sm:col-span-2" />
         <Input name="tradeName" label={t('tradeName')} defaultValue={initial.tradeName} errors={errors} maxLength={150} optional />
         <Input name="email" type="email" label={t('email')} defaultValue={initial.email} errors={errors} autoComplete="email" optional />
         <Input name="phone" type="tel" label={t('phone')} defaultValue={initial.phone} errors={errors} autoComplete="tel" maxLength={40} optional />
@@ -98,13 +146,15 @@ export default function ProfileForm({ initial, isNew, defaultCountry, countries 
         <AddressFields prefix="address" value={initial.address} errors={errors} country={country} countries={countries} onCountryChange={changeCountry} />
       </Section>
 
-      <Section title={t('ids')} description={t('idsHint')}>
-        {rules.idSchemes
-          .filter((s) => s.seller)
-          .map((s) => (
-            <Input key={`${country}-${s.scheme}`} name={`ids.${s.scheme}`} label={s.label[lang]} placeholder={s.placeholder} defaultValue={idValue(s.scheme)} errors={errors} maxLength={40} optional />
-          ))}
-      </Section>
+      {kind === 'personal' ? (
+        <MoreFields title={t('idsPersonal')} hint={t('idsPersonalHint')} open={Object.keys(errors ?? {}).some((k) => k.startsWith('ids.'))}>
+          {idFields}
+        </MoreFields>
+      ) : (
+        <Section title={t('ids')} description={t('idsHint')}>
+          {idFields}
+        </Section>
+      )}
 
       <Section title={t('tax')}>
         <Select

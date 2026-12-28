@@ -15,12 +15,12 @@ function useError(errors: Errors, name: string) {
   return t.has(code as Parameters<typeof t>[0]) ? t(code as Parameters<typeof t>[0]) : t('invalid');
 }
 
-function Wrapper({ id, label, hint, error, optional, children, className = '' }: { id: string; label: string; hint?: string; error: string | null; optional?: boolean; children: React.ReactNode; className?: string }) {
+function Wrapper({ id, label, hint, error, optional, tag, children, className = '' }: { id: string; label: string; hint?: string; error: string | null; optional?: boolean; tag?: string; children: React.ReactNode; className?: string }) {
   const t = useTranslations('common');
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
       <label htmlFor={id} className="text-sm font-medium">
-        {label} {optional && <span className="font-normal text-muted">({t('optional')})</span>}
+        {label} {(tag || optional) && <span className={tag ? 'font-normal text-ink' : 'font-normal text-muted'}>({tag ?? t('optional')})</span>}
       </label>
       {children}
       {error ? (
@@ -38,13 +38,13 @@ function Wrapper({ id, label, hint, error, optional, children, className = '' }:
   );
 }
 
-type InputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'name'> & { name: string; label: string; hint?: string; errors?: Errors; optional?: boolean; wrapperClass?: string };
+type InputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'name'> & { name: string; label: string; hint?: string; errors?: Errors; optional?: boolean; /** Shown in place of « optional », e.g. « required on your invoices » */ tag?: string; wrapperClass?: string };
 
-export function Input({ name, label, hint, errors, optional, wrapperClass, ...props }: InputProps) {
+export function Input({ name, label, hint, errors, optional, tag, wrapperClass, ...props }: InputProps) {
   const id = useId();
   const error = useError(errors, name);
   return (
-    <Wrapper id={id} label={label} hint={hint} error={error} optional={optional} className={wrapperClass}>
+    <Wrapper id={id} label={label} hint={hint} error={error} optional={optional} tag={tag} className={wrapperClass}>
       <input id={id} name={name} aria-invalid={Boolean(error)} aria-describedby={`${id}-msg`} className={`${control} h-12 ${error ? 'border-loss' : 'border-line'}`} {...props} />
     </Wrapper>
   );

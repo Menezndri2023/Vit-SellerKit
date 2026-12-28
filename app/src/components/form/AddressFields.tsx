@@ -14,9 +14,11 @@ type Props = {
   onCountryChange?: (code: string) => void;
   /** `main`: what every invoice needs · `more`: second line and region · default: all */
   part?: 'main' | 'more';
+  /** Street and city can stay empty (private clients) */
+  loose?: boolean;
 };
 
-export default function AddressFields({ prefix, value, errors, country, countries, onCountryChange, part }: Props) {
+export default function AddressFields({ prefix, value, errors, country, countries, onCountryChange, part, loose }: Props) {
   const t = useTranslations('settings');
   const n = (field: string) => `${prefix}.${field}`;
 
@@ -32,10 +34,10 @@ export default function AddressFields({ prefix, value, errors, country, countrie
 
   return (
     <>
-      <Input name={n('line1')} label={t('line1')} defaultValue={value?.line1} errors={errors} autoComplete="address-line1" maxLength={200} wrapperClass="sm:col-span-2" />
+      <Input name={n('line1')} label={t('line1')} defaultValue={value?.line1} errors={errors} autoComplete="address-line1" maxLength={200} optional={loose} wrapperClass="sm:col-span-2" />
       {!part && line2}
       <Input name={n('postalCode')} label={t('postalCode')} defaultValue={value?.postalCode} errors={errors} autoComplete="postal-code" maxLength={20} optional />
-      <Input name={n('city')} label={t('city')} defaultValue={value?.city} errors={errors} autoComplete="address-level2" maxLength={100} />
+      <Input name={n('city')} label={t('city')} defaultValue={value?.city} errors={errors} autoComplete="address-level2" maxLength={100} optional={loose} />
       {!part && region}
       <Select
         name={n('country')}

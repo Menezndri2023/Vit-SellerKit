@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { EXPENSE_CATEGORIES } from './expense-categories';
-import { DOC_LOCALES, UNIT_CODES, VAT_CATEGORIES, VAT_REGIMES } from './catalog';
+import { BUSINESS_KINDS, DOC_LOCALES, UNIT_CODES, VAT_CATEGORIES, VAT_REGIMES } from './catalog';
 import { countryRules, normalizeId, normalizeIdFor, validateId } from './countries';
 import { isBic, isIban } from './countries/validators';
 import { currencyDigits, parseAmount } from './money';
@@ -26,6 +26,9 @@ export const addressSchema = z.object({
   country,
 });
 
+/** Private clients: name and country are enough. */
+const looseAddressSchema = addressSchema.extend({ line1: text(200), city: text(100) });
+
 /** `{ SIREN: '552 032 534', VAT: '' }` → normalized list of non-empty identifiers (checked per country below). */
 const identifiers = z
   .record(z.string(), z.string().trim().max(40, 'tooLong'))
@@ -43,6 +46,7 @@ const numberingPattern = text(40).refine((p) => /\{SEQ(:\d)?\}/.test(p), 'number
 
 export const profileSchema = z
   .object({
+    businessKind: z.enum(BUSINESS_KINDS).optional(),
     legalName: required(150),
     tradeName: optionalText(150),
     address: addressSchema,
@@ -112,7 +116,7 @@ export const clientSchema = z
     contactName: optionalText(150),
     email,
     phone: optionalText(40),
-    address: addressSchema,
+    address: looseAddressSchema,
     hasDeliveryAddress: checkbox,
     deliveryAddress: z.unknown().optional(),
     ids: identifiers,
@@ -121,7 +125,10 @@ export const clientSchema = z
     notes: optionalText(2000),
   })
   .superRefine((c, ctx) => {
-    if (c.kind === 'business') checkIds(ctx, c.address.country, c.ids);
+    if (c.kind === 'business') {
+      checkIds(ctx, c.address.country, c.ids);
+      for (const f of ['line1', 'city'] as const) if (!c.address[f]) ctx.addIssue({ code: 'custom', path: ['address', f], message: 'required' });
+    }
     if (c.hasDeliveryAddress) {
       const r = addressSchema.safeParse(c.deliveryAddress);
       if (!r.success) for (const i of r.error.issues) ctx.addIssue({ code: 'custom', path: ['deliveryAddress', ...i.path], message: i.message });

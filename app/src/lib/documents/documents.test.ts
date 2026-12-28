@@ -104,6 +104,17 @@ describe('checkCompliance', () => {
     expect(codes(checkCompliance({ ...base, buyer: { ...deBuyer, ids: [{ scheme: 'VAT', value: 'DE123456789' }] }, lines: [{ vatCategory: 'AE', taxRate: 0 }] }))).toEqual([]);
   });
 
+  it('missing identifiers warn but never block, and depend on who invoices', () => {
+    const at = (country: string, kind?: 'company' | 'freelance' | 'personal') =>
+      checkCompliance({ ...base, sellerKind: kind, seller: { ...frSeller, vatRegime: 'not_registered', address: { ...frSeller.address, country }, ids: [] }, buyer: { ...frBusiness, kind: 'individual', ids: [] }, lines: [{ vatCategory: 'O', taxRate: 0 }] });
+    expect(at('FR').filter((i) => i.severity === 'error')).toEqual([]);
+    expect(codes(at('FR', 'freelance'))).toEqual(['sellerSiren']);
+    expect(codes(at('MA'))).toEqual(['sellerIce', 'sellerIf', 'sellerTp']);
+    expect(codes(at('MA', 'freelance'))).toEqual(['sellerIce']);
+    expect(at('MA', 'personal')).toEqual([]);
+    expect(at('FR', 'personal')).toEqual([]);
+  });
+
   it('only needs basics for quotes', () => {
     expect(codes(checkCompliance({ ...base, type: 'quote', seller: { ...frSeller, ids: [] }, dueDate: null }))).toEqual([]);
   });

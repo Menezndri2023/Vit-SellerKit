@@ -33,6 +33,7 @@ test('automatic reminders: Pro only, opt-in, sent once by the daily job, history
   await page.getByLabel('Pays').selectOption('FR');
   await page.getByLabel(/^SIREN/).fill('552100554');
   await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page).toHaveURL(/\/fr\/app\/clients$/);
   await page.goto('/fr/app/documents/new?type=invoice');
   await page.getByLabel('Client', { exact: true }).selectOption({ label: 'Retard SARL' });
   await page.getByLabel('Date', { exact: true }).fill(isoDaysAgo(33));

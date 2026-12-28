@@ -6,7 +6,7 @@ import { deleteClient, saveClient } from '@/app/[locale]/app/clients/actions';
 import AddressFields from '@/components/form/AddressFields';
 import { Checkbox, Input, MoreFields, SaveBar, Section, Select, Textarea, keepValues } from '@/components/form/fields';
 import { DOC_LOCALES } from '@/lib/catalog';
-import { countryRules, type CountryOption } from '@/lib/countries';
+import { countryRules, requiredBuyerId, type CountryOption } from '@/lib/countries';
 import type { FormState } from '@/lib/forms';
 import { CURRENCY_OPTIONS } from '@/lib/money';
 
@@ -28,7 +28,7 @@ export type ClientValues = {
 };
 
 /** `returnTo`: document being written when « New client » was clicked (type of a new one, or draft id). */
-export default function ClientForm({ initial, defaultCountry, countries, returnTo }: { initial: ClientValues; defaultCountry: string; countries: CountryOption[]; returnTo?: string }) {
+export default function ClientForm({ initial, sellerCountry, defaultCountry, countries, returnTo }: { initial: ClientValues; sellerCountry?: string; defaultCountry: string; countries: CountryOption[]; returnTo?: string }) {
   const t = useTranslations('clients');
   const tc = useTranslations('catalog');
   const tCommon = useTranslations('common');
@@ -74,10 +74,10 @@ export default function ClientForm({ initial, defaultCountry, countries, returnT
         </div>
         <Input name="name" label={kind === 'business' ? t('nameBusiness') : t('nameIndividual')} defaultValue={initial.name} errors={errors} maxLength={150} required />
         <Input name="email" type="email" label={t('email')} defaultValue={initial.email} errors={errors} optional />
-        <AddressFields part="main" prefix="address" value={initial.address} errors={errors} country={country} countries={countries} onCountryChange={setCountry} />
+        <AddressFields part="main" loose={kind === 'individual'} prefix="address" value={initial.address} errors={errors} country={country} countries={countries} onCountryChange={setCountry} />
         {kind === 'business' &&
           schemes.map((s) => (
-            <Input key={`${country}-${s.scheme}`} name={`ids.${s.scheme}`} label={s.label[lang]} placeholder={s.placeholder} defaultValue={idValue(s.scheme)} errors={errors} maxLength={40} optional />
+            <Input key={`${country}-${s.scheme}`} name={`ids.${s.scheme}`} label={s.label[lang]} placeholder={s.placeholder} defaultValue={idValue(s.scheme)} errors={errors} maxLength={40} optional tag={requiredBuyerId(sellerCountry ?? undefined, country) === s.scheme ? t('idRequired') : undefined} />
           ))}
         {kind === 'business' && country === 'FR' && <p className="text-xs text-muted sm:col-span-2">{t('idsHint')}</p>}
       </Section>

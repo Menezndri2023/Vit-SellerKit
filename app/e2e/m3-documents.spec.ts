@@ -46,7 +46,7 @@ test('invoice: compliance blocks, then issue, pay and credit', async ({ page }) 
   await expect(page).toHaveURL(/\/fr\/app\/documents\/[0-9a-f]{24}$/);
   const invoiceUrl = page.url();
 
-  // Missing client SIREN blocks issuing (French e-invoicing reform)
+  // Missing client SIREN is flagged before issuing (French e-invoicing reform)
   await page.getByRole('button', { name: /Émettre/ }).click();
   await expect(page.getByText('Le SIREN du client est obligatoire', { exact: false })).toBeVisible();
 

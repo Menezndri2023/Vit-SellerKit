@@ -8,13 +8,13 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, write
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { syncToICloud } from '../sync-icloud.mjs';
 import { CAPTIONS, SCHEDULE, TAGS, link } from './posts.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const V = join(HERE, 'rendu', 'visuels');
 const NAME = 'Campagne Margokit — Janvier 2027';
 const DEST = join(homedir(), 'Desktop', NAME);
-const ICLOUD = join(homedir(), 'Library', 'Mobile Documents', 'com~apple~CloudDocs', NAME);
 
 const NET = { ig: 'Instagram', fb: 'Facebook', li: 'LinkedIn', tiktok: 'TikTok', story: 'Story Instagram + Facebook', email: 'E-mail' };
 const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
@@ -123,8 +123,4 @@ Toutes les captures viennent de la vraie application Margokit avec un compte de 
 );
 if (missing.length) console.log(`⚠ fichiers manquants :\n${missing.join('\n')}`);
 console.log(`✓ dossier : ${DEST}`);
-if (existsSync(dirname(ICLOUD))) {
-  rmSync(ICLOUD, { recursive: true, force: true });
-  cpSync(DEST, ICLOUD, { recursive: true });
-  console.log('✓ copie iCloud Drive');
-}
+syncToICloud(DEST, NAME);

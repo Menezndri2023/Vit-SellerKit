@@ -389,7 +389,7 @@
     "region": "Region / State",
     "country": "Country",
     "ids": "Business identifiers",
-    "idsHint": "Shown on your documents. Required identifiers depend on your country.",
+    "idsHint": "Shown on your documents. If one is missing you can still issue: Margokit tells you first.",
     "tax": "Tax",
     "vatRegime": "Your tax situation",
     "vatOnDebits": "I opted to pay VAT on debits (France)",
@@ -435,7 +435,25 @@
     "tabAccount": "Account",
     "backToDraft": "Once saved, go back to your draft",
     "addLink": "+ Add a payment link",
-    "addRate": "+ Add a rate"
+    "addRate": "+ Add a rate",
+    "kindTitle": "You invoice as…",
+    "kindHint": "Margokit only asks for what your situation needs. You can change this later.",
+    "kinds": {
+      "company": "Company",
+      "freelance": "Self-employed",
+      "personal": "Not registered yet"
+    },
+    "kindTexts": {
+      "company": "LLC, Ltd, corporation…",
+      "freelance": "Freelancer, sole trader, independent professional",
+      "personal": "You are starting out or invoicing as a person"
+    },
+    "activity": "Your activity",
+    "fullName": "Full name",
+    "fullNameHint": "The name shown on your documents.",
+    "idRequired": "required on your invoices",
+    "idsPersonal": "Identification numbers",
+    "idsPersonalHint": "None is asked for. If your activity becomes regular, remember to register: the rules depend on your country."
   },
   "clients": {
     "title": "Clients",
@@ -467,7 +485,8 @@
     "search": "Search clients",
     "who": "The client",
     "more": "More details",
-    "moreHint": "Phone, language, currency, delivery address… optional."
+    "moreHint": "Phone, language, currency, delivery address… optional.",
+    "idRequired": "required between businesses"
   },
   "products": {
     "title": "Products & services",
@@ -575,7 +594,20 @@
       "keptMissing": "{count, plural, one {# line has} other {# lines have}} no cost price and {count, plural, one {counts} other {count}} as 0.",
       "stepClient": "Client and dates",
       "stepFinish": "To finish",
-      "moreOptions": "More options · {currency} · {language}"
+      "moreOptions": "More options · {language}",
+      "paypalCurrency": "PayPal does not accept {currency}: your client will not get the “Pay with PayPal” button. Choose EUR or USD to have it.",
+      "currencies": {
+        "EUR": "Euro",
+        "USD": "US dollar",
+        "GBP": "Pound sterling",
+        "CHF": "Swiss franc",
+        "CAD": "Canadian dollar",
+        "MAD": "Moroccan dirham",
+        "XOF": "CFA franc (West Africa)",
+        "XAF": "CFA franc (Central Africa)",
+        "TND": "Tunisian dinar",
+        "DZD": "Algerian dinar"
+      }
     },
     "view": {
       "back": "All documents",
@@ -597,7 +629,9 @@
       "convertedFrom": "Created from a quote",
       "creditFor": "Credit note for {number}",
       "issueAnyway": "Issue anyway",
-      "fix": "Fix"
+      "fix": "Fix",
+      "issueAnywayHint": "You can issue without these details, but an issued document can no longer be edited: add them now if you have them.",
+      "noPaypalButton": "Your client does not see the “Pay with PayPal” button: PayPal does not accept {currency}. To have it, duplicate this invoice and choose another currency (EUR, USD…)."
     },
     "compliance": {
       "noProfile": "Fill in your business details in Settings first.",
@@ -620,8 +654,8 @@
       "intraEuCountry": "An intra-EU supply must go to a client in another EU country.",
       "exportInsideEu": "“Export” is for clients outside the EU.",
       "exemptionReason": "Add the exemption reason (the legal article) on exempt lines.",
-      "sellerIf": "Add your tax ID (IF) in Settings: article 145 of Morocco’s tax code requires it on invoices (except auto-entrepreneurs and the single professional contribution regime).",
-      "sellerTp": "Add your business tax (TP / patente) number in Settings: article 145 of Morocco’s tax code requires it on invoices (except auto-entrepreneurs and the single professional contribution regime)."
+      "sellerIf": "Your tax ID (IF) is missing: article 145 of Morocco’s tax code requires it on company invoices (Settings).",
+      "sellerTp": "Your business tax (TP / patente) number is missing: article 145 of Morocco’s tax code requires it on company invoices (Settings)."
     },
     "payments": {
       "title": "Payments",

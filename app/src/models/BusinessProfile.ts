@@ -1,10 +1,12 @@
 import { Schema, model, models, type InferSchemaType, type Model } from 'mongoose';
-import { DOC_LOCALES, VAT_CATEGORIES, VAT_REGIMES } from '@/lib/catalog';
+import { BUSINESS_KINDS, DOC_LOCALES, VAT_CATEGORIES, VAT_REGIMES } from '@/lib/catalog';
 import { AddressSchema, IdentifierSchema } from './common';
 
 const schema = new Schema(
   {
     userId: { type: String, required: true, unique: true, index: true },
+    /** Unset on profiles saved before the choice existed: treated as a company */
+    businessKind: { type: String, enum: BUSINESS_KINDS },
     legalName: { type: String, required: true, maxlength: 150 },
     tradeName: { type: String, maxlength: 150 },
     address: { type: AddressSchema, required: true },

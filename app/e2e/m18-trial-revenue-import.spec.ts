@@ -96,7 +96,7 @@ test('Moroccan invoice without IF: warnings shown before issuing, then "Issue an
   await page.getByRole('button', { name: 'Enregistrer le brouillon' }).click();
   await expect(page).toHaveURL(/\/fr\/app\/documents\/[0-9a-f]{24}$/);
   await page.getByRole('button', { name: /^Émettre/ }).click();
-  await expect(page.getByText(/Ajoute ton identifiant fiscal \(IF\)/)).toBeVisible();
+  await expect(page.getByText(/Ton identifiant fiscal \(IF\) manque/)).toBeVisible();
   await expect(page.getByText('Brouillon', { exact: true }).first()).toBeVisible(); // nothing issued yet
   await page.getByRole('button', { name: 'Émettre quand même' }).click();
   await expect(page.getByText('Ce document est émis', { exact: false })).toBeVisible();

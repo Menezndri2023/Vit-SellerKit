@@ -6,6 +6,7 @@ import { Client } from '@/models/Client';
 import type { DocumentDoc } from '@/models/Document';
 import { Product } from '@/models/Product';
 import { toInput } from '../money';
+import { paypalConfigured } from '../payments/paypal';
 import { documentDefaults } from '../profile-defaults';
 import { isoDay } from './service';
 
@@ -15,7 +16,7 @@ export async function editorData(userId: string, fallbackCountry: string) {
     Client.find({ userId }).select('name preferredCurrency preferredDocLocale').sort({ name: 1 }).limit(500).lean(),
     Product.find({ userId }).sort({ name: 1 }).limit(500).lean(),
     documentDefaults(userId, fallbackCountry),
-    BusinessProfile.findOne({ userId }).select('paymentTermsDays').lean(),
+    BusinessProfile.findOne({ userId }).select('paymentTermsDays onlinePayments').lean(),
   ]);
   return {
     clients: clients.map<EditorClient>((c) => ({ id: String(c._id), name: c.name, preferredCurrency: c.preferredCurrency ?? undefined, preferredDocLocale: c.preferredDocLocale ?? undefined })),
@@ -31,7 +32,7 @@ export async function editorData(userId: string, fallbackCountry: string) {
       vatCategory: (p.vatCategory ?? 'S') as VatCategory,
       kind: (p.kind ?? 'service') as 'goods' | 'service',
     })),
-    defaults: { ...defaults, vatCategory: defaults.vatCategory as VatCategory, paymentTermsDays: profile?.paymentTermsDays ?? 30 },
+    defaults: { ...defaults, vatCategory: defaults.vatCategory as VatCategory, paymentTermsDays: profile?.paymentTermsDays ?? 30, paypal: paypalConfigured() && Boolean(profile?.onlinePayments?.paypalEmail) },
   };
 }
 

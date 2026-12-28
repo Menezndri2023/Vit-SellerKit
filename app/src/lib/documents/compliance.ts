@@ -2,8 +2,8 @@
  * Pre-issue compliance checks and automatic legal mentions, per seller/buyer country.
  * This is an aid, not legal advice: the UI says so, and users can add their own mentions.
  */
-import type { VatCategory, VatRegime } from '../catalog';
-import { countryRules, isEu, localized } from '../countries';
+import type { BusinessKind, VatCategory, VatRegime } from '../catalog';
+import { countryRules, isEu, localized, requiredBuyerId, requiredSellerIds } from '../countries';
 import type { Address, Identifier } from '@/models/common';
 
 export type SellerSnapshot = {
@@ -39,6 +39,8 @@ export type DocType = 'quote' | 'invoice' | 'credit_note' | 'deposit_invoice';
 export type CheckInput = {
   type: DocType;
   seller: SellerSnapshot | null;
+  /** Company (default), registered freelancer or person not registered yet */
+  sellerKind?: BusinessKind;
   buyer: BuyerSnapshot | null;
   lines: { vatCategory: VatCategory; taxRate: number; exemptionReason?: string }[];
   dueDate?: Date | null;
@@ -50,7 +52,9 @@ export type Issue = { code: string; severity: 'error' | 'warning' };
 const hasId = (ids: Identifier[] | undefined, scheme: string) => Boolean(ids?.some((i) => i.scheme === scheme && i.value));
 const isInvoiceLike = (t: DocType) => t !== 'quote';
 
-export function checkCompliance({ type, seller, buyer, lines, dueDate, totalInclTax }: CheckInput): Issue[] {
+const SELLER_ID_CODES: Record<string, string> = { SIREN: 'sellerSiren', BCE: 'sellerBce', ICE: 'sellerIce', IF: 'sellerIf', PATENTE: 'sellerTp', VAT: 'sellerVat' };
+
+export function checkCompliance({ type, seller, sellerKind = 'company', buyer, lines, dueDate, totalInclTax }: CheckInput): Issue[] {
   const issues: Issue[] = [];
   const err = (code: string) => issues.push({ code, severity: 'error' });
   const warn = (code: string) => issues.push({ code, severity: 'warning' });
@@ -70,19 +74,11 @@ export function checkCompliance({ type, seller, buyer, lines, dueDate, totalIncl
     if (type !== 'credit_note' && !dueDate) err('dueDate');
     if (totalInclTax < 0) err('negativeTotal');
 
-    // Seller identifiers
-    if (sc === 'FR' && !hasId(seller.ids, 'SIREN')) err('sellerSiren');
-    if (sc === 'BE' && !hasId(seller.ids, 'BCE')) err('sellerBce');
-    if (sc === 'MA' && !hasId(seller.ids, 'ICE')) err('sellerIce');
-    // Morocco, CGI art. 145-III 2°: tax ID (IF) and business tax (TP) number. Warning only:
-    // art. 145-XI excludes the auto-entrepreneur and CPU regimes.
-    if (sc === 'MA' && !hasId(seller.ids, 'IF')) warn('sellerIf');
-    if (sc === 'MA' && !hasId(seller.ids, 'PATENTE')) warn('sellerTp');
-    if (sc && isEu(sc) && chargesVat && !hasId(seller.ids, 'VAT')) err('sellerVat');
-
-    // French e-invoicing reform: client SIREN on domestic B2B invoices
-    if (sc === 'FR' && bc === 'FR' && b2b && !hasId(buyer?.ids, 'SIREN')) err('buyerSiren');
-    if (sc === 'MA' && bc === 'MA' && b2b && !hasId(buyer?.ids, 'ICE')) err('buyerIce');
+    // Missing identifiers never block: they are shown with a link to fix them, and the user may issue anyway
+    for (const scheme of requiredSellerIds(sc, sellerKind, seller.vatRegime)) if (!hasId(seller.ids, scheme)) warn(SELLER_ID_CODES[scheme]);
+    // France: e-invoicing reform (client SIREN on domestic B2B invoices) · Morocco: client ICE
+    const buyerId = b2b ? requiredBuyerId(sc, bc) : null;
+    if (buyerId && !hasId(buyer?.ids, buyerId)) warn(buyerId === 'SIREN' ? 'buyerSiren' : 'buyerIce');
 
     // France B2B: late payment penalty rate is mandatory
     if (sc === 'FR' && b2b && !seller.latePenaltyText) warn('latePenalty');

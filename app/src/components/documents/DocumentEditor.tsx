@@ -9,6 +9,7 @@ import { DOC_LOCALES, UNIT_CODES, VAT_CATEGORIES, type DocLocale, type VatCatego
 import { computeMargin, formatPct, showsMargin } from '@/lib/documents/margin';
 import { computeTotals } from '@/lib/documents/totals';
 import type { FormState } from '@/lib/forms';
+import { PAYPAL_CURRENCIES } from '@/lib/payments/currencies';
 import { CURRENCY_OPTIONS, formatMinor, parseAmount, toInput } from '@/lib/money';
 
 export type EditorLine = {
@@ -48,7 +49,7 @@ type Props = {
   initial: EditorValues;
   clients: EditorClient[];
   products: EditorProduct[];
-  defaults: { vatCategory: VatCategory; taxRate: number; rates: number[]; paymentTermsDays: number };
+  defaults: { vatCategory: VatCategory; taxRate: number; rates: number[]; paymentTermsDays: number; /** The seller takes PayPal payments */ paypal?: boolean };
 };
 
 const control = 'h-11 w-full rounded-xl border border-line bg-surface px-3 text-base outline-none focus:border-primary-ink focus:ring-2 focus:ring-primary/40';
@@ -94,6 +95,7 @@ export default function DocumentEditor({ initial, clients, products, defaults }:
   // Private margin, from the same nets as the totals
   const marginLines = v.lines.map((l, i) => ({ qty: num(l.qty) || 0, net: preview.lines[i] ?? 0, unitCost: l.unitCost?.trim() ? (parseAmount(l.unitCost, v.currency) ?? undefined) : undefined }));
   const margin = showsMargin(v.type, marginLines) ? computeMargin(marginLines) : null;
+  const currencyName = (c: string) => t.has(`currencies.${c}` as 'currency') ? `${c} · ${t(`currencies.${c}` as 'currency')}` : c;
   const money = (minor: number) => formatMinor(minor, v.currency, locale);
 
   function chooseClient(id: string) {
@@ -187,6 +189,17 @@ export default function DocumentEditor({ initial, clients, products, defaults }:
           {err('clientId')}
         </div>
         <div>
+          <Label htmlFor="currency">{t('currency')}</Label>
+          <select id="currency" className={control} value={v.currency} onChange={(e) => set('currency', e.target.value)}>
+            {Array.from(new Set([v.currency, ...CURRENCY_OPTIONS])).map((c) => (
+              <option key={c} value={c}>
+                {currencyName(c)}
+              </option>
+            ))}
+          </select>
+          {isPayable && defaults.paypal && !PAYPAL_CURRENCIES.has(v.currency) && <p className="mt-1 text-xs text-warn">{t('paypalCurrency', { currency: v.currency })}</p>}
+        </div>
+        <div>
           <Label htmlFor="issueDate">{t('issueDate')}</Label>
           <input
             id="issueDate"
@@ -222,7 +235,7 @@ export default function DocumentEditor({ initial, clients, products, defaults }:
         <details open={Boolean(initial.serviceDate || initial.buyerReference)} className="group sm:col-span-2">
           <summary className="cursor-pointer list-none text-sm font-semibold text-primary-ink hover:underline">
             <span aria-hidden className="me-1 inline-block transition group-open:rotate-90 rtl:-scale-x-100">›</span>
-            {t('moreOptions', { currency: v.currency, language: tc(`docLocales.${v.docLocale}`) })}
+            {t('moreOptions', { language: tc(`docLocales.${v.docLocale}`) })}
           </summary>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
@@ -232,14 +245,6 @@ export default function DocumentEditor({ initial, clients, products, defaults }:
             <div>
               <Label htmlFor="buyerReference">{t('buyerReference')}</Label>
               <input id="buyerReference" className={control} maxLength={100} value={v.buyerReference ?? ''} onChange={(e) => set('buyerReference', e.target.value)} />
-            </div>
-            <div>
-              <Label htmlFor="currency">{t('currency')}</Label>
-              <select id="currency" className={control} value={v.currency} onChange={(e) => set('currency', e.target.value)}>
-                {Array.from(new Set([v.currency, ...CURRENCY_OPTIONS])).map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
             </div>
             <div>
               <Label htmlFor="docLocale">{t('docLocale')}</Label>

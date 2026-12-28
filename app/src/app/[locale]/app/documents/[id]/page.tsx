@@ -15,6 +15,8 @@ import { hasActivePro } from '@/lib/plan';
 import { upcomingReminder } from '@/lib/reminders-schedule';
 import SharePanel from '@/components/documents/SharePanel';
 import { formatMinor } from '@/lib/money';
+import { isOpenInvoice } from '@/lib/payments/online';
+import { PAYPAL_CURRENCIES, paypalConfigured } from '@/lib/payments/paypal';
 import StatusBadge from '@/components/documents/StatusBadge';
 import { Link } from '@/i18n/navigation';
 import { connectDb } from '@/lib/db';
@@ -56,6 +58,9 @@ export default async function DocumentPage({ params }: PageProps<'/[locale]/app/
       .replaceAll('{seller}', view.seller?.tradeName || view.seller?.legalName || '')
       .replaceAll('{amount}', formatMinor(view.totals.totalInclTax, view.currency, docIntl(view.lang)));
   const payable = doc.type === 'invoice' || doc.type === 'deposit_invoice';
+  // The seller takes PayPal, but not in this currency: say why the client sees no « Pay » button
+  const noPaypalButton =
+    paypalConfigured() && isOpenInvoice(doc) && !PAYPAL_CURRENCIES.has(doc.currency) && Boolean((await BusinessProfile.findOne({ userId: user.id }).select('onlinePayments').lean())?.onlinePayments?.paypalEmail);
   const platform = einvoicingProvider();
 
   const actions = <DocumentActions id={id} type={doc.type} status={doc.status} typeLabel={typeLabel} clientId={doc.clientId ?? undefined} />;
@@ -87,6 +92,7 @@ export default async function DocumentPage({ params }: PageProps<'/[locale]/app/
         whatsappTemplate={fillTemplate(tDoc.raw('whatsapp') as string)}
       />
       {!isDraft && actions}
+      {noPaypalButton && <p className="rounded-xl border border-warn/30 bg-warn/10 px-4 py-3 text-sm">{t('view.noPaypalButton', { currency: doc.currency })}</p>}
 
       {isDraft ? (
         <>

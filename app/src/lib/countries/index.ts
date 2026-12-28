@@ -2,6 +2,7 @@
  * Country rules registry. Adding a country = adding an entry here (and its tests).
  * Sources to re-check every quarter: official tax administration websites of each country.
  */
+import type { BusinessKind, VatRegime } from '../catalog';
 import { isBelgianEnterprise, isBelgianVat, isEuVatFormat, isFrenchVat, isMoroccanIce, isSiren, isSiret, normalizeId } from './validators';
 
 /** Labels in the document languages; Spanish is optional (falls back to English). */
@@ -147,6 +148,28 @@ export function countryRules(code: string | undefined): CountryRules {
     einvoicing: EU.has(c) ? 'peppol' : 'none',
   };
 }
+
+/** Registration number the law asks for on invoices, for any registered business. */
+const BUSINESS_ID: Record<string, string> = { FR: 'SIREN', BE: 'BCE', MA: 'ICE' };
+
+/**
+ * Identifiers the seller must print on invoices. One rule for the form labels and the checks
+ * before issuing, so that a field shown as optional is never asked for later.
+ */
+export function requiredSellerIds(country: string | undefined, kind: BusinessKind, vatRegime: VatRegime): string[] {
+  const c = country ?? '';
+  const out: string[] = [];
+  if (kind !== 'personal' && BUSINESS_ID[c]) out.push(BUSINESS_ID[c]);
+  // Morocco, CGI art. 145-III 2°: tax ID (IF) and business tax (TP) number.
+  // Art. 145-XI excludes the auto-entrepreneur and CPU regimes.
+  if (c === 'MA' && kind === 'company') out.push('IF', 'PATENTE');
+  if (isEu(c) && vatRegime === 'standard') out.push('VAT');
+  return out;
+}
+
+/** Client identifier required between two businesses of the same country. */
+export const requiredBuyerId = (sellerCountry: string | undefined, buyerCountry: string | undefined): string | null =>
+  sellerCountry === buyerCountry && (buyerCountry === 'FR' || buyerCountry === 'MA') ? BUSINESS_ID[buyerCountry] : null;
 
 /** Trade-register entries hold text ("RCS Paris 552 032 534"): keep their spelling instead of normalizing. */
 export const FREE_TEXT_ID_SCHEMES = new Set(['RCS', 'RC', 'RCCM', 'RNE']);

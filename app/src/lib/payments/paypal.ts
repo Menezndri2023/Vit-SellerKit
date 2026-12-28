@@ -1,5 +1,6 @@
 import 'server-only';
 import { currencyDigits } from '../money';
+import { PAYPAL_CURRENCIES } from './currencies';
 
 /**
  * PayPal Orders v2 with Margokit's own REST app, money paid straight to the seller's PayPal
@@ -11,8 +12,7 @@ import { currencyDigits } from '../money';
  * PAYPAL_API_URL overrides the API host (e2e mock only).
  */
 
-/** Currencies PayPal accepts (no MAD, XOF, TND…: those invoices keep the other payment options). */
-export const PAYPAL_CURRENCIES = new Set(['AUD', 'BRL', 'CAD', 'CNY', 'CZK', 'DKK', 'EUR', 'HKD', 'HUF', 'ILS', 'JPY', 'MYR', 'MXN', 'TWD', 'NZD', 'NOK', 'PHP', 'PLN', 'GBP', 'SGD', 'SEK', 'CHF', 'THB', 'USD']);
+export { PAYPAL_CURRENCIES };
 /** PayPal takes no decimals for these */
 const NO_DECIMALS = new Set(['HUF', 'JPY', 'TWD']);
 

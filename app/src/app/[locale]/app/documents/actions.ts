@@ -104,6 +104,7 @@ export async function issueDocument(id: string, locale: string, acknowledgeWarni
   const issues = checkCompliance({
     type: doc.type,
     seller,
+    sellerKind: profile?.businessKind ?? undefined,
     buyer,
     lines: doc.lines.map((l) => ({ vatCategory: l.vatCategory as 'S', taxRate: l.taxRate ?? 0, exemptionReason: l.exemptionReason ?? undefined })),
     dueDate: doc.dueDate,

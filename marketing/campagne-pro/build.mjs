@@ -7,12 +7,12 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, write
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { syncToICloud } from '../sync-icloud.mjs';
 import { CAPTIONS, SCHEDULE, TAGS, link } from './posts.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const R = join(HERE, 'rendu');
 const DEST = join(homedir(), 'Desktop', 'Campagne Margokit Pro — Décembre 2026');
-const ICLOUD = join(homedir(), 'Library', 'Mobile Documents', 'com~apple~CloudDocs', 'Campagne Margokit Pro — Décembre 2026');
 
 const NET = { ig: 'Instagram', fb: 'Facebook', li: 'LinkedIn', tiktok: 'TikTok', story: 'Story Instagram + Facebook' };
 const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
@@ -99,8 +99,4 @@ writeFileSync(
 );
 if (missing.length) console.log(`⚠ fichiers manquants :\n${missing.join('\n')}`);
 console.log(`✓ dossier : ${DEST}`);
-if (existsSync(dirname(ICLOUD))) {
-  rmSync(ICLOUD, { recursive: true, force: true });
-  cpSync(DEST, ICLOUD, { recursive: true });
-  console.log('✓ copie iCloud Drive');
-}
+syncToICloud(DEST, 'Margokit — Archives (ne pas publier)', 'Campagne Margokit Pro — Décembre 2026');
