@@ -17,7 +17,7 @@ export default async function SiteHeader() {
   ];
 
   return (
-    <header className="relative mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-5 sm:px-6">
+    <header className="relative mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-5 sm:gap-3 sm:px-6">
       <Logo />
       <nav className="flex items-center gap-1 text-sm xl:gap-0.5 font-medium">
         {links.map((l) => (
@@ -33,7 +33,7 @@ export default async function SiteHeader() {
         ) : (
           <>
             {/* Signing in must stay in sight on a phone; signing up is the first button of the page */}
-            <Link href="/login" className="whitespace-nowrap rounded-xl px-2.5 py-2 text-muted hover:bg-surface max-xl:me-1 max-xl:border max-xl:border-line max-xl:bg-surface max-xl:px-4 max-xl:py-3 max-xl:text-ink">
+            <Link href="/login" className="whitespace-nowrap rounded-xl px-2.5 py-2 text-muted hover:bg-surface max-xl:me-1 max-xl:border max-xl:border-line max-xl:bg-surface max-xl:px-4 max-xl:py-3 max-xl:text-ink max-sm:px-3">
               {t('login')}
             </Link>
             <Link href="/signup" className="whitespace-nowrap rounded-xl bg-primary px-4 py-2 font-semibold text-on-primary hover:brightness-95 max-xl:me-1 max-xl:py-3 max-sm:hidden">
